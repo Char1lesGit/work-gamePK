@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "baseUrl": "https://char1lesgit.github.io/work-gamePK/sprites_gen1/",
+  "poses": {
+    "1": {
+      "name": "bulbasaur",
+      "back": {
+        "physical": {
+          "file": "04_attack_actions/back/physical/001_bulbasaur_back_atk_physical_12f_96x96.png",
+          "frames": 12,
+          "fw": 96,
+          "fh": 96,
+          "shakeFrames": [
+            4,
+            5
+          ]
+        },
+        "special": {
+          "file": "04_attack_actions/back/special/001_bulbasaur_back_atk_special_12f_96x96.png",
+          "frames": 12,
+          "fw": 96,
+          "fh": 96,
+          "shakeFrames": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "6": {
+      "name": "charizard",
+      "front": {
+        "physical": {
+          "file": "04_attack_actions/front/physical/006_charizard_front_atk_physical_10f_96x96.png",
+          "frames": 10,
+          "fw": 96,
+          "fh": 96,
+          "shakeFrames": [
+            3,
+            4
+          ]
+        },
+        "special": {
+          "file": "04_attack_actions/front/special/006_charizard_front_atk_special_12f_96x96.png",
+          "frames": 12,
+          "fw": 96,
+          "fh": 96,
+          "shakeFrames": [
+            4,
+            5
+          ]
+        }
+      }
+    }
+  }
+}
