@@ -1538,52 +1538,90 @@
 
       if (comp.pokeId !== pokeId) {
         comp.pokeId = pokeId;
-        let srcImg = null;
-        try {
-          if (typeof getFrontImage === "function") srcImg = getFrontImage(pokeId);
-          else if (typeof getStandImage === "function") srcImg = getStandImage(pokeId);
-        } catch (_) {}
-        if (srcImg) {
-          const applyImg = () => {
-            const fh = srcImg.height || 96;
-            const fw = (srcImg.width > fh * 1.5) ? fh : (srcImg.width || 96);
-            const frames = Math.max(1, Math.round((srcImg.width || fw) / fw));
-            const tex = new THREE.Texture(srcImg);
+        const owB64 = global.PG1_OVERWORLD_GEN1 && global.PG1_OVERWORLD_GEN1[String(pokeId)];
+        if (owB64) {
+          const owImg = new Image();
+          owImg.onload = () => {
+            const tex = new THREE.Texture(owImg);
             tex.magFilter = THREE.NearestFilter;
             tex.minFilter = THREE.NearestFilter;
-            tex.repeat.set(1 / frames, 1);
-            tex.offset.set(0, 0);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.repeat.set(0.5, 0.25);
+            tex.offset.set(0, 0.75);
             tex.needsUpdate = true;
             comp.anim.tex = tex;
-            comp.anim.frames = frames;
+            comp.anim.frames = 2;
+            comp.anim.isOwGrid = true;
+            comp.anim.dir = this.playerDir || 0;
+            comp.anim.lastFrame = -1;
+            comp.mesh.scale.x = 1;
             comp.mat.map = tex;
             comp.mat.needsUpdate = true;
           };
-          if (srcImg.complete && srcImg.naturalWidth > 0) applyImg();
-          else srcImg.addEventListener("load", applyImg, { once: true });
+          owImg.src = `data:image/png;base64,${owB64}`;
+        } else {
+          let srcImg = null;
+          try {
+            if (typeof getFrontImage === "function") srcImg = getFrontImage(pokeId);
+            else if (typeof getStandImage === "function") srcImg = getStandImage(pokeId);
+          } catch (_) {}
+          if (srcImg) {
+            const applyImg = () => {
+              const fh = srcImg.height || 96;
+              const fw = (srcImg.width > fh * 1.5) ? fh : (srcImg.width || 96);
+              const frames = Math.max(1, Math.round((srcImg.width || fw) / fw));
+              const tex = new THREE.Texture(srcImg);
+              tex.magFilter = THREE.NearestFilter;
+              tex.minFilter = THREE.NearestFilter;
+              tex.repeat.set(1 / frames, 1);
+              tex.offset.set(0, 0);
+              tex.needsUpdate = true;
+              comp.anim.tex = tex;
+              comp.anim.frames = frames;
+              comp.anim.isOwGrid = false;
+              comp.mat.map = tex;
+              comp.mat.needsUpdate = true;
+            };
+            if (srcImg.complete && srcImg.naturalWidth > 0) applyImg();
+            else srcImg.addEventListener("load", applyImg, { once: true });
+          }
         }
       }
 
-      // Smooth follow trailing 1.55 units behind Dawn
+      // Smooth follow trailing 1.5 units behind Dawn
       const dirOff = [[0, -1.5], [1.5, 0], [0, 1.5], [-1.5, 0]][this.playerDir || 0] || [0, -1.5];
       const tx = this.playerPos.x + dirOff[0];
       const tz = this.playerPos.z + dirOff[1];
       const ty = this.playerPos.y || 0;
       const dx = tx - comp.pos.x, dz = tz - comp.pos.z;
       const dist = Math.hypot(dx, dz);
-      if (dist > 0.12) {
+      const isWalking = dist > 0.12;
+      let compDir = this.playerDir || 0;
+      if (isWalking) {
         const k = Math.min(1, dt * 5.2);
         comp.pos.x += dx * k;
         comp.pos.z += dz * k;
-        comp.mesh.scale.x = dx > 0.05 ? -1 : 1;
+        if (Math.abs(dx) >= Math.abs(dz)) compDir = dx < 0 ? 1 : 3;
+        else compDir = dz > 0 ? 0 : 2;
+        if (!comp.anim.isOwGrid) comp.mesh.scale.x = dx > 0.05 ? -1 : 1;
       }
       comp.pos.y += (ty - comp.pos.y) * Math.min(1, dt * 10);
 
       if (comp.anim.tex && comp.anim.frames > 1) {
-        const fIdx = Math.floor(now * (moved ? 0.014 : 0.008)) % comp.anim.frames;
-        if (fIdx !== comp.anim.lastFrame) {
-          comp.anim.lastFrame = fIdx;
-          comp.anim.tex.offset.x = fIdx / comp.anim.frames;
+        if (comp.anim.isOwGrid) {
+          comp.mesh.scale.x = 1;
+          comp.anim.tex.offset.y = (3 - compDir) * 0.25;
+          const fIdx = isWalking ? (Math.floor(now * 0.008) % 2) : (Math.floor(now * 0.0028) % 2);
+          if (fIdx !== comp.anim.lastFrame) {
+            comp.anim.lastFrame = fIdx;
+            comp.anim.tex.offset.x = fIdx * 0.5;
+          }
+        } else {
+          const fIdx = Math.floor(now * (moved ? 0.014 : 0.008)) % comp.anim.frames;
+          if (fIdx !== comp.anim.lastFrame) {
+            comp.anim.lastFrame = fIdx;
+            comp.anim.tex.offset.x = fIdx / comp.anim.frames;
+          }
         }
       }
     },
