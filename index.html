@@ -265,9 +265,17 @@
             </div>
           </div>
 
-          <!-- Top-Right Compass -->
-          <div class="absolute top-3 right-3 z-20 pointer-events-none px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-amber-300">
-            HDG <span id="hudCompass">0° N</span>
+          <!-- Top-Right Compass + Sol Artificial 360° -->
+          <div class="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5">
+            <div class="pointer-events-none px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-amber-300">
+              HDG <span id="hudCompass">0° N</span> <span id="gpuModeBadge" class="ml-1 px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px]">WebGPU</span>
+            </div>
+            <div class="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950/80 backdrop-blur-md border border-amber-400/25 text-[10px] text-amber-200 shadow-lg">
+              <span title="Sol Artificial fuera de cámara">☀️</span>
+              <input id="sunAzimuthSlider" type="range" min="0" max="360" value="38" class="w-16 sm:w-20 accent-amber-400 cursor-pointer" oninput="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setSunAzimuth(this.value)" />
+              <span id="sunAzimuthVal" class="font-mono w-7 text-right">38°</span>
+              <button id="sunAutoBtn" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setSunAutoOrbit(!PG1_WORLD_25D.sunAutoOrbit)" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-200 border border-amber-400/30 font-semibold text-[10px]">Auto</button>
+            </div>
           </div>
 
           <!-- Turn-Based Battle Overlay (Animated by Divided Parts!) -->
@@ -278,10 +286,10 @@
             <canvas id="battleFxArenaCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-40"></canvas>
             <!-- Enemy Side + Left-Docked Battle Log (leaves center arena unobstructed) -->
             <div class="relative z-20 flex items-start justify-between gap-3">
-              <div class="flex flex-col gap-2 items-start max-w-[270px]">
-                <div id="batEnemyHudCard" class="bg-slate-900/90 border border-slate-700 rounded-2xl p-2.5 w-64 space-y-1.5 transition-colors">
+              <div class="flex flex-col gap-1 items-start max-w-[215px]">
+                <div id="batEnemyHudCard" class="bg-slate-900/90 border border-slate-700 rounded-xl p-1.5 w-52 space-y-1 transition-colors">
                   <div class="flex items-center justify-between">
-                    <span id="batEnemyName" class="text-sm font-bold text-white">Pidgey Lv.5</span>
+                    <span id="batEnemyName" class="text-xs font-bold text-white">Pidgey Lv.5</span>
                     <span id="batEnemyTag" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-300">Normal / Flying</span>
                   </div>
                   <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
@@ -294,8 +302,8 @@
                 </div>
 
                 <!-- Battle Log + Type Effectiveness docked on the left -->
-                <div class="bg-slate-900/85 border border-slate-700/90 rounded-xl px-3 py-2 text-left space-y-1 w-64 shadow-lg">
-                  <div id="batLog" class="text-xs text-amber-100 font-medium leading-snug">¡Apareció un Pokémon salvaje! Elige un movimiento.</div>
+                <div class="bg-slate-900/85 border border-slate-700/90 rounded-xl px-2 py-1.5 text-left space-y-0.5 w-52 shadow-lg">
+                  <div id="batLog" class="text-[11px] text-amber-100 font-medium leading-tight">¡Apareció un Pokémon salvaje! Elige un movimiento.</div>
                   <div class="flex flex-wrap items-center justify-start gap-1.5">
                     <button id="btnBatTurnCounter" type="button" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold border bg-slate-800 hover:bg-slate-700 text-amber-200 border-amber-400/40 cursor-pointer transition">📜 Turno 1</button>
                     <div id="batEffectBadge" class="hidden inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold"></div>
@@ -326,8 +334,8 @@
                     <img id="battleBasePlayerImg" alt="" class="hidden pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 w-40 h-16 object-contain opacity-95 z-0 pixelated" />
                     <div id="batPlayerRig" class="w-28 h-24 relative z-10 flex items-end justify-center pb-1 overflow-visible transition-all"></div>
                   </div>
-                  <div id="batPlayerHudCard" class="bg-slate-900/95 border border-slate-700 rounded-2xl p-2.5 w-60 space-y-1 transition-colors">
-                    <div class="flex justify-between text-xs font-bold text-white">
+                  <div id="batPlayerHudCard" class="bg-slate-900/95 border border-slate-700 rounded-xl p-1.5 w-48 space-y-0.5 transition-colors">
+                    <div class="flex justify-between text-[11px] font-bold text-white">
                       <span id="batPlayerName">Bulbasaur Lv.5</span>
                       <span id="batPlayerGear" class="text-[10px] text-amber-300">Sin ítem</span>
                     </div>
@@ -350,7 +358,7 @@
                 </div>
               </div>
 
-              <div id="batMovesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+              <div id="batMovesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1 max-w-[440px]"></div>
             </div>
 
             <!-- Ventana flotante: Historial de Turnos (Mundo 3D) -->
@@ -1514,9 +1522,9 @@
       </div>
     </div>
   </div>
-  <script src="./essentials_sprites.js"></script>
-  <script src="./essentials_anims.js"></script>
-  <script src="./essentials_renderer.js"></script>
+  <script src="essentials_sprites.js"></script>
+  <script src="essentials_anims.js"></script>
+  <script src="essentials_renderer.js"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -4020,13 +4028,15 @@
       if (histWin) histWin.classList.add("hidden");
       appendBattleTurnHistory(`¡Apareció ${isBoss ? "el Legendario " : ""}${poke.name} Lv.${enemyLv}!`, "system");
       if (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled) {
-        PG1_WORLD_25D.enterBattle(poke, member, worldGroup);
+        PG1_WORLD_25D.enterBattle(poke, member, worldGroup, { zoneId: state.zoneId, theme: getBattlebackThemeForZone(state.zoneId, poke), baseUrls: BATTLEBACKS_BASE_URLS });
       } else {
         applyBattlebackForBattle(poke);
       }
       playPokemonCry(poke.id, { volume: 0.42 });
       document.getElementById("captureBallAnim").classList.add("hidden");
-      document.getElementById("batEnemyRig").classList.remove("hidden");
+      if (!(typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled)) {
+        document.getElementById("batEnemyRig").classList.remove("hidden");
+      }
       document.getElementById("batEffectBadge").classList.add("hidden");
       playTone(440, 0.08, "square"); setTimeout(() => playTone(660, 0.12, "square"), 90);
       renderBattleUI(`¡Apareció ${isBoss ? "el Legendario " : ""}${poke.name}!`);
@@ -4325,12 +4335,16 @@
       const target = document.getElementById(targetElId);
       if (!ov || !target) return;
       const ovR = ov.getBoundingClientRect();
+      const anchors25 = (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled && PG1_WORLD_25D.battleState && PG1_WORLD_25D.battleState.active)
+        ? PG1_WORLD_25D.getBattleScreenAnchors(ovR.width, ovR.height)
+        : null;
       const tR = target.getBoundingClientRect();
+      const pt = anchors25 ? (targetElId === "batEnemyRig" ? anchors25.enemy : anchors25.ally) : null;
       const badge = document.createElement("div");
       const col = mult >= 2 ? "text-amber-300 text-lg" : mult < 1 ? "text-slate-300 text-sm" : "text-rose-300 text-base";
       badge.className = `dmg-float ${col}`;
-      badge.style.left = `${(tR.left - ovR.left) + tR.width * 0.5}px`;
-      badge.style.top = `${(tR.top - ovR.top) + 6}px`;
+      badge.style.left = `${pt ? pt.x : ((tR.left - ovR.left) + tR.width * 0.5)}px`;
+      badge.style.top = `${pt ? (pt.y - 42) : ((tR.top - ovR.top) + 6)}px`;
       badge.textContent = mult === 0 ? "SIN EFECTO" : `-${dmg}${mult >= 2 ? " ¡CRÍTICO!" : ""}`;
       ov.appendChild(badge);
       setTimeout(() => badge.remove(), 900);
@@ -4809,7 +4823,7 @@
     }
 
     function gsapSwitchInFlash(rigEl, hostEl) {
-      if (!rigEl) return;
+      if (!rigEl || (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled)) return;
       if (hostEl && typeof PG1_GPU_FX !== "undefined") {
         try {
           const hR = hostEl.getBoundingClientRect();
@@ -5449,10 +5463,15 @@
 
       const aR = atkEl.getBoundingClientRect();
       const dR = defEl.getBoundingClientRect();
-      const sx = (aR.left - ovR.left) + aR.width * 0.5;
-      const sy = (aR.top - ovR.top) + aR.height * 0.5;
-      const tx = (dR.left - ovR.left) + dR.width * 0.5;
-      const ty = (dR.top - ovR.top) + dR.height * 0.5;
+      const anchors25 = (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled && PG1_WORLD_25D.battleState && PG1_WORLD_25D.battleState.active)
+        ? PG1_WORLD_25D.getBattleScreenAnchors(w, h)
+        : null;
+      const aPt25 = anchors25 ? (attackerElId === "batEnemyRig" ? anchors25.enemy : anchors25.ally) : null;
+      const dPt25 = anchors25 ? (defenderElId === "batEnemyRig" ? anchors25.enemy : anchors25.ally) : null;
+      const sx = aPt25 ? aPt25.x : ((aR.left - ovR.left) + aR.width * 0.5);
+      const sy = aPt25 ? aPt25.y : ((aR.top - ovR.top) + aR.height * 0.5);
+      const tx = dPt25 ? dPt25.x : ((dR.left - ovR.left) + dR.width * 0.5);
+      const ty = dPt25 ? dPt25.y : ((dR.top - ovR.top) + dR.height * 0.5);
 
       const fps = (typeof ANIM_TIMING !== "undefined" && ANIM_TIMING.essFps) ? ANIM_TIMING.essFps : 20;
       const totalF = anim.frames || 24;
@@ -5601,10 +5620,15 @@
 
       const aR = atkEl.getBoundingClientRect();
       const dR = defEl.getBoundingClientRect();
-      const sx = (aR.left - ovR.left) + aR.width * 0.5;
-      const sy = (aR.top - ovR.top) + aR.height * 0.5;
-      const tx = (dR.left - ovR.left) + dR.width * 0.5;
-      const ty = (dR.top - ovR.top) + dR.height * 0.5;
+      const anchors25 = (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled && PG1_WORLD_25D.battleState && PG1_WORLD_25D.battleState.active)
+        ? PG1_WORLD_25D.getBattleScreenAnchors(w, h)
+        : null;
+      const aPt25 = anchors25 ? (attackerElId === "batEnemyRig" ? anchors25.enemy : anchors25.ally) : null;
+      const dPt25 = anchors25 ? (defenderElId === "batEnemyRig" ? anchors25.enemy : anchors25.ally) : null;
+      const sx = aPt25 ? aPt25.x : ((aR.left - ovR.left) + aR.width * 0.5);
+      const sy = aPt25 ? aPt25.y : ((aR.top - ovR.top) + aR.height * 0.5);
+      const tx = dPt25 ? dPt25.x : ((dR.left - ovR.left) + dR.width * 0.5);
+      const ty = dPt25 ? dPt25.y : ((dR.top - ovR.top) + dR.height * 0.5);
 
       const { primary, impact } = getFramesForSpec(spec);
       const travelMs = spec.delivery === "projectile" ? 360 : spec.delivery === "beam" ? 420 : spec.delivery === "target_spawn" ? 220 : 210;
@@ -5706,11 +5730,11 @@
           if (!impacted) {
             impacted = true;
             addSpark(tx, ty, spec.color, 18);
-            const fxMeta = getGlslModeAndColor(spec, "", moveName); PG1_GPU_FX.emitPreset(ov, tx, ty, fxMeta.color, fxMeta.mode);
+            const fxMeta = getGlslModeAndColor(spec, "", moveName); PG1_GPU_FX.emitPreset(ov, tx, ty, fxMeta.color, fxMeta.mode); if (typeof PG1_WORLD_25D !== 'undefined' && PG1_WORLD_25D.emitWebGpuPulse) PG1_WORLD_25D.emitWebGpuPulse(tx / w, ty / h, 0.45, 0.88, 1.0);
             if (spec && (spec.contact || spec.knockback || spec.delivery === "area" || spec.charged || spec.damageClass === "physical")) {
               const defBox = defEl.getBoundingClientRect();
               const cvsBox = cvs.getBoundingClientRect();
-              const defFootY = (defBox && cvsBox && defBox.height > 0) ? Math.min(h - 6, defBox.bottom - cvsBox.top - 4) : Math.min(h - 6, ty + 28);
+              const defFootY = dPt25 ? Math.min(h - 6, ty + 24) : ((defBox && cvsBox && defBox.height > 0) ? Math.min(h - 6, defBox.bottom - cvsBox.top - 4) : Math.min(h - 6, ty + 28));
               spawnImpactDust(particles, tx, defFootY, { count: (spec.charged || spec.delivery === "area") ? 14 : 10, dirSign: sign });
             }
             if (onImpact) onImpact();
@@ -6122,6 +6146,7 @@
     let last3DRenderAt = 0;
 
     function animate(now) {
+      try {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
@@ -6399,6 +6424,7 @@
         }
       }
       if (window._pg1Stats) window._pg1Stats.end();
+      } catch (animErr) { console.warn("Animate frame recovered:", animErr); }
       requestAnimationFrame(animate);
     }
 
@@ -8426,6 +8452,7 @@
     const _espera = ms => new Promise(r => setTimeout(r, ms));
     async function playB2W2Attack(rigEl, rigObj) {
       if (!rigEl || (rigObj && rigObj.poseActive)) return;
+      if (typeof PG1_WORLD_25D !== 'undefined' && PG1_WORLD_25D.enabled && PG1_WORLD_25D.battleState && PG1_WORLD_25D.battleState.active && (rigEl.id === 'batPlayerRig' || rigEl.id === 'batEnemyRig')) return;
       const tok = ((rigEl._atkTok || 0) + 1);
       rigEl._atkTok = tok;
       rigPause(rigObj, "atk");
@@ -8446,6 +8473,7 @@
 
     async function playB2W2Hit(rigEl, rigObj, hudBoxEl, hpBarEl, opts) {
       if (!rigEl) return;
+      if (typeof PG1_WORLD_25D !== 'undefined' && PG1_WORLD_25D.enabled && PG1_WORLD_25D.battleState && PG1_WORLD_25D.battleState.active && (rigEl.id === 'batPlayerRig' || rigEl.id === 'batEnemyRig')) return;
       const o = opts || {};
       const tok = ((rigEl._hitTok || 0) + 1);
       rigEl._hitTok = tok;
@@ -12175,7 +12203,7 @@
     </div>
   </div>
 
-  <script src="./pmdcollab_loader.js"></script>
+  <script src="pmdcollab_loader.js"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -12533,7 +12561,7 @@
     })();
 
   </script>
-  <script src="./multi_sprite_gba.js"></script>
+  <script src="multi_sprite_gba.js"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -12726,7 +12754,7 @@
     })();
 
   </script>
-  <script src="./nano_banana_anim.js"></script>
+  <script src="nano_banana_anim.js"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -12946,8 +12974,9 @@
     })();
 
   </script>
-  <script src="./farm_assets_25d.js"></script>
-  <script src="./farm_shadows_25d.js"></script>
-  <script src="./world_25d_engine.js"></script>
+  <script src="farm_assets_25d.js"></script>
+  <script src="farm_shadows_25d.js"></script>
+  <script src="collision_pipeline.js"></script>
+  <script src="world_25d_engine.js"></script>
 </body>
 </html>
