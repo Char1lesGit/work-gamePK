@@ -45,6 +45,16 @@
     _postCam: null,
     _postMat: null,
     northLakeActive: false,
+    southForestActive: false,
+    southForestGroup: null,
+    _pendingSouthForest: null,
+    _southForestColliders: null,
+    _southForestObstacles: null,
+    southGrassTufts: [],
+    palletGrassTufts: [],
+    overworldPokemon: [],
+    _activeOverworldEncounter: null,
+    _overworldEncounterCd: 0,
     northLakeGroup: null,
     _zoneTransitionCd: 0,
     _exteriorColliders: null,
@@ -1489,13 +1499,16 @@
 
       const shMesh = this._addSilhouetteShadow(targetGroup, key, x, z, w, h);
       const inNorthLake = !!(opts && opts.inNorthLake);
+      const inSouthForest = !!(opts && opts.inSouthForest);
       this.envProps.push({
         mesh, popPivot, baseY: 0, curPopRot: flatRot, isPopped: false,
-        mat, x, z, w, h, shMesh, inNorthLake
+        mat, x, z, w, h, shMesh, inNorthLake, inSouthForest
       });
 
-      if (manifest && !opts.noCollide) this.polyColliders.push(manifest);
-      if (opts.radius && opts.radius > 0 && !opts.noCollide) this.obstacles.push({ x, z, r: opts.radius });
+      const targetCols = (opts && opts.zoneColliders) || this.polyColliders;
+      const targetObs = (opts && opts.zoneObstacles) || this.obstacles;
+      if (manifest && !opts.noCollide) targetCols.push(manifest);
+      if (opts.radius && opts.radius > 0 && !opts.noCollide) targetObs.push({ x, z, r: opts.radius });
       return popPivot;
     },
 
@@ -1505,17 +1518,22 @@
       const minX = cx - w * 0.5, maxX = cx + w * 0.5;
       const minZ = cz - d * 0.5, maxZ = cz + d * 0.5;
 
-      // Split lake water collider into North & South basins so the wooden bridge across the middle is walkable!
-      const bridgeHalfZ = 1.12;
+      // Split lake water collider into North & South basins with real omegaMove polygons so the wooden bridge across the middle is walkable and lake water + bridge rails block cleanly!
+      const bridgeHalfZ = 0.96;
+      const lMinX = minX - 0.25, lMaxX = maxX + 0.25;
+      const nMinZ = minZ - 0.20, nMaxZ = cz - bridgeHalfZ;
+      const sMinZ = cz + bridgeHalfZ, sMaxZ = maxZ + 0.20;
+      const mkBox = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
       this.polyColliders.push({
-        kind: "lake_n", x: cx, z: (minZ + cz - bridgeHalfZ) * 0.5, r: 2.0,
-        box: { minX: minX - 0.35, maxX: maxX + 0.35, minZ: minZ - 0.35, maxZ: cz - bridgeHalfZ }
+        assetId: "lake_n", template: "PRISM",
+        omegaMove: [mkBox(lMinX, lMaxX, nMinZ, nMaxZ)]
       });
       this.polyColliders.push({
-        kind: "lake_s", x: cx, z: (cz + bridgeHalfZ + maxZ) * 0.5, r: 2.0,
-        box: { minX: minX - 0.35, maxX: maxX + 0.35, minZ: cz + bridgeHalfZ, maxZ: maxZ + 0.35 }
+        assetId: "lake_s", template: "PRISM",
+        omegaMove: [mkBox(lMinX, lMaxX, sMinZ, sMaxZ)]
       });
-      this._lakeBridgeBounds = { minX: minX - 0.35, maxX: maxX + 0.35, minZ: cz - bridgeHalfZ, maxZ: cz + bridgeHalfZ };
+      this._lakeBounds = { minX, maxX, minZ, maxZ, cx, cz };
+      this._lakeBridgeBounds = { minX: minX - 0.45, maxX: maxX + 0.45, minZ: cz - bridgeHalfZ, maxZ: cz + bridgeHalfZ };
 
       const lakeGroup = new THREE.Group();
       targetGroup.add(lakeGroup);
@@ -1763,19 +1781,19 @@
     },
 
     _isOnBridgeDeck(x, z) {
-      if (this._lakeBridgeBounds) {
+      if (!this.northLakeActive && this._lakeBridgeBounds) {
         const b = this._lakeBridgeBounds;
         if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) return true;
       }
-      if (this.northLakeActive && x >= -2.4 && x <= 2.4 && z >= 1.0 && z <= 4.5) return true;
       return false;
     },
 
     _isOnLakeWater(x, z) {
       if (!this.northLakeActive) {
-        return x >= 7.4 && x <= 15.0 && z >= -9.5 && z <= -4.1 && !this._isOnBridgeDeck(x, z);
+        const lb = this._lakeBounds || { minX: 7.3, maxX: 14.1, minZ: -9.5, maxZ: -4.1 };
+        return x >= lb.minX && x <= lb.maxX && z >= lb.minZ && z <= lb.maxZ && !this._isOnBridgeDeck(x, z);
       }
-      return x >= -5.6 && x <= 6.2 && z >= -5.8 && z <= 2.8 && !this._isOnBridgeDeck(x, z);
+      return x >= -5.6 && x <= 6.2 && z >= -5.8 && z <= 2.8;
     },
 
     _puddleAmountCPU(x, z, wetness) {
@@ -3861,10 +3879,12 @@
         this._buildNorthLakeZone(pnl.worldGroup, pnl.pal);
       }
       if (this.northLakeActive === active) return;
+      if (active) this.southForestActive = false;
       this.northLakeActive = active;
       this._zoneTransitionCd = 0.75;
-      if (this.exteriorGroup) this.exteriorGroup.visible = !active;
+      if (this.exteriorGroup) this.exteriorGroup.visible = !active && !this.southForestActive;
       if (this.northLakeGroup) this.northLakeGroup.visible = active;
+      if (this.southForestGroup) this.southForestGroup.visible = false;
       this.polyColliders = active ? (this._northLakeColliders || []) : (this._exteriorColliders || []);
       this.obstacles = active ? (this._northLakeObstacles || []) : (this._exteriorObstacles || []);
 
@@ -3879,7 +3899,7 @@
         this.setCameraFreeLook(this.camFreeLook);
       } else {
         if (nameEl && this._prevZoneName) nameEl.textContent = this._prevZoneName;
-        if (descEl) descEl.textContent = "Pueblo Paleta · Mundo 2.5D · Acércate a la puerta de la casa para entrar";
+        if (descEl) descEl.textContent = "Santuario Pueblo Paleta · Tus Pokémon capturados pasean libres aquí · Camina al sur al Bosque Asuris";
         this.playerPos.set(0, 0, -12.8);
         this.playerDir = 0;
         this.setCameraFreeLook(false);
@@ -3890,11 +3910,643 @@
       }
     },
 
+    _makeSouthForestGroundTex() {
+      if (typeof document === "undefined" || typeof THREE === "undefined") return null;
+      const W = 256, H = 256;
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const ctx = c.getContext("2d");
+      const hash = (a, b) => {
+        const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+        return n - Math.floor(n);
+      };
+
+      // Rich nutritious forest humus & mossy base
+      ctx.fillStyle = "#264d27";
+      ctx.fillRect(0, 0, W, H);
+
+      for (let y = 0; y < H; y += 2) {
+        for (let x = 0; x < W; x += 2) {
+          const n = hash(x * 0.5, y * 0.5);
+          const n2 = hash(Math.floor(x / 8), Math.floor(y / 8));
+          if (n2 > 0.72 && n > 0.35) {
+            ctx.fillStyle = n > 0.72 ? "#467f3e" : "#356833";
+            ctx.fillRect(x, y, 2, 2);
+          } else if (n2 < 0.24) {
+            ctx.fillStyle = n < 0.45 ? "#1b381d" : "#2e4625";
+            ctx.fillRect(x, y, 2, 2);
+          } else if (n > 0.86) {
+            ctx.fillStyle = "#569148";
+            ctx.fillRect(x, y, 2, 2);
+          }
+        }
+      }
+
+      // Organic exposed roots & dark soil mottling
+      for (let i = 0; i < 42; i++) {
+        const rx = Math.floor(hash(i, 11) * W);
+        const ry = Math.floor(hash(i, 23) * H);
+        ctx.fillStyle = i % 3 === 0 ? "#4e3924" : "#3d2c1c";
+        ctx.fillRect(rx, ry, 6 + (i % 5), 2);
+        ctx.fillRect(rx + 2, ry + 2, 4, 2);
+      }
+
+      // Lush ferns, clovers, fallen leaves & tiny wildflowers
+      for (let i = 0; i < 160; i++) {
+        const fx = Math.floor(hash(i, 37) * (W - 6));
+        const fy = Math.floor(hash(i, 53) * (H - 6));
+        const kind = i % 6;
+        if (kind === 0 || kind === 1) {
+          // Small fern / clover tuft
+          ctx.fillStyle = "#62a84b";
+          ctx.fillRect(fx, fy, 2, 2);
+          ctx.fillRect(fx - 2, fy + 2, 2, 2);
+          ctx.fillRect(fx + 2, fy + 2, 2, 2);
+          ctx.fillStyle = "#84cc5c";
+          ctx.fillRect(fx, fy - 1, 2, 1);
+        } else if (kind === 2) {
+          // Fallen golden / amber forest leaves
+          ctx.fillStyle = i % 12 === 2 ? "#d99b38" : "#b86b2c";
+          ctx.fillRect(fx, fy, 3, 2);
+          ctx.fillStyle = "#8c4a1d";
+          ctx.fillRect(fx + 2, fy + 1, 2, 1);
+        } else if (kind === 3) {
+          // Wildflowers (bluebell, buttercup, berry)
+          ctx.fillStyle = "#2d5a27";
+          ctx.fillRect(fx, fy + 1, 3, 2);
+          ctx.fillStyle = i % 9 === 3 ? "#fde047" : (i % 9 === 6 ? "#60a5fa" : "#f87171");
+          ctx.fillRect(fx + 1, fy, 2, 2);
+        } else {
+          // Pebbles & rich compost flecks
+          ctx.fillStyle = kind === 4 ? "#6b7265" : "#4b3824";
+          ctx.fillRect(fx, fy, 2, 2);
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      if (tex.repeat) tex.repeat.set(9, 9);
+      tex.needsUpdate = true;
+      return tex;
+    },
+
+    _buildSouthForestZone(worldGroup, pal, ctx) {
+      if (!worldGroup) return;
+      const assets = global.PG1_FARM_DAWN_ASSETS || {};
+      const grassPatches = (ctx && Array.isArray(ctx.grassPatches)) ? ctx.grassPatches : (this._lastGrassPatches || []);
+      if (!this._exteriorColliders) this._exteriorColliders = this.polyColliders.slice();
+      if (!this._exteriorObstacles) this._exteriorObstacles = this.obstacles.slice();
+
+      const zoneColliders = [];
+      const zoneObstacles = [];
+      const g = new THREE.Group();
+      g.visible = false;
+      worldGroup.add(g);
+      this.southForestGroup = g;
+
+      // 1. Nutritious lush forest floor background
+      const forestTex = this._makeSouthForestGroundTex();
+      const forestFloorMat = new THREE.MeshStandardMaterial({
+        map: forestTex || null,
+        color: forestTex ? 0xffffff : 0x2d5a2e,
+        roughness: 0.96, metalness: 0.0
+      });
+      this._applyWetGroundShader(forestFloorMat, { curved: false });
+      const forestFloor = new THREE.Mesh(new THREE.PlaneGeometry(66, 66, 24, 24), forestFloorMat);
+      forestFloor.rotation.x = -Math.PI / 2;
+      forestFloor.position.y = -0.01;
+      forestFloor.receiveShadow = true;
+      g.add(forestFloor);
+
+      // 2. Winding organic forest dirt & leaf trail entering from North (Pueblo Paleta)
+      if (typeof document !== "undefined" && typeof THREE !== "undefined") {
+        const W = 128, H = 256;
+        const pc = document.createElement("canvas");
+        pc.width = W; pc.height = H;
+        const pctx = pc.getContext("2d");
+        const hash = (a, b) => {
+          const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+          return n - Math.floor(n);
+        };
+        const imgData = pctx.createImageData(W, H);
+        const d = imgData.data;
+        for (let y = 0; y < H; y++) {
+          const vNorm = y / (H - 1);
+          const centerX = W * 0.5 + Math.sin(vNorm * Math.PI * 2.0) * 10.0;
+          const halfW = 24 + Math.sin(vNorm * Math.PI * 3.0) * 4.0;
+          const endFade = Math.min(1, Math.min(y / 10, (H - 1 - y) / 22));
+          for (let x = 0; x < W; x++) {
+            const dx = Math.abs(x - centerX);
+            const wobble = (hash(Math.floor(x / 3), Math.floor(y / 3)) - 0.5) * 6.5;
+            const distNorm = (dx + wobble) / halfW;
+            if (distNorm >= 1.15 || endFade <= 0.02) continue;
+            const n1 = hash(Math.floor(x / 2), Math.floor(y / 2));
+            const n2 = hash(x, y);
+            let r, gc, b, a;
+            if (distNorm < 0.8) {
+              r = 128 + Math.round((n1 - 0.5) * 20);
+              gc = 104 + Math.round((n1 - 0.5) * 18);
+              b = 68 + Math.round((n1 - 0.5) * 14);
+              if (n2 > 0.94) { r = 166; gc = 108; b = 52; } // fallen leaf on path
+              a = Math.round(235 * endFade);
+            } else {
+              r = 68 + Math.round(n2 * 18);
+              gc = 98 + Math.round(n2 * 22);
+              b = 52 + Math.round(n2 * 12);
+              a = Math.round(170 * endFade);
+            }
+            const idx = (y * W + x) * 4;
+            d[idx] = r; d[idx + 1] = gc; d[idx + 2] = b; d[idx + 3] = a;
+          }
+        }
+        pctx.putImageData(imgData, 0, 0);
+        const pathTex = new THREE.CanvasTexture(pc);
+        pathTex.magFilter = THREE.NearestFilter;
+        pathTex.minFilter = THREE.NearestFilter;
+        const pathMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(11.5, 29.0),
+          new THREE.MeshStandardMaterial({ map: pathTex, transparent: true, alphaTest: 0.05, depthWrite: false, roughness: 0.96 })
+        );
+        pathMesh.rotation.x = -Math.PI / 2;
+        pathMesh.position.set(0, 0.006, 0.0);
+        pathMesh.receiveShadow = true;
+        g.add(pathMesh);
+      }
+
+      const propOpts = { inSouthForest: true, zoneColliders, zoneObstacles };
+
+      // 3. Perimeter trees framing Bosque Asuris (open northern gate at x in [-2.6, 2.6], plus natural S/E/W gaps)
+      for (let tx = -16.5; tx <= 16.5; tx += 3.6) {
+        if (Math.abs(tx) >= 2.8) {
+          this._addProp(g, "tree", tx, -15.8, 5.2, 6.4, { ...propOpts, radius: 1.35, tilt: -0.2 });
+        }
+        if (Math.abs(tx) >= 3.0 && Math.abs(tx - 8.5) >= 2.2 && Math.abs(tx + 8.5) >= 2.2) {
+          this._addProp(g, "tree", tx, 15.8, 5.2, 6.4, { ...propOpts, radius: 1.35, tilt: -0.2 });
+        }
+      }
+      for (let tz = -13.0; tz <= 13.0; tz += 3.8) {
+        if (Math.abs(tz - 4.5) >= 2.3) {
+          this._addProp(g, "tree", -16.4, tz, 5.2, 6.4, { ...propOpts, radius: 1.35, tilt: -0.2 });
+          this._addProp(g, "tree",  16.4, tz, 5.2, 6.4, { ...propOpts, radius: 1.35, tilt: -0.2 });
+        }
+      }
+      // Interior tree groves creating lush forest pockets
+      [[-9.5, -9.2], [9.5, -9.2], [-10.8, 2.0], [10.8, 1.8], [-5.8, 9.6], [5.8, 9.6]].forEach(([tx, tz]) => {
+        this._addProp(g, "tree", tx, tz, 5.0, 6.2, { ...propOpts, radius: 1.25, tilt: -0.2 });
+      });
+
+      // Forest rocks, lanterns & entrance signpost
+      [[-4.2, -11.4], [4.6, -10.8], [-12.2, -4.5], [12.0, -4.2], [-7.5, 4.2], [7.8, 4.4]].forEach(([rx, rz], i) => {
+        this._addProp(g, ["rock1", "rock2", "rock3"][i % 3], rx, rz, 2.2, 1.9, { ...propOpts, radius: 0.85 });
+      });
+      this._addProp(g, "sign", -2.8, -11.6, 1.45, 1.75, { ...propOpts, radius: 0.55 });
+      [[-2.5, -8.5], [2.8, -2.5], [-2.6, 5.5], [2.5, 11.2]].forEach(([lx, lz]) => {
+        this._addProp(g, "lantern", lx, lz, 1.45, 3.2, { ...propOpts, radius: 0.42, tilt: -0.2 });
+        this._addLanternGlow(g, this._sceneRef, lx, lz, 0xfbbf24, 1.15, 8.5);
+      });
+
+      // 4. Bushes moved from Pueblo Paleta into Bosque Asuris (surrounding the clumped grass clearings)
+      const bushKeys = ["bush_red", "bush_pink", "bush_yel", "bush_group"];
+      const movedPalletBushes = [
+        [-13.0, -6.5], [-13.2, -1.8], [-11.5, 8.0], [-7.5, 10.6],
+        [-4.2, 6.8], [-2.8, 11.6], [6.6, 7.2], [11.2, 7.6],
+        [10.8, 11.4], [6.8, 11.8], [13.2, 9.2], [12.8, -11.0]
+      ];
+      const leafTexGreen = this._createLeafTexture("#4ade80");
+      const leafTexGold = this._createLeafTexture("#fde047");
+      movedPalletBushes.forEach(([bx, bz], idx) => {
+        if (zoneObstacles.some(o => Math.hypot(o.x - bx, o.z - bz) < 1.85)) return;
+        const bk = bushKeys[idx % bushKeys.length];
+        const bMat = new THREE.MeshStandardMaterial({
+          transparent: true, alphaTest: 0.35, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
+        });
+        this._applyPropSnowShader(bMat, { texelY: 1.0 / 64.0, minV: 0.28 });
+        const gGroup = new THREE.Group();
+        const bMesh1 = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 2.2), bMat);
+        bMesh1.position.y = 1.0;
+        bMesh1.rotation.x = -0.22;
+        gGroup.add(bMesh1);
+        gGroup.position.set(bx, 0.0, bz);
+        g.add(gGroup);
+        this._addSilhouetteShadow(g, bk, bx, bz, 2.55, 2.0, { opacity: 0.74 });
+
+        const patch = {
+          x: bx, z: bz, zone: "southForest", mesh: gGroup, mat: bMat, w: 2.65, h: 2.2, baseY: 1.0, hasPokemon: false,
+          bushTex: null, lastFrame: -1, leaves: []
+        };
+        for (let l = 0; l < 6; l++) {
+          const lMat = new THREE.MeshBasicMaterial({
+            map: l % 2 === 0 ? leafTexGreen : leafTexGold,
+            transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false
+          });
+          const lMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), lMat);
+          lMesh.visible = false;
+          g.add(lMesh);
+          const side = l % 2 === 0 ? -1 : 1;
+          patch.leaves.push({
+            mesh: lMesh, mat: lMat, side,
+            age: l * 0.32, life: 1.6 + (l % 3) * 0.25,
+            startX: bx + side * (0.9 + (l % 3) * 0.22),
+            startY: 1.25 + (l % 2) * 0.35,
+            startZ: bz + ((l % 3) - 1) * 0.28
+          });
+        }
+        if (assets[bk]) {
+          this._prepareBush16Strip(bk, assets[bk], (stripTex) => {
+            const instTex = stripTex.clone();
+            instTex.repeat.set(1 / 16, 1);
+            instTex.offset.set(0, 0);
+            instTex.needsUpdate = true;
+            bMat.map = instTex;
+            bMat.needsUpdate = true;
+            patch.bushTex = instTex;
+          });
+        }
+        grassPatches.push(patch);
+      });
+
+      // 5. Clumped Tall Grass Tufts (cesped amontonado por mechones, tonos claros y oscuros)
+      const grassAnimB64 = assets.clumped_tall_grass_anim || assets.clumped_tall_grass;
+      if (grassAnimB64) {
+        const baseGTex = this._loadB64Tex("north_clumped_tall_grass_anim", grassAnimB64, false);
+        const isSheet = !!assets.clumped_tall_grass_anim;
+        const forestTufts = [
+          // West-North grove
+          [-6.4, -7.2], [-7.6, -6.4], [-5.6, -5.8], [-8.8, -5.4], [-7.2, -4.6], [-10.2, -7.0],
+          // East-North grove
+          [ 6.2, -7.0], [ 7.6, -6.2], [ 5.4, -5.6], [ 8.8, -5.0], [ 7.0, -4.4], [ 10.0, -6.8],
+          // Mid-West clearing
+          [-6.2, -1.2], [-7.4, -0.2], [-5.2,  0.6], [-8.4,  0.8], [-6.6,  1.8], [-9.6, -1.0],
+          // Mid-East clearing
+          [ 6.0, -1.0], [ 7.4,  0.0], [ 5.2,  0.8], [ 8.6,  1.0], [ 6.8,  2.0], [ 9.8, -0.8],
+          // South-West clearing
+          [-9.6,  5.6], [-8.2,  6.4], [-10.8, 6.8], [-6.8,  7.2], [-9.2,  8.0], [-4.8,  8.4],
+          [-8.0,  9.2], [-10.6, 9.6], [-6.2, 11.4], [-8.8, 11.6],
+          // South-East clearing
+          [ 9.4,  5.4], [ 8.0,  6.2], [ 10.8, 6.8], [ 6.8,  7.0], [ 9.2,  8.0], [ 4.8,  8.4],
+          [ 8.2,  9.2], [ 10.6, 9.6], [ 6.2, 11.2], [ 8.8, 11.4],
+          // Central path edge tufts
+          [-2.6, -3.2], [ 2.6, -3.0], [-2.8,  2.8], [ 2.8,  3.2], [-2.4,  9.2], [ 2.6,  9.4]
+        ];
+        forestTufts.forEach(([gx, gz], idx) => {
+          const tTex = baseGTex.clone ? baseGTex.clone() : baseGTex;
+          if (tTex && tTex !== baseGTex) {
+            tTex.needsUpdate = true;
+            if (baseGTex.image) tTex.image = baseGTex.image;
+          }
+          if (isSheet && tTex && tTex.repeat) {
+            tTex.repeat.set(1 / 6, 1);
+            tTex.offset.set(0, 0);
+          }
+          const baseHueHex = idx % 3 === 0 ? 0xf4ffd1 : (idx % 3 === 1 ? 0xffffff : 0xd3edb0);
+          const gMat = new THREE.MeshStandardMaterial({
+            map: tTex, color: baseHueHex, transparent: true, alphaTest: 0.32, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
+          });
+          const gMesh = new THREE.Group();
+          const p1 = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.38), gMat);
+          p1.position.y = 0.64;
+          gMesh.add(p1);
+          gMesh.position.set(gx, 0.0, gz);
+          g.add(gMesh);
+          this.southGrassTufts.push({
+            id: `bosque_cesped_${idx}`,
+            x: gx, z: gz, radius: 0.95,
+            mesh: gMesh, mat: gMat, baseColorHex: baseHueHex,
+            tex: tTex, isSheet, lastFrame: -1, stepped: false, phase: idx * 0.72,
+            curLeanZ: 0, curLeanX: 0, curScaleY: 1
+          });
+        });
+      }
+
+      this._southForestColliders = zoneColliders;
+      this._southForestObstacles = zoneObstacles;
+    },
+
+    _setSouthForestActive(active, state) {
+      if (active && !this.southForestGroup && this._pendingSouthForest) {
+        const psf = this._pendingSouthForest;
+        this._pendingSouthForest = null;
+        this._buildSouthForestZone(psf.worldGroup, psf.pal, psf.ctx);
+      }
+      if (this.southForestActive === active) return;
+      if (active) this.northLakeActive = false;
+      this.southForestActive = active;
+      this._zoneTransitionCd = 0.75;
+      if (this.exteriorGroup) this.exteriorGroup.visible = !active && !this.northLakeActive;
+      if (this.northLakeGroup) this.northLakeGroup.visible = false;
+      if (this.southForestGroup) this.southForestGroup.visible = active;
+      this.polyColliders = active ? (this._southForestColliders || []) : (this._exteriorColliders || []);
+      this.obstacles = active ? (this._southForestObstacles || []) : (this._exteriorObstacles || []);
+
+      const nameEl = typeof document !== "undefined" ? document.getElementById("hudZoneName") : null;
+      const descEl = typeof document !== "undefined" ? document.getElementById("hudZoneDesc") : null;
+      if (active) {
+        this._prevZoneName = nameEl ? nameEl.textContent : "Pueblo Paleta";
+        if (nameEl) nameEl.textContent = "Bosque Asuris";
+        if (descEl) descEl.textContent = "Nueva Zona: Bosque Asuris · Pokémon salvajes recorren el bosque · Camina al norte para volver";
+        this.playerPos.set(0, 0, -12.4);
+        this.playerDir = 0;
+        this.setCameraFreeLook(false);
+      } else {
+        if (nameEl && this._prevZoneName) nameEl.textContent = this._prevZoneName;
+        if (descEl) descEl.textContent = "Santuario Pueblo Paleta · Tus Pokémon capturados pasean libres aquí · Camina al sur al Bosque Asuris";
+        this.playerPos.set(2.0, 0, 12.6);
+        this.playerDir = 2;
+        this.setCameraFreeLook(false);
+      }
+      if (this.companion && this.companion.pos) {
+        this.companion.pos.set(this.playerPos.x - 1.1, 0, this.playerPos.z + (active ? -0.9 : 0.9));
+      }
+    },
+
+    _updateGrassTuftList(tufts, now, dt, actors) {
+      if (!Array.isArray(tufts) || !tufts.length) return;
+      const idleSeq = [0, 1, 2, 1];
+      const stepSeq = [3, 4, 5, 4];
+      const grassLerp = 1 - Math.exp(-14 * dt);
+      const px = this.playerPos ? this.playerPos.x : 999;
+      const pz = this.playerPos ? this.playerPos.z : 999;
+      for (let i = 0; i < tufts.length; i++) {
+        const gt = tufts[i];
+        let d = 999, actorDx = 0, actorDz = 0;
+        for (let a = 0; a < actors.length; a++) {
+          const ac = actors[a];
+          if (!ac) continue;
+          const dxA = gt.x - ac.x, dzA = gt.z - ac.z;
+          const dA = Math.hypot(dxA, dzA);
+          if (dA < d) { d = dA; actorDx = dxA; actorDz = dzA; }
+        }
+        const dP = Math.hypot(gt.x - px, gt.z - pz);
+        const directlyStepped = d < 0.72;
+        const nearBrush = d < 1.65;
+        gt.stepped = d < gt.radius;
+
+        let wantLeanZ = 0, wantLeanX = 0, wantScaleY = 1.0;
+        if (nearBrush && d > 0.02) {
+          const push = Math.min(1.0, (1.65 - d) / 1.15) * 0.34;
+          wantLeanZ = -(actorDx / d) * push;
+          wantLeanX = (actorDz / d) * push * 0.65;
+        }
+        if (directlyStepped) wantScaleY = 0.58;
+        gt.curLeanZ = (gt.curLeanZ || 0) + (wantLeanZ - (gt.curLeanZ || 0)) * grassLerp;
+        gt.curLeanX = (gt.curLeanX || 0) + (wantLeanX - (gt.curLeanX || 0)) * grassLerp;
+        gt.curScaleY = (gt.curScaleY || 1) + (wantScaleY - (gt.curScaleY || 1)) * grassLerp;
+        if (gt.curPopRot === undefined) gt.curPopRot = -Math.PI * 0.48;
+        if ((this.battleState && this.battleState.active) || dP <= 8.6) {
+          gt.isPopped = true;
+          gt.popHoldUntil = now + 10000;
+        } else if (gt.isPopped && dP > 9.8 && now >= (gt.popHoldUntil || 0)) {
+          gt.isPopped = false;
+        }
+        const gtWantPop = gt.isPopped ? 0 : -Math.PI * 0.48;
+        gt.curPopRot += (gtWantPop - gt.curPopRot) * (1 - Math.exp(-9.0 * dt));
+        if (gt.mesh) {
+          gt.mesh.rotation.z = gt.curLeanZ;
+          gt.mesh.rotation.x = gt.curPopRot + gt.curLeanX;
+          gt.mesh.scale.set(directlyStepped ? 1.08 : 1.0, gt.curScaleY, 1.0);
+        }
+        if (gt.mat && gt.mat.color) {
+          gt.mat.color.setHex(directlyStepped ? 0x4c7a78 : (gt.baseColorHex || 0xffffff));
+        }
+        if (gt.isSheet && gt.tex) {
+          if (gt.tex.image === undefined && this._texCache["north_clumped_tall_grass_anim"] && this._texCache["north_clumped_tall_grass_anim"].image) {
+            gt.tex.image = this._texCache["north_clumped_tall_grass_anim"].image;
+            gt.tex.needsUpdate = true;
+          }
+          const fIdx = gt.stepped
+            ? stepSeq[Math.floor(now * 0.011 + gt.phase) % stepSeq.length]
+            : idleSeq[Math.floor(now * 0.0042 + gt.phase) % idleSeq.length];
+          if (fIdx !== gt.lastFrame) {
+            gt.lastFrame = fIdx;
+            gt.tex.offset.x = fIdx / 6;
+          }
+        }
+      }
+    },
+
+    syncPalletSanctuary(st) {
+      // Remove existing exterior (Pueblo Paleta) sanctuary Pokemon and rebuild from state.palletOverworld (max 12)
+      const list = (st && Array.isArray(st.palletOverworld)) ? st.palletOverworld.slice(0, 12) : [];
+      this.overworldPokemon = this.overworldPokemon.filter(pk => {
+        if (pk.zone === "exterior") {
+          if (pk.group && pk.group.parent) pk.group.parent.remove(pk.group);
+          return false;
+        }
+        return true;
+      });
+      this._syncedPalletSig = list.map(p => (typeof p === "object" ? p.id : p)).join(",");
+      list.forEach((entry) => {
+        const pid = typeof entry === "object" ? entry.id : entry;
+        if (pid) this._spawnOverworldPokemon("exterior", pid);
+      });
+    },
+
+    _spawnOverworldPokemon(zoneName, forcedPokeId = null) {
+      if (!this.worldGroupRef) return null;
+      const flyingIds = [12, 15, 16, 17, 21, 41, 49, 83, 142, 144, 145, 146];
+      const forestPool = [1, 10, 12, 13, 15, 16, 17, 21, 25, 29, 32, 41, 43, 46, 49, 69, 133];
+      if (zoneName === "exterior" && !forcedPokeId) return null; // Pueblo Paleta never spawns wild Pokemon
+      const pokeId = forcedPokeId || forestPool[Math.floor(Math.random() * forestPool.length)];
+      const canFly = flyingIds.indexOf(pokeId) !== -1;
+
+      let sx = 0, sz = 0, tx = 0, tz = 0, spawnEdge = "grass";
+      if (zoneName === "southForest") {
+        // STRICT RULE: Bosque Asuris Pokémon ONLY enter from South, East, or West — NEVER from North (Pueblo Paleta)
+        const allowedEdges = ["south", "east", "west"];
+        spawnEdge = allowedEdges[Math.floor(Math.random() * allowedEdges.length)];
+        if (spawnEdge === "south") {
+          sx = (Math.random() - 0.5) * 20.0;
+          sz = 13.8;
+        } else if (spawnEdge === "east") {
+          sx = 14.2;
+          sz = 0.5 + Math.random() * 11.5;
+        } else {
+          sx = -14.2;
+          sz = 0.5 + Math.random() * 11.5;
+        }
+        const tufts = this.southGrassTufts;
+        if (Array.isArray(tufts) && tufts.length) {
+          const pick = tufts[Math.floor(Math.random() * tufts.length)];
+          tx = pick.x; tz = pick.z;
+        } else {
+          tx = (Math.random() - 0.5) * 18.0;
+          tz = (Math.random() - 0.2) * 14.0;
+        }
+      } else {
+        const tufts = this.palletGrassTufts;
+        if (Array.isArray(tufts) && tufts.length) {
+          const pick = tufts[Math.floor(Math.random() * tufts.length)];
+          sx = pick.x + (Math.random() - 0.5) * 1.6;
+          sz = pick.z + (Math.random() - 0.5) * 1.6;
+          const nextPick = tufts[Math.floor(Math.random() * tufts.length)];
+          tx = nextPick.x; tz = nextPick.z;
+        } else {
+          sx = (Math.random() > 0.5 ? 8.5 : -8.5);
+          sz = 9.0;
+          tx = sx + (Math.random() - 0.5) * 3.0;
+          tz = sz + (Math.random() - 0.5) * 2.0;
+        }
+      }
+
+      const parentGroup = zoneName === "southForest" ? this.southForestGroup : this.exteriorGroup;
+      if (!parentGroup) return null;
+
+      const group = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({
+        map: this._getPlaceholderTex(), transparent: true, alphaTest: 0.25, roughness: 0.78, metalness: 0.04, side: THREE.DoubleSide
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.45), mat);
+      mesh.position.y = 0.72;
+      mesh.rotation.x = -0.22;
+      group.add(mesh);
+
+      const sh = new THREE.Mesh(
+        new THREE.CircleGeometry(0.42, 16),
+        new THREE.MeshBasicMaterial({ color: 0x091020, transparent: true, opacity: 0.40, depthWrite: false })
+      );
+      sh.rotation.x = -Math.PI / 2;
+      sh.position.y = 0.026;
+      group.add(sh);
+
+      group.position.set(sx, 0, sz);
+      parentGroup.add(group);
+
+      const owB64 = global.PG1_OVERWORLD_GEN1 && global.PG1_OVERWORLD_GEN1[String(pokeId)];
+      const entity = {
+        pokeId, zone: zoneName, spawnEdge, canFly, isFlying: false,
+        flyClock: Math.random() * 6.0, flyAlt: 0,
+        x: sx, z: sz, targetX: tx, targetZ: tz,
+        speed: canFly ? 2.1 : 1.55,
+        pauseTimer: 0, dir: 0, lastFrame: -1, tex: null,
+        group, mesh, mat, shadow: sh
+      };
+      if (owB64 && typeof Image !== "undefined") {
+        const owImg = new Image();
+        owImg.onload = () => {
+          const tex = new THREE.Texture(owImg);
+          tex.magFilter = THREE.NearestFilter;
+          tex.minFilter = THREE.NearestFilter;
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.repeat.set(0.5, 0.25);
+          tex.offset.set(0, 0.75);
+          tex.needsUpdate = true;
+          entity.tex = tex;
+          mat.map = tex;
+          mat.needsUpdate = true;
+        };
+        owImg.src = `data:image/png;base64,${owB64}`;
+      }
+      this.overworldPokemon.push(entity);
+      return entity;
+    },
+
+    _updateOverworldPokemon(now, dt, ctx) {
+      if (this._overworldEncounterCd > 0) this._overworldEncounterCd = Math.max(0, this._overworldEncounterCd - dt);
+      const inBat = !!(ctx && ctx.activeBattle) || !!(this.battleState && this.battleState.active);
+      if (!inBat && this._activeOverworldEncounter) {
+        const enc = this._activeOverworldEncounter;
+        this._activeOverworldEncounter = null;
+        this._overworldEncounterCd = 2.0;
+        if (enc.group && enc.group.parent) enc.group.parent.remove(enc.group);
+        this.overworldPokemon = this.overworldPokemon.filter(p => p !== enc);
+      }
+
+      const curZone = this.northLakeActive ? "northLake" : (this.southForestActive ? "southForest" : "exterior");
+      if (curZone === "southForest") {
+        const curList = this.overworldPokemon.filter(p => p.zone === "southForest");
+        if (curList.length < 7 && (!this.houseState || this.houseState.floor === 0)) {
+          this._spawnOverworldPokemon("southForest");
+        }
+      } else if (curZone === "exterior" && ctx && ctx.state) {
+        const pList = Array.isArray(ctx.state.palletOverworld) ? ctx.state.palletOverworld.slice(0, 12) : [];
+        const sig = pList.map(p => (typeof p === "object" ? p.id : p)).join(",");
+        if (sig !== this._syncedPalletSig) this.syncPalletSanctuary(ctx.state);
+      }
+
+      const tufts = curZone === "southForest" ? this.southGrassTufts : this.palletGrassTufts;
+      const inHouse = this.houseState && this.houseState.floor > 0;
+
+      for (let i = 0; i < this.overworldPokemon.length; i++) {
+        const pk = this.overworldPokemon[i];
+        const vis = (pk.zone === curZone) && !inBat && !inHouse;
+        if (pk.group) pk.group.visible = vis;
+        if (!vis) continue;
+
+        // 10-second periodic flight cycle for flying Pokémon
+        if (pk.canFly) {
+          pk.flyClock = (pk.flyClock + dt) % 10.0;
+          pk.isFlying = pk.flyClock >= 6.5; // flies for 3.5s every 10s
+          const targetAlt = pk.isFlying ? (1.45 + Math.sin(now * 0.008 + i) * 0.22) : 0.0;
+          pk.flyAlt += (targetAlt - pk.flyAlt) * Math.min(1, dt * 6.0);
+          if (pk.mesh) pk.mesh.position.y = 0.72 + pk.flyAlt;
+          if (pk.shadow) {
+            const sc = Math.max(0.45, 1.0 - pk.flyAlt * 0.25);
+            pk.shadow.scale.set(sc, sc, 1);
+            pk.shadow.material.opacity = 0.40 * sc;
+          }
+        }
+
+        // Wander through clumped grass tufts
+        const dx = pk.targetX - pk.x, dz = pk.targetZ - pk.z;
+        const dist = Math.hypot(dx, dz);
+        let walking = false;
+        if (pk.pauseTimer > 0) {
+          pk.pauseTimer -= dt;
+        } else if (dist > 0.35) {
+          walking = true;
+          const step = Math.min(dist, pk.speed * (pk.isFlying ? 1.35 : 1.0) * dt);
+          pk.x += (dx / dist) * step;
+          pk.z += (dz / dist) * step;
+          if (Math.abs(dx) >= Math.abs(dz)) pk.dir = dx < 0 ? 1 : 3;
+          else pk.dir = dz > 0 ? 0 : 2;
+        } else {
+          pk.pauseTimer = 0.7 + Math.random() * 1.4;
+          if (Array.isArray(tufts) && tufts.length) {
+            const pick = tufts[Math.floor(Math.random() * tufts.length)];
+            pk.targetX = pick.x + (Math.random() - 0.5) * 1.2;
+            pk.targetZ = pick.z + (Math.random() - 0.5) * 1.2;
+          } else {
+            pk.targetX = (Math.random() - 0.5) * 18.0;
+            pk.targetZ = (Math.random() - 0.5) * 18.0;
+          }
+        }
+        if (pk.group) pk.group.position.set(pk.x, 0, pk.z);
+
+        if (pk.tex) {
+          pk.tex.offset.y = (3 - pk.dir) * 0.25;
+          const animRate = pk.isFlying ? 0.012 : (walking ? 0.0075 : 0.0025);
+          const fIdx = Math.floor(now * animRate + i) % 2;
+          if (fIdx !== pk.lastFrame) {
+            pk.lastFrame = fIdx;
+            pk.tex.offset.x = fIdx * 0.5;
+          }
+        }
+
+        // Trigger catch/defeat battle ONLY in Bosque Asuris (Pueblo Paleta is a peaceful sanctuary)
+        if (pk.zone === "southForest" && this.playerPos && this._overworldEncounterCd <= 0 && !this._activeOverworldEncounter && ctx && typeof ctx.startTurnBasedBattle === "function" && Array.isArray(ctx.GEN1_DEX)) {
+          const dPlayer = Math.hypot(this.playerPos.x - pk.x, this.playerPos.z - pk.z);
+          if (dPlayer < 1.45) {
+            const targetPoke = ctx.GEN1_DEX.find(p => p.id === pk.pokeId) || ctx.GEN1_DEX[0];
+            if (targetPoke) {
+              this._activeOverworldEncounter = pk;
+              this._overworldEncounterCd = 1.5;
+              try { ctx.startTurnBasedBattle(targetPoke, false); }
+              catch (err) { console.error("Overworld encounter error:", err); }
+              break;
+            }
+          }
+        }
+      }
+    },
+
     _addInteractiveChests(targetGroup) {
       const assets = global.PG1_FARM_DAWN_ASSETS || {};
       this.interactiveChests = [];
       const specs = [
-        { x: 15.1, z: -6.8, reward: { poke: 3 }, label: "+3 Poké Balls" },
+        { x: 14.95, z: -8.35, reward: { poke: 3 }, label: "+3 Poké Balls" },
         { x: -12.2, z: -8.6, reward: { razz: 2 }, label: "+2 Bayas" },
         { x: 11.2, z: 8.2, reward: { lure: 1 }, label: "+1 Señuelo" }
       ];
@@ -4104,6 +4756,11 @@
       this.polyColliders = [];
       this.envProps = [];
       this.northGrassTufts = [];
+      this.southGrassTufts = [];
+      this.palletGrassTufts = [];
+      this.overworldPokemon = [];
+      this._activeOverworldEncounter = null;
+      this._overworldEncounterCd = 0;
       this.northInteractables = [];
       this._northCurvedItems = [];
       if (!this._acUniforms) this._acUniforms = { uPlayerZ: { value: 0 }, uAcCurve: { value: 0.011 } };
@@ -4112,14 +4769,19 @@
       this._northLakeWaterBg = null;
       this._northLakeWaterBgTex = null;
       this.northLakeActive = false;
+      this.southForestActive = false;
       this.setCameraFreeLook(false);
       this._zoneTransitionCd = 0;
       this._exteriorColliders = null;
       this._exteriorObstacles = null;
       this._northLakeColliders = null;
       this._northLakeObstacles = null;
+      this._southForestColliders = null;
+      this._southForestObstacles = null;
       if (this.northLakeGroup && this.northLakeGroup.parent) this.northLakeGroup.parent.remove(this.northLakeGroup);
       this.northLakeGroup = null;
+      if (this.southForestGroup && this.southForestGroup.parent) this.southForestGroup.parent.remove(this.southForestGroup);
+      this.southForestGroup = null;
       this.sunShadows = [];
       this.parallaxHorizon = null;
       this.houseState = null;
@@ -4232,7 +4894,7 @@
 
       // Interactive 2-Story House centered cleanly on the gray brick courtyard
       this._buildInteractiveHouse(worldGroup, scene, -4.4, -7.2, 7.6, 8.6);
-      this._addProp(this.exteriorGroup, "well", 6.0, -5.8, 2.4, 2.4, { radius: 1.0 });
+      this._addProp(this.exteriorGroup, "well", 4.4, -4.6, 2.4, 2.4, { radius: 1.0 });
       this._addProp(this.exteriorGroup, "barrel", -8.8, -5.2, 1.35, 1.65, { radius: 0.65 });
       this._addProp(this.exteriorGroup, "barrel", -7.7, -5.6, 1.25, 1.55, { radius: 0.6 });
       this._addProp(this.exteriorGroup, "bench", -1.4, -3.2, 2.4, 1.4, { radius: 0.8 });
@@ -4273,7 +4935,7 @@
       // Perimeter trees along left (x=-16.8), right (x=+16.8), and bottom (z=+15.8) walkable borders
       for (let tz = -13.5; tz <= 15.5; tz += 3.6) {
         this._addProp(this.exteriorGroup, "tree", -16.8, tz, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
-        this._addProp(this.exteriorGroup, "tree", 16.8, tz, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
+        this._addProp(this.exteriorGroup, "tree", 17.3, tz, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
       }
       for (let tx = -13.5; tx <= 13.5; tx += 3.6) {
         if (Math.abs(tx - 2.0) >= 2.6) {
@@ -4284,10 +4946,11 @@
         this._addProp(this.exteriorGroup, "tree", tx, tz, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
       });
       // Small Lake on the right side framed by stones, branches, and vines
-      this._buildLakeAndReflections(this.exteriorGroup, 11.2, -6.8, 7.6, 5.4);
+      this._buildLakeAndReflections(this.exteriorGroup, 10.7, -6.8, 6.8, 5.4);
       this._addInteractiveChests(this.exteriorGroup);
       // Pure 2.5D mode (3D hay cart/crates disabled)
       this._pendingNorthLake = { worldGroup, pal };
+      this._pendingSouthForest = { worldGroup, pal, ctx };
 
       const rockKeys = ["rock1", "rock2", "rock3"];
       const fixedRocks = [
@@ -4299,58 +4962,81 @@
         this._addProp(this.exteriorGroup, rockKeys[i % rockKeys.length], rx, rz, 2.3, 2.0, { radius: 0.9 });
       });
 
+      // Pueblo Paleta: bloque denso y unido de césped en el medio + anillo cerrado de 14 arbustos alrededor (<=15, sin combate)
+      const grassAnimB64 = assets.clumped_tall_grass_anim || assets.clumped_tall_grass;
+      if (grassAnimB64) {
+        const baseGTex = this._loadB64Tex("north_clumped_tall_grass_anim", grassAnimB64, false);
+        const isSheet = !!assets.clumped_tall_grass_anim;
+        const palletTuftCoords = [];
+        for (let row = 0; row < 4; row++) {
+          for (let col = 0; col < 11; col++) {
+            palletTuftCoords.push([
+              Number((-11.8 + col * 0.60).toFixed(2)),
+              Number((7.9 + row * 0.70).toFixed(2))
+            ]);
+          }
+        }
+        palletTuftCoords.forEach(([gx, gz], idx) => {
+          const tTex = baseGTex.clone ? baseGTex.clone() : baseGTex;
+          if (tTex && tTex !== baseGTex) {
+            tTex.needsUpdate = true;
+            if (baseGTex.image) tTex.image = baseGTex.image;
+          }
+          if (isSheet && tTex && tTex.repeat) {
+            tTex.repeat.set(1 / 6, 1);
+            tTex.offset.set(0, 0);
+          }
+          const baseHueHex = idx % 3 === 0 ? 0xf4ffd1 : (idx % 3 === 1 ? 0xffffff : 0xd3edb0);
+          const gMat = new THREE.MeshStandardMaterial({
+            map: tTex, color: baseHueHex, transparent: true, alphaTest: 0.32, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
+          });
+          const gMesh = new THREE.Group();
+          const p1 = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 1.42), gMat);
+          p1.position.y = 0.64;
+          gMesh.add(p1);
+          gMesh.position.set(gx, 0.0, gz);
+          this.exteriorGroup.add(gMesh);
+          this.palletGrassTufts.push({
+            id: `pallet_cesped_${idx}`,
+            x: gx, z: gz, radius: 0.95,
+            mesh: gMesh, mat: gMat, baseColorHex: baseHueHex,
+            tex: tTex, isSheet, lastFrame: -1, stepped: false, phase: idx * 0.55,
+            curLeanZ: 0, curLeanX: 0, curScaleY: 1
+          });
+        });
+      }
+
+      // 14 arbustos (máx. 15) rodeando apretadamente el césped sin dejar huecos (decorativos, sin Pokémon salvajes)
       const bushKeys = ["bush_red", "bush_pink", "bush_yel", "bush_group"];
-      const bushCoords = [
-        [-14.2, -6.5], [-14.2, -2.2], [-11.5, 8.2], [-7.5, 10.2],
-        [-4.2, 7.6], [-2.5, 11.4], [6.8, 7.4], [11.0, 7.8],
-        [10.5, 11.4], [6.6, 11.6], [13.8, 9.6], [14.2, -11.2]
+      const palletBorderBushes = [
+        // Orilla superior (4)
+        [-11.2, 7.1], [-9.2, 7.1], [-7.2, 7.1], [-5.4, 7.1],
+        // Orilla derecha (3)
+        [-4.8, 8.1], [-4.8, 9.3], [-4.8, 10.5],
+        // Orilla inferior (4)
+        [-6.0, 11.1], [-8.0, 11.1], [-10.0, 11.1], [-11.8, 11.0],
+        // Orilla izquierda (3)
+        [-12.6, 9.9], [-12.6, 8.7], [-12.4, 7.6]
       ];
-      const leafTexGreen = this._createLeafTexture("#4ade80");
-      const leafTexGold  = this._createLeafTexture("#fde047");
-
-      bushCoords.forEach(([gx, gz], idx) => {
-        const jx = gx + (rand() - 0.5) * 1.2;
-        const jz = gz + (rand() - 0.5) * 1.2;
-        if (this.obstacles.some(o => Math.hypot(o.x - jx, o.z - jz) < 2.0)) return;
+      palletBorderBushes.forEach(([jx, jz], idx) => {
         const bk = bushKeys[idx % bushKeys.length];
-
         const bMat = new THREE.MeshStandardMaterial({
           transparent: true, alphaTest: 0.35, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
         });
         this._applyPropSnowShader(bMat, { texelY: 1.0 / 64.0, minV: 0.28 });
         const gGroup = new THREE.Group();
-        const bMesh1 = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 2.2), bMat);
-        bMesh1.position.y = 1.0;
+        const bMesh1 = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 1.95), bMat);
+        bMesh1.position.y = 0.92;
         bMesh1.rotation.x = -0.22;
-        bMesh1.castShadow = false;
         gGroup.add(bMesh1);
         gGroup.position.set(jx, 0.0, jz);
         this.exteriorGroup.add(gGroup);
-        this._addSilhouetteShadow(this.exteriorGroup, bk, jx, jz, 2.55, 2.0, { opacity: 0.74 });
+        this._addSilhouetteShadow(this.exteriorGroup, bk, jx, jz, 2.3, 1.85, { opacity: 0.72 });
 
         const patch = {
-          x: jx, z: jz, mesh: gGroup, mat: bMat, w: 2.65, h: 2.2, baseY: 1.0, hasPokemon: false,
+          x: jx, z: jz, zone: "exterior", noBattle: true, mesh: gGroup, mat: bMat, w: 2.35, h: 1.95, baseY: 0.92, hasPokemon: false,
           bushTex: null, lastFrame: -1, leaves: []
         };
-
-        for (let l = 0; l < 6; l++) {
-          const lMat = new THREE.MeshBasicMaterial({
-            map: l % 2 === 0 ? leafTexGreen : leafTexGold,
-            transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false
-          });
-          const lMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), lMat);
-          lMesh.visible = false;
-          this.exteriorGroup.add(lMesh);
-          const side = l % 2 === 0 ? -1 : 1;
-          patch.leaves.push({
-            mesh: lMesh, mat: lMat, side,
-            age: l * 0.32, life: 1.6 + (l % 3) * 0.25,
-            startX: jx + side * (0.9 + (l % 3) * 0.22),
-            startY: 1.25 + (l % 2) * 0.35,
-            startZ: jz + ((l % 3) - 1) * 0.28
-          });
-        }
-
         if (assets[bk]) {
           this._prepareBush16Strip(bk, assets[bk], (stripTex) => {
             const instTex = stripTex.clone();
@@ -4362,7 +5048,6 @@
             patch.bushTex = instTex;
           });
         }
-
         ctx.grassPatches.push(patch);
       });
 
@@ -4407,7 +5092,7 @@
       }
 
       const descEl = document.getElementById("hudZoneDesc");
-      if (descEl) descEl.textContent = `Semilla: ${state.seed} · Mundo 2.5D · Acércate a la puerta de la casa para entrar`;
+      if (descEl) descEl.textContent = "Santuario Pueblo Paleta · Tus Pokémon capturados pasean libres aquí · Camina al sur al Bosque Asuris";
     },
 
     _getPlaceholderTex() {
@@ -4917,7 +5602,7 @@
       if (hs.f1Group) hs.f1Group.visible = hs.floor === 1;
       if (hs.f2Group) hs.f2Group.visible = hs.floor === 2;
       // Both Floor 1 and Floor 2 render only the spacious interior surrounded by pure black!
-      if (this.exteriorGroup) this.exteriorGroup.visible = !inHouse && !this.northLakeActive;
+      if (this.exteriorGroup) this.exteriorGroup.visible = !inHouse && !this.northLakeActive && !this.southForestActive;
       if (hs.houseMesh) hs.houseMesh.visible = hs.floor === 0;
       if (hs.shadowMesh) hs.shadowMesh.visible = hs.floor === 0;
       if (hs.interiorLight) hs.interiorLight.intensity = inHouse ? 0.88 : 0;
@@ -4981,10 +5666,10 @@
             const rz = -dx * sy + dz * cy;
             dx = rx; dz = rz;
           }
-          const minXLim = this.northLakeActive ? -12.6 : -15.5;
-          const maxXLim = this.northLakeActive ?  12.6 :  15.5;
-          const minZLim = this.northLakeActive ? -1.60 : -14.6;
-          const maxZLim = this.northLakeActive ?  11.4 :  14.5;
+          const minXLim = this.northLakeActive ? -12.6 : (this.southForestActive ? -15.0 : -15.5);
+          const maxXLim = this.northLakeActive ?  12.6 : (this.southForestActive ?  15.0 :  15.5);
+          const minZLim = this.northLakeActive ? -1.60 : (this.southForestActive ? -14.2 : -14.6);
+          const maxZLim = this.northLakeActive ?  11.4 : (this.southForestActive ?  14.2 :  14.5);
           const nx = Math.max(minXLim, Math.min(maxXLim, this.playerPos.x + dx * speed));
           const nz = Math.max(minZLim, Math.min(maxZLim, this.playerPos.z + dz * speed));
 
@@ -5016,10 +5701,14 @@
         if (this._zoneTransitionCd > 0) this._zoneTransitionCd = Math.max(0, this._zoneTransitionCd - dt);
         const hs = this.houseState;
         if (this._zoneTransitionCd <= 0 && (!hs || hs.floor === 0)) {
-          if (!this.northLakeActive && Math.abs(this.playerPos.x - 2.0) <= 2.8 && this.playerPos.z <= -13.9 && dz < -0.1) {
+          if (!this.northLakeActive && !this.southForestActive && Math.abs(this.playerPos.x - 2.0) <= 2.8 && this.playerPos.z <= -13.9 && dz < -0.1) {
             this._setNorthLakeActive(true, state);
           } else if (this.northLakeActive && Math.abs(this.playerPos.x) <= 2.8 && this.playerPos.z >= 10.6 && dz > 0.1) {
             this._setNorthLakeActive(false, state);
+          } else if (!this.northLakeActive && !this.southForestActive && Math.abs(this.playerPos.x - 2.0) <= 2.8 && this.playerPos.z >= 13.9 && dz > 0.1) {
+            this._setSouthForestActive(true, state);
+          } else if (this.southForestActive && Math.abs(this.playerPos.x) <= 2.8 && this.playerPos.z <= -13.6 && dz < -0.1) {
+            this._setSouthForestActive(false, state);
           }
         }
         if (hs && hs.stairCooldown <= 0) {
@@ -5042,7 +5731,7 @@
               hs.floor = 0;
               hs.stairCooldown = 0.65;
               this.playerPos.set(hs.doorX, 0, hs.doorZ + 0.55);
-              if (descEl) descEl.textContent = `Semilla: ${state.seed} · Mundo 2.5D · Acércate a la puerta de la casa para entrar`;
+              if (descEl) descEl.textContent = "Santuario Pueblo Paleta · Tus Pokémon capturados pasean libres aquí · Camina al sur al Bosque Asuris";
             }
           } else if (hs.floor === 2) {
             if (this.playerPos.x >= 3.0 && this.playerPos.z <= -11.5 && this.playerPos.z >= -14.2 && dx > 0.15) {
@@ -5118,8 +5807,10 @@
           PG1_PMD_COLLAB.updateFollower3D(now, dt, this.playerPos, 0, moved);
         }
 
-        if (moved && (!this.houseState || this.houseState.floor === 0)) {
+        const curZoneEnc = this.northLakeActive ? "northLake" : (this.southForestActive ? "southForest" : "exterior");
+        if (moved && (this.northLakeActive || this.southForestActive) && (!this.houseState || this.houseState.floor === 0)) {
           for (const gp of grassPatches) {
+            if (gp.noBattle || (gp.zone && gp.zone !== curZoneEnc)) continue;
             if (gp.hasPokemon && Math.hypot(this.playerPos.x - gp.x, this.playerPos.z - gp.z) < 1.65) {
               ctx.swapMovingBush(gp);
               const zone = ctx.ZONES.find(z => z.id === state.zoneId) || ctx.ZONES[0];
@@ -5142,13 +5833,14 @@
       this._updateWeatherSystem(dt, now, ctx);
       this._applySunLighting();
       this._syncHouseInteriorState(dt);
-      if ((!this.houseState || this.houseState.floor === 0) && this._lakeBridgeBounds && this.playerPos) {
+      if (!this.northLakeActive && !this.southForestActive && (!this.houseState || this.houseState.floor === 0) && this._lakeBridgeBounds && this.playerPos) {
         const b = this._lakeBridgeBounds;
         const onBr = this.playerPos.x >= b.minX && this.playerPos.x <= b.maxX && this.playerPos.z >= b.minZ && this.playerPos.z <= b.maxZ;
         const targetBy = onBr ? 0.22 : 0;
         this.playerPos.y += (targetBy - (this.playerPos.y || 0)) * Math.min(1, dt * 12);
       }
       this._syncCompanionFollower(now, dt, moved, state);
+      this._updateOverworldPokemon(now, dt, ctx);
       if (typeof document !== "undefined") {
         const cBtn = document.getElementById("pg1ChestPrompt");
         if (cBtn) {
@@ -5284,7 +5976,19 @@
       const pxG = this.playerPos ? this.playerPos.x : 999;
       const pzG = this.playerPos ? this.playerPos.z : 999;
       const gpLerp = 1 - Math.exp(-13 * dt);
+      const curZoneTufts = this.northLakeActive ? "northLake" : (this.southForestActive ? "southForest" : "exterior");
+      const activeActors = [];
+      if (this.playerPos) activeActors.push({ x: this.playerPos.x, z: this.playerPos.z });
+      if (this.companion && this.companion.pos) activeActors.push({ x: this.companion.pos.x, z: this.companion.pos.z });
+      for (let oi = 0; oi < this.overworldPokemon.length; oi++) {
+        const opk = this.overworldPokemon[oi];
+        if (opk && opk.zone === curZoneTufts && !opk.isFlying) activeActors.push({ x: opk.x, z: opk.z });
+      }
+      if (this.southForestActive) this._updateGrassTuftList(this.southGrassTufts, now, dt, activeActors);
+      if (!this.northLakeActive && !this.southForestActive) this._updateGrassTuftList(this.palletGrassTufts, now, dt, activeActors);
+
       grassPatches.forEach((gp, i) => {
+        if (gp.zone && gp.zone !== curZoneTufts) return;
         if (gp.mesh && !gp.is3DModel) {
           const dxG = gp.x - pxG, dzG = gp.z - pzG;
           const dG = Math.hypot(dxG, dzG);
@@ -5362,7 +6066,8 @@
         for (let i = 0; i < this.envProps.length; i++) {
           const ep = this.envProps[i];
           if (!ep || ep.isHouse || !ep.popPivot) continue;
-          if (!!ep.inNorthLake !== !!this.northLakeActive) continue;
+          const epZone = ep.inNorthLake ? "northLake" : (ep.inSouthForest ? "southForest" : "exterior");
+          if (epZone !== curZoneTufts) continue;
           const dPop = Math.hypot(pxG - ep.x, pzG - ep.z);
           if (inBatNow || dPop <= 8.6) {
             ep.isPopped = true;
@@ -5695,7 +6400,7 @@
         } else if (this.houseState && this.houseState.floor > 0) {
           compEl.textContent = `CASA P${this.houseState.floor} · ${dirLabels[this.playerDir] || "SUR"}`;
         } else {
-          compEl.textContent = `MUNDO 2.5D v111 · ${dirLabels[this.playerDir] || "SUR"}`;
+          compEl.textContent = `MUNDO 2.5D v111h · ${dirLabels[this.playerDir] || "SUR"}`;
         }
       }
     }

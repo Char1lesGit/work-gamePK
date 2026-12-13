@@ -143,7 +143,7 @@
     let x = cx, z = cz;
     let collided = false;
     const rSq = radius * radius;
-    for (let iter = 0; iter < 2; iter++) {
+    for (let iter = 0; iter < 4; iter++) {
       for (let i = 0; i < polyColliders.length; i++) {
         const col = polyColliders[i];
         const polys = col.omegaMove || [];
@@ -205,14 +205,24 @@
         omegaMove: [_boxToPoly(x, z, w * 0.42, 0.40)]
       };
     }
-    if (key === "well" || key === "barrel" || key === "tree") {
-      const r = radius;
+    if (key === "well" || key === "barrel" || key === "tree" || key.startsWith("rock")) {
+      const rx = key.startsWith("rock") ? Math.max(radius, w * 0.36) : radius;
+      const rz = key.startsWith("rock") ? Math.max(0.52, radius * 0.72) : radius * 0.85;
       const pts = [];
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
-        pts.push([x + Math.cos(a) * r, z + Math.sin(a) * r * 0.85]);
+        pts.push([x + Math.cos(a) * rx, z + Math.sin(a) * rz]);
       }
       return { assetId: key, template: "ELLIPSE", omegaMove: [pts] };
+    }
+    if (key === "lantern") {
+      return { assetId: key, template: "PRISM", omegaMove: [_boxToPoly(x, z, 0.34, 0.28)] };
+    }
+    if (key === "sign") {
+      return { assetId: key, template: "PRISM", omegaMove: [_boxToPoly(x, z, 0.42, 0.30)] };
+    }
+    if (key === "chest") {
+      return { assetId: key, template: "PRISM", omegaMove: [_boxToPoly(x, z, Math.max(0.45, w * 0.35), 0.36)] };
     }
     return {
       assetId: key,
