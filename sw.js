@@ -1,4 +1,4 @@
-const CACHE = "pg1-studio-v34";
+const CACHE = "pg1-studio-v80";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -26,12 +26,12 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    caches.match(e.request).then((r) => r || fetch(e.request).then((res) => {
+    fetch(e.request).then((res) => {
       if (res && res.status === 200) {
         const cl = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, cl));
       }
       return res;
-    }).catch(() => caches.match(e.request)))
+    }).catch(() => caches.match(e.request))
   );
 });

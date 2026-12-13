@@ -11,8 +11,11 @@
     joyVec: { active: false, x: 0, y: 0, mag: 0 },
     playerMesh: null,
     playerShadow: null,
+    _dawnIdleTex: null,
     _dawnWalkTex: null,
     _dawnRunTex: null,
+    _dawnCheerTex: null,
+    _dawnFistTex: null,
     _bushStrips: {},
     dirLight: null,
     hemiLight: null,
@@ -21,6 +24,30 @@
     obstacles: [],
     polyColliders: [],
     envProps: [],
+    northGrassTufts: [],
+    northInteractables: [],
+    _northWaterfallAnim: null,
+    _northWaterfallMesh: null,
+    camFreeLook: false,
+    camYaw: 0,
+    camPitch: 0,
+    camZoom: 1.0,
+    pixel3DMode: false,
+    _camDragBound: false,
+    _pixelRT: null,
+    _postScene: null,
+    _postCam: null,
+    _postMat: null,
+    northLakeActive: false,
+    northLakeGroup: null,
+    _zoneTransitionCd: 0,
+    _exteriorColliders: null,
+    _exteriorObstacles: null,
+    _northLakeColliders: null,
+    _northLakeObstacles: null,
+    _prevZoneName: "",
+    _lastNorthSignText: "",
+    _lastNorthSignAt: 0,
     lanternLights: [],
     sunShadows: [],
     sunAzimuthDeg: 38,
@@ -136,6 +163,7 @@
     _loadB64Tex(key, b64, smooth = false) {
       if (this._texCache[key]) return this._texCache[key];
       const tex = new THREE.Texture();
+      tex.generateMipmaps = false;
       tex.magFilter = smooth ? THREE.LinearFilter : THREE.NearestFilter;
       tex.minFilter = smooth ? THREE.LinearFilter : THREE.NearestFilter;
       if (b64) {
@@ -149,17 +177,36 @@
 
     _ensureDawnTextures() {
       const assets = global.PG1_FARM_DAWN_ASSETS || {};
+      if (!this._dawnIdleTex && assets.dawn_idle) {
+        this._dawnIdleTex = this._loadB64Tex("dawn_idle_hd", assets.dawn_idle, false);
+        this._dawnIdleTex.repeat.set(1, 1 / 4);
+        this._dawnIdleTex.offset.set(0, 3 / 4);
+      }
       if (!this._dawnWalkTex && assets.dawn_walk) {
-        this._dawnWalkTex = this._loadB64Tex("dawn_walk_hd", assets.dawn_walk);
-        this._dawnWalkTex.repeat.set(1 / 3, 1 / 4);
+        this._dawnWalkTex = this._loadB64Tex("dawn_walk_hd", assets.dawn_walk, false);
+        this._dawnWalkTex.repeat.set(1 / 4, 1 / 4);
         this._dawnWalkTex.offset.set(0, 3 / 4);
       }
       if (!this._dawnRunTex && assets.dawn_run) {
-        this._dawnRunTex = this._loadB64Tex("dawn_run_hd", assets.dawn_run);
-        this._dawnRunTex.repeat.set(1 / 6, 1 / 4);
+        this._dawnRunTex = this._loadB64Tex("dawn_run_hd", assets.dawn_run, false);
+        this._dawnRunTex.repeat.set(1 / 4, 1 / 4);
         this._dawnRunTex.offset.set(0, 3 / 4);
       }
-      return this._dawnWalkTex;
+      const cheerCols = assets.dawn_battle_cheer_cols || 7;
+      const cheerRows = assets.dawn_battle_cheer_rows || 3;
+      const fistCols = assets.dawn_battle_fist_cols || 5;
+      const fistRows = assets.dawn_battle_fist_rows || 4;
+      if (!this._dawnCheerTex && assets.dawn_battle_cheer) {
+        this._dawnCheerTex = this._loadB64Tex("dawn_battle_cheer_hd", assets.dawn_battle_cheer, true);
+        this._dawnCheerTex.repeat.set(1 / cheerCols, 1 / cheerRows);
+        this._dawnCheerTex.offset.set(0, 1 - 1 / cheerRows);
+      }
+      if (!this._dawnFistTex && assets.dawn_battle_fist) {
+        this._dawnFistTex = this._loadB64Tex("dawn_battle_fist_hd", assets.dawn_battle_fist, true);
+        this._dawnFistTex.repeat.set(1 / fistCols, 1 / fistRows);
+        this._dawnFistTex.offset.set(0, 1 - 1 / fistRows);
+      }
+      return this._dawnIdleTex || this._dawnWalkTex;
     },
 
     _prepareBush16Strip(key, b64, onReady) {
@@ -291,9 +338,10 @@
       const ctx = c.getContext("2d");
       ctx.imageSmoothingEnabled = false;
 
+      // Hue Shifting (CUP_NOOBLE): lights shift warm yellow, shadows shift cool blue-green
       const baseGreen = zone.isDistortion ? "#2e1065" : (zone.id === "mtmoon" ? "#4b5563" : "#6ab547");
-      const darkGreen = zone.isDistortion ? "#1e0845" : (zone.id === "mtmoon" ? "#374151" : "#599e39");
-      const lightGreen = zone.isDistortion ? "#4c1d95" : (zone.id === "mtmoon" ? "#64748b" : "#7dc657");
+      const darkGreen = zone.isDistortion ? "#1e0845" : (zone.id === "mtmoon" ? "#374151" : "#448248");
+      const lightGreen = zone.isDistortion ? "#4c1d95" : (zone.id === "mtmoon" ? "#64748b" : "#89d152");
       ctx.fillStyle = baseGreen;
       ctx.fillRect(0, 0, 1024, 1024);
 
@@ -374,24 +422,46 @@
           const sG = isGrass(gx, gy + 1);
           const wG = isGrass(gx - 1, gy);
           const eG = isGrass(gx + 1, gy);
-          const trim = 6;
-          ctx.fillStyle = darkGreen;
-          if (nG) ctx.fillRect(ox, oy, ts, 4);
-          if (sG) ctx.fillRect(ox, oy + ts - 4, ts, 4);
-          if (wG) ctx.fillRect(ox, oy, 4, ts);
-          if (eG) ctx.fillRect(ox + ts - 4, oy, 4, ts);
-          ctx.fillStyle = baseGreen;
-          if (nG) ctx.fillRect(ox, oy, ts, 2);
-          if (sG) ctx.fillRect(ox, oy + ts - 2, ts, 2);
-          if (wG) ctx.fillRect(ox, oy, 2, ts);
-          if (eG) ctx.fillRect(ox + ts - 2, oy, 2, ts);
+          // How To Grass 4-layer border: jagged tufts -> dark Hue-shifted overhang -> pebbles & cast shadow on dirt
+          for (let p = 0; p < ts; p += 4) {
+            const j = 4 + ((Math.floor(pxRng(gx * 41 + gy * 29 + p) * 6)) | 0);
+            if (nG) {
+              ctx.fillStyle = "rgba(36, 28, 18, 0.35)"; ctx.fillRect(ox + p, oy + j, 4, 3);
+              if (p % 12 === 0) { ctx.fillStyle = "#7a6d5d"; ctx.fillRect(ox + p + 1, oy + j + 1, 3, 2); }
+              ctx.fillStyle = darkGreen; ctx.fillRect(ox + p, oy + 2, 4, j - 1);
+              ctx.fillStyle = baseGreen; ctx.fillRect(ox + p, oy, 4, Math.max(2, j - 3));
+            }
+            if (sG) {
+              ctx.fillStyle = darkGreen; ctx.fillRect(ox + p, oy + ts - j - 1, 4, j + 1);
+              ctx.fillStyle = baseGreen; ctx.fillRect(ox + p, oy + ts - Math.max(2, j - 2), 4, Math.max(2, j - 2));
+            }
+            if (wG) {
+              ctx.fillStyle = "rgba(36, 28, 18, 0.28)"; ctx.fillRect(ox + j, oy + p, 2, 4);
+              ctx.fillStyle = darkGreen; ctx.fillRect(ox + 2, oy + p, j - 1, 4);
+              ctx.fillStyle = baseGreen; ctx.fillRect(ox, oy + p, Math.max(2, j - 3), 4);
+            }
+            if (eG) {
+              ctx.fillStyle = darkGreen; ctx.fillRect(ox + ts - j - 1, oy + p, j + 1, 4);
+              ctx.fillStyle = baseGreen; ctx.fillRect(ox + ts - Math.max(2, j - 2), oy + p, Math.max(2, j - 2), 4);
+            }
+          }
+        }
+      }
 
-          ctx.fillStyle = darkGreen;
-          for (let p = 4; p < ts - 4; p += 12) {
-            if (nG) ctx.fillRect(ox + p, oy + 4, 4, 2);
-            if (sG) ctx.fillRect(ox + p, oy + ts - trim, 4, 2);
-            if (wG) ctx.fillRect(ox + 4, oy + p, 2, 4);
-            if (eG) ctx.fillRect(ox + ts - trim, oy + p, 2, 4);
+      // Extra ground micro-detail: clover clusters, small stones, and soft path ruts
+      if (!zone.isDistortion && zone.id !== "mtmoon") {
+        for (let i = 0; i < 420; i++) {
+          const gx = Math.floor(pxRng(i * 11 + 5) * 16);
+          const gy = Math.floor(pxRng(i * 11 + 9) * 16);
+          const px = gx * ts + Math.floor(pxRng(i * 13 + 3) * 14) * 4;
+          const py = gy * ts + Math.floor(pxRng(i * 13 + 7) * 14) * 4;
+          if (grid[gy][gx] === 0) {
+            ctx.fillStyle = i % 3 === 0 ? "#3c733e" : (i % 3 === 1 ? "#9ce05d" : "#7cc84b");
+            ctx.fillRect(px, py, 6, 4);
+            ctx.fillRect(px + 2, py - 2, 4, 4);
+          } else if (grid[gy][gx] === 1) {
+            ctx.fillStyle = i % 2 === 0 ? "#9e7c49" : "#ecd09b";
+            ctx.fillRect(px, py, 5, 3);
           }
         }
       }
@@ -410,9 +480,86 @@
       }
 
       const tex = new THREE.CanvasTexture(c);
+      tex.generateMipmaps = false;
       tex.magFilter = THREE.NearestFilter;
       tex.minFilter = THREE.NearestFilter;
       tex.needsUpdate = true;
+
+      // Upgrade Pueblo Paleta floor with seamless Nano Banana meadow + clean pebble dirt + cobble plaza (zero tile grid seams)
+      const assets = global.PG1_FARM_DAWN_ASSETS || {};
+      if (!zone.isDistortion && zone.id !== "mtmoon" && typeof Image !== "undefined" && (assets.lake_meadow_ground || assets.tile_cobble)) {
+        const loadTile = (b64) => new Promise((resolve) => {
+          if (!b64) { resolve(null); return; }
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = b64.startsWith("data:") ? b64 : `data:image/png;base64,${b64}`;
+        });
+        Promise.all([loadTile(assets.lake_meadow_ground), loadTile(assets.tile_cobble)]).then(([imMeadow, imC]) => {
+          if (!imMeadow && !imC) return;
+          if (imMeadow) {
+            const pat = ctx.createPattern(imMeadow, "repeat");
+            if (pat) {
+              ctx.save();
+              ctx.fillStyle = pat;
+              ctx.fillRect(0, 0, 1024, 1024);
+              ctx.fillStyle = "rgba(128, 210, 82, 0.14)";
+              ctx.fillRect(0, 0, 1024, 1024);
+              ctx.restore();
+            }
+          }
+          for (let gy = 0; gy < 16; gy++) {
+            for (let gx = 0; gx < 16; gx++) {
+              const t = grid[gy][gx];
+              if (t === 0) continue;
+              const ox = gx * ts, oy = gy * ts;
+              if (t === 1) {
+                // Continuous warm sandy-dirt road without grid-edge grass seams
+                ctx.fillStyle = "#d8b878";
+                ctx.fillRect(ox, oy, ts, ts);
+                for (let k = 0; k < 16; k++) {
+                  const rx = Math.floor(pxRng((gx * 31 + gy * 17 + k) * 5) * 14) * 4;
+                  const ry = Math.floor(pxRng((gx * 19 + gy * 43 + k) * 7) * 14) * 4;
+                  ctx.fillStyle = k % 3 === 0 ? "#e3c78c" : (k % 3 === 1 ? "#caa665" : "#b99454");
+                  ctx.fillRect(ox + rx, oy + ry, 6, 4);
+                }
+                for (let k = 0; k < 10; k++) {
+                  const rx = Math.floor(pxRng((gx * 37 + gy * 13 + k) * 7) * 14) * 4;
+                  const ry = Math.floor(pxRng((gx * 11 + gy * 41 + k) * 9) * 14) * 4;
+                  ctx.fillStyle = k % 2 === 0 ? "#8d7856" : "#a8916b";
+                  ctx.fillRect(ox + rx, oy + ry, 3, 2);
+                }
+              } else if (t === 2) {
+                if (imC) ctx.drawImage(imC, ox, oy, ts, ts);
+              }
+              const nG = isGrass(gx, gy - 1), sG = isGrass(gx, gy + 1), wG = isGrass(gx - 1, gy), eG = isGrass(gx + 1, gy);
+              for (let p = 0; p < ts; p += 4) {
+                const j = 4 + ((Math.floor(pxRng(gx * 41 + gy * 29 + p) * 6)) | 0);
+                if (nG) {
+                  ctx.fillStyle = "rgba(36, 28, 18, 0.35)"; ctx.fillRect(ox + p, oy + j, 4, 3);
+                  ctx.fillStyle = "#487c3b"; ctx.fillRect(ox + p, oy + 2, 4, j - 1);
+                  ctx.fillStyle = "#76b84b"; ctx.fillRect(ox + p, oy, 4, Math.max(2, j - 3));
+                }
+                if (sG) {
+                  ctx.fillStyle = "#487c3b"; ctx.fillRect(ox + p, oy + ts - j - 1, 4, j + 1);
+                  ctx.fillStyle = "#76b84b"; ctx.fillRect(ox + p, oy + ts - Math.max(2, j - 2), 4, Math.max(2, j - 2));
+                }
+                if (wG) {
+                  ctx.fillStyle = "rgba(36, 28, 18, 0.28)"; ctx.fillRect(ox + j, oy + p, 2, 4);
+                  ctx.fillStyle = "#487c3b"; ctx.fillRect(ox + 2, oy + p, j - 1, 4);
+                  ctx.fillStyle = "#76b84b"; ctx.fillRect(ox, oy + p, Math.max(2, j - 3), 4);
+                }
+                if (eG) {
+                  ctx.fillStyle = "#487c3b"; ctx.fillRect(ox + ts - j - 1, oy + p, j + 1, 4);
+                  ctx.fillStyle = "#76b84b"; ctx.fillRect(ox + ts - Math.max(2, j - 2), oy + p, Math.max(2, j - 2), 4);
+                }
+              }
+            }
+          }
+          tex.needsUpdate = true;
+        });
+      }
+
       return tex;
     },
 
@@ -604,34 +751,36 @@
         const inBat = !!(this.battleState && this.battleState.active);
         const tx = inBat ? this.battleState.cx : (this.playerPos ? this.playerPos.x : 0);
         const tz = inBat ? this.battleState.cz : (this.playerPos ? this.playerPos.z : 0);
-        this.dirLight.position.set(tx + sx * 18, 16.5, tz + sz * 18);
+        this.dirLight.position.set(tx + sx * 18, 16.5, tz + Math.max(5.5, sz * 18));
         if (this.dirLight.target && this.dirLight.target.position) {
           this.dirLight.target.position.set(tx, 0, tz);
         }
         if (!isDist && this._baseSunPal) {
           const bp = this._baseSunPal;
           if (phase.nightFactor > 0.05) {
-            this.dirLight.color.setHex(0x7aa8ff);
-            this.dirLight.intensity = 0.34 + (1.0 - phase.nightFactor) * 0.28;
+            this.dirLight.color.setHex(0x8bb6ff);
+            this.dirLight.intensity = 0.54 + (1.0 - phase.nightFactor) * 0.28;
             if (this.hemiLight) {
-              this.hemiLight.color.setHex(0x2b509e);
-              this.hemiLight.groundColor.setHex(0x091022);
-              this.hemiLight.intensity = 0.30;
+              this.hemiLight.color.setHex(0x6388d8);
+              this.hemiLight.groundColor.setHex(0x1e293b);
+              this.hemiLight.intensity = 0.62;
             }
           } else if (phase.sunsetFactor > 0.05) {
-            this.dirLight.color.setHex(0xfdba74);
-            this.dirLight.intensity = bp.sunInt * (0.95 - phase.sunsetFactor * 0.12);
+            // Hue Shifting: warm golden-orange light + cool violet-blue shadow
+            this.dirLight.color.setHex(0xffc978);
+            this.dirLight.intensity = bp.sunInt * (0.96 - phase.sunsetFactor * 0.10);
             if (this.hemiLight) {
-              this.hemiLight.color.setHex(0xfde68a);
-              this.hemiLight.groundColor.setHex(0x3f2e1e);
+              this.hemiLight.color.setHex(0xffe099);
+              this.hemiLight.groundColor.setHex(0x2d244d);
               this.hemiLight.intensity = bp.hemiInt;
             }
           } else {
-            this.dirLight.color.setHex(bp.sunColor);
+            // Hue Shifting (CUP_NOOBLE): warm yellow-shifted sunlight + cool blue-shifted shadow fill
+            this.dirLight.color.setHex(0xfff1bf);
             this.dirLight.intensity = bp.sunInt;
             if (this.hemiLight) {
-              this.hemiLight.color.setHex(bp.skyHemi);
-              this.hemiLight.groundColor.setHex(bp.groundHemi);
+              this.hemiLight.color.setHex(0x9ec5ff);
+              this.hemiLight.groundColor.setHex(0x24345c);
               this.hemiLight.intensity = bp.hemiInt;
             }
           }
@@ -858,7 +1007,7 @@
       if (this._lastCamera && typeof THREE !== "undefined" && THREE.Vector3) {
         const lv = this.houseState && this.houseState.floor > 0
           ? new THREE.Vector3(0, 2.2, -5.5)
-          : new THREE.Vector3(-1.5, 1.5, -4.4);
+          : new THREE.Vector3(-4.4, 1.5, -4.4);
         lv.project(this._lastCamera);
         lx = Math.max(-0.2, Math.min(1.2, lv.x * 0.5 + 0.5));
         ly = Math.max(-0.2, Math.min(1.2, -lv.y * 0.5 + 0.5));
@@ -895,6 +1044,26 @@
       wg.device.queue.submit([enc.finish()]);
     },
 
+    dioramaMode: true,
+
+    setDioramaMode(enabled) {
+      this.dioramaMode = !!enabled;
+      if (typeof document !== "undefined") {
+        const tsEl = document.getElementById("pg1Hd2dTiltShift");
+        const wEl = document.getElementById("pg1DioramaWarmth");
+        const inBat = !!(this.battleState && this.battleState.active);
+        const vis = (this.dioramaMode && !inBat) ? "1" : "0";
+        if (tsEl) tsEl.style.opacity = vis;
+        if (wEl) wEl.style.opacity = vis;
+        const btn = document.getElementById("btnDioramaMode");
+        if (btn) {
+          btn.className = this.dioramaMode
+            ? "px-1.5 py-0.5 rounded bg-amber-600 text-white border border-amber-300/40 font-semibold transition-colors"
+            : "px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600/40 font-semibold transition-colors";
+        }
+      }
+    },
+
     _mountTiltShiftOverlay() {
       if (typeof document === "undefined") return;
       const vp = document.getElementById("viewport3d");
@@ -905,20 +1074,31 @@
         ov.id = "pg1Hd2dTiltShift";
         ov.style.cssText = [
           "position:absolute", "inset:0", "pointer-events:none", "z-index:4",
-          "backdrop-filter:blur(2.0px)", "-webkit-backdrop-filter:blur(2.0px)",
-          "mask-image:linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.85) 100%)",
-          "-webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.85) 100%)",
-          "background:radial-gradient(ellipse at center, rgba(255,220,160,0) 58%, rgba(12,18,32,0.20) 100%)"
+          "transition:opacity 0.25s ease",
+          "backdrop-filter:blur(6.5px) saturate(1.12)", "-webkit-backdrop-filter:blur(6.5px) saturate(1.12)",
+          "mask-image:linear-gradient(to bottom, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.55) 14%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.55) 86%, rgba(0,0,0,0.96) 100%)",
+          "-webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.55) 14%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.55) 86%, rgba(0,0,0,0.96) 100%)"
         ].join(";");
         host.appendChild(ov);
       }
+      if (!document.getElementById("pg1DioramaWarmth")) {
+        const wm = document.createElement("div");
+        wm.id = "pg1DioramaWarmth";
+        wm.style.cssText = [
+          "position:absolute", "inset:0", "pointer-events:none", "z-index:4",
+          "transition:opacity 0.25s ease",
+          "background:radial-gradient(ellipse at 50% 52%, rgba(255,224,160,0.08) 0%, rgba(255,205,120,0.04) 48%, rgba(24,14,6,0.28) 100%)"
+        ].join(";");
+        host.appendChild(wm);
+      }
+      this.setDioramaMode(this.dioramaMode);
     },
 
     _addLanternGlow(targetGroup, scene, x, z, colorHex = 0xffaa44, intensity = 1.25, radius = 8.5) {
-      if (THREE.PointLight && scene) {
+      if (THREE.PointLight && (targetGroup || scene)) {
         const pt = new THREE.PointLight(colorHex, intensity, radius, 1.8);
         pt.position.set(x, 2.2, z);
-        scene.add(pt);
+        (targetGroup || scene).add(pt);
         this.lanternLights.push({ light: pt, baseInt: intensity, phase: x * 0.7 + z * 0.5 });
       }
       if (typeof document !== "undefined") {
@@ -1012,7 +1192,6 @@
         ? global.PG1_COLLISION_25D.buildPropManifestEntry("house", x, z, w, h, 2.8)
         : null;
 
-      // Exterior house stays intact & normal size (never stretched!)
       const houseMat = new THREE.MeshStandardMaterial({
         map: tex, transparent: true, alphaTest: 0.35, roughness: 0.86, metalness: 0.04, side: THREE.DoubleSide
       });
@@ -1037,7 +1216,7 @@
       this.envProps.push({ mesh: houseMesh, mat: houseMat, x, z, w, h, shMesh: shadowMesh, isHouse: true });
       if (manifest) this.polyColliders.push(manifest);
 
-      // Spacious RPG Interior Group (14 x 10 on Floor 1, 12 x 8.5 on Floor 2)
+      // Spacious RPG Interior Group (18 x 12 on Floor 1, 16 x 11 on Floor 2 — surrounded by black void)
       const intGroup = new THREE.Group();
       intGroup.visible = false;
       worldGroup.add(intGroup);
@@ -1047,38 +1226,38 @@
       const wallMat = new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.9, side: THREE.DoubleSide });
       const beamMat = new THREE.MeshStandardMaterial({ color: 0x3f2614, roughness: 0.92, side: THREE.DoubleSide });
 
-      // --- FLOOR 1 (Spacious 14x10: Sala central + Cuarto Izquierdo + Cuarto Derecho + Escaleras) ---
+      // --- FLOOR 1 (Spacious 18x12: Sala central + Cuarto Izquierdo + Cuarto Derecho + Escaleras) ---
       const f1Group = new THREE.Group();
       intGroup.add(f1Group);
 
       const f1Floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(14.0, 10.0),
+        new THREE.PlaneGeometry(18.0, 12.0),
         new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.88, side: THREE.DoubleSide })
       );
       f1Floor.rotation.x = -Math.PI / 2;
-      f1Floor.position.set(0, 0.02, -5.0);
+      f1Floor.position.set(0, 0.02, -6.0);
       f1Group.add(f1Floor);
 
       // Upright 3D back wall & side walls
-      const f1BackWall = new THREE.Mesh(new THREE.PlaneGeometry(14.0, 3.2), wallMat);
-      f1BackWall.position.set(0, 1.6, -10.0);
+      const f1BackWall = new THREE.Mesh(new THREE.PlaneGeometry(18.0, 3.6), wallMat);
+      f1BackWall.position.set(0, 1.8, -12.0);
       f1Group.add(f1BackWall);
 
-      const f1LeftWall = new THREE.Mesh(new THREE.PlaneGeometry(10.0, 3.2), wallMat);
+      const f1LeftWall = new THREE.Mesh(new THREE.PlaneGeometry(12.0, 3.6), wallMat);
       f1LeftWall.rotation.y = Math.PI / 2;
-      f1LeftWall.position.set(-7.0, 1.6, -5.0);
+      f1LeftWall.position.set(-9.0, 1.8, -6.0);
       f1Group.add(f1LeftWall);
 
-      const f1RightWall = new THREE.Mesh(new THREE.PlaneGeometry(10.0, 3.2), wallMat);
+      const f1RightWall = new THREE.Mesh(new THREE.PlaneGeometry(12.0, 3.6), wallMat);
       f1RightWall.rotation.y = -Math.PI / 2;
-      f1RightWall.position.set(7.0, 1.6, -5.0);
+      f1RightWall.position.set(9.0, 1.8, -6.0);
       f1Group.add(f1RightWall);
 
       // Room dividers separating Left Bedroom & Right Bedroom from Central Living Room (with doorways!)
-      [[-2.8, -8.5, 3.0], [-2.8, -1.7, 3.4], [2.8, -8.5, 3.0], [2.8, -1.7, 3.4]].forEach(([wx, wz, len]) => {
-        const div = new THREE.Mesh(new THREE.PlaneGeometry(len, 2.7), beamMat);
+      [[-3.4, -10.2, 3.6], [-3.4, -1.9, 3.8], [3.4, -10.2, 3.6], [3.4, -1.9, 3.8]].forEach(([wx, wz, len]) => {
+        const div = new THREE.Mesh(new THREE.PlaneGeometry(len, 3.0), beamMat);
         div.rotation.y = Math.PI / 2;
-        div.position.set(wx, 1.35, wz);
+        div.position.set(wx, 1.5, wz);
         f1Group.add(div);
       });
 
@@ -1110,71 +1289,71 @@
       };
 
       // Sala (Center), Cuarto 1 (Left), Cuarto 2 (Right), Nano Banana Beds & Stairs + Exit Mat
-      addFlatProp(f1Group, "rug", 0, 0.04, -4.6, 3.6, 2.8);
-      addFlatProp(f1Group, "tv", 0, 0.05, -7.2, 1.8, 1.2);
-      addFlatProp(f1Group, "sofa", -1.4, 0.05, -4.6, 1.3, 2.2);
-      addInteriorSprite(f1Group, "bed", -5.2, 0.06, -7.6, 2.1, 2.7, 0, true);
-      addFlatProp(f1Group, "desk", -5.4, 0.05, -2.5, 1.8, 1.3);
-      addInteriorSprite(f1Group, "bed", 5.2, 0.06, -7.6, 2.1, 2.7, 0, true);
-      addFlatProp(f1Group, "desk", 5.4, 0.05, -2.5, 1.8, 1.3);
-      addInteriorSprite(f1Group, "stairs", 1.3, 0.02, -8.9, 2.0, 2.6);
-      addFlatProp(f1Group, "rug", 0, 0.04, -0.5, 2.0, 1.0); // Exit doormat
+      addFlatProp(f1Group, "rug", 0, 0.04, -5.2, 4.2, 3.2);
+      addFlatProp(f1Group, "tv", 0, 0.05, -8.6, 2.0, 1.3);
+      addFlatProp(f1Group, "sofa", -1.7, 0.05, -5.2, 1.4, 2.4);
+      addInteriorSprite(f1Group, "bed", -6.4, 0.06, -9.2, 2.2, 2.8, 0, true);
+      addFlatProp(f1Group, "desk", -6.4, 0.05, -2.8, 2.0, 1.4);
+      addInteriorSprite(f1Group, "bed", 6.4, 0.06, -9.2, 2.2, 2.8, 0, true);
+      addFlatProp(f1Group, "desk", 6.4, 0.05, -2.8, 2.0, 1.4);
+      addInteriorSprite(f1Group, "stairs", 1.6, 0.02, -10.6, 2.2, 2.8);
+      addFlatProp(f1Group, "rug", 0, 0.04, -0.6, 2.2, 1.1); // Exit doormat
 
-      // --- FLOOR 2 (Cuarto Superior + Balcón al Mundo 2.5D con barandal pixel-art) ---
+      // --- FLOOR 2 (Cuarto Superior Espacioso 16x11 + Balcón Central) ---
       const f2Group = new THREE.Group();
       f2Group.visible = false;
       intGroup.add(f2Group);
 
       const f2Floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(12.0, 8.2),
+        new THREE.PlaneGeometry(16.0, 11.0),
         new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.86, side: THREE.DoubleSide })
       );
       f2Floor.rotation.x = -Math.PI / 2;
-      f2Floor.position.set(-1.5, 2.8, -8.5);
+      f2Floor.position.set(-1.5, 2.8, -9.5);
       f2Group.add(f2Floor);
 
-      const f2BackWall = new THREE.Mesh(new THREE.PlaneGeometry(12.0, 2.8), wallMat);
-      f2BackWall.position.set(-1.5, 4.2, -12.6);
+      const f2BackWall = new THREE.Mesh(new THREE.PlaneGeometry(16.0, 3.2), wallMat);
+      f2BackWall.position.set(-1.5, 4.4, -15.0);
       f2Group.add(f2BackWall);
 
-      const f2LeftWall = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 2.8), wallMat);
+      const f2LeftWall = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 3.2), wallMat);
       f2LeftWall.rotation.y = Math.PI / 2;
-      f2LeftWall.position.set(-7.5, 4.2, -8.5);
+      f2LeftWall.position.set(-9.5, 4.4, -9.5);
       f2Group.add(f2LeftWall);
 
-      const f2RightWall = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 2.8), wallMat);
+      const f2RightWall = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 3.2), wallMat);
       f2RightWall.rotation.y = -Math.PI / 2;
-      f2RightWall.position.set(4.5, 4.2, -8.5);
+      f2RightWall.position.set(6.5, 4.4, -9.5);
       f2Group.add(f2RightWall);
 
-      // Divider wall between Floor 2 Bedroom (left) and Stair Landing (right), open toward front balcony
-      const f2Div = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.6), beamMat);
+      // Divider wall between Floor 2 Bedroom (left) and Stair Landing (right)
+      const f2Div = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.0), beamMat);
       f2Div.rotation.y = Math.PI / 2;
-      f2Div.position.set(-1.1, 4.1, -10.8);
+      f2Div.position.set(-1.1, 4.3, -12.4);
       f2Group.add(f2Div);
 
-      // Solid front walls on left & right; ONLY a small centered balcony entrance in the middle (x: -3.3..0.3)!
-      const f2FrontLeft = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.8), wallMat);
-      f2FrontLeft.position.set(-5.4, 4.2, -5.6);
+      // Solid front walls on left & right; small centered balcony alcove in the middle (x: -3.5..0.5)
+      const f2FrontLeft = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 3.2), wallMat);
+      f2FrontLeft.position.set(-6.5, 4.4, -5.4);
       f2Group.add(f2FrontLeft);
 
-      const f2FrontRight = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.8), wallMat);
-      f2FrontRight.position.set(2.4, 4.2, -5.6);
+      const f2FrontRight = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 3.2), wallMat);
+      f2FrontRight.position.set(3.5, 4.4, -5.4);
       f2Group.add(f2FrontRight);
 
-      // Small centered balcony railing (x = -1.5, width = 3.6, strictly non-exitable!)
-      addInteriorSprite(f2Group, "balcony_rail", -1.5, 2.8, -4.4, 3.6, 1.35, -0.10);
+      // Centered balcony railing (x = -1.5, width = 4.0, strictly non-exitable!)
+      addInteriorSprite(f2Group, "balcony_rail", -1.5, 2.8, -4.2, 4.0, 1.4, -0.10);
 
       // Floor 2 Bedroom furniture (bed flat on floor!) + Stairs back down
-      addInteriorSprite(f2Group, "bed", -5.2, 2.85, -10.2, 2.1, 2.7, 0, true);
-      addFlatProp(f2Group, "desk", -2.6, 2.84, -11.4, 2.0, 1.3);
-      addFlatProp(f2Group, "rug", -4.2, 2.83, -8.4, 3.0, 2.2);
-      addInteriorSprite(f2Group, "stairs", 2.8, 2.82, -10.8, 2.0, 2.6);
+      addInteriorSprite(f2Group, "bed", -6.8, 2.85, -12.0, 2.2, 2.8, 0, true);
+      addFlatProp(f2Group, "desk", -3.2, 2.84, -13.6, 2.2, 1.4);
+      addFlatProp(f2Group, "rug", -5.2, 2.83, -9.4, 3.6, 2.6);
+      addInteriorSprite(f2Group, "stairs", 4.2, 2.82, -12.8, 2.2, 2.8);
 
       let interiorLight = null;
       if (THREE.PointLight && scene) {
         interiorLight = new THREE.PointLight(0xffd28a, 0, 18, 1.4);
-        interiorLight.position.set(0, 4.2, -5.5);
+        interiorLight.position.set(0, 5.5, -5.5);
         scene.add(interiorLight);
         this.lanternLights.push({ light: interiorLight, baseInt: 0, phase: 0, isInterior: true });
       }
@@ -1193,13 +1372,13 @@
 
     _clampHouseInterior(floor, nx, nz) {
       if (floor === 1) {
-        // Spacious 14x10 Floor 1 with walls separating the 2 bedrooms (doorway gaps at z in [-6.8, -3.5])
+        // Spacious 18x12 Floor 1 with walls separating the 2 bedrooms (doorway gaps at z in [-7.6, -3.8])
         const regions = [
-          { x0: -2.55, x1: 2.55, z0: -9.4, z1: -0.4 },  // Sala central + entrada + escaleras
-          { x0: -6.45, x1: -3.05, z0: -9.4, z1: -0.6 }, // Cuarto izquierdo
-          { x0: -3.15, x1: -2.45, z0: -6.7, z1: -3.5 }, // Puerta cuarto izquierdo
-          { x0: 3.05, x1: 6.45, z0: -9.4, z1: -0.6 },   // Cuarto derecho
-          { x0: 2.45, x1: 3.15, z0: -6.7, z1: -3.5 }    // Puerta cuarto derecho
+          { x0: -3.1, x1: 3.1, z0: -11.3, z1: -0.4 },  // Sala central + entrada + escaleras
+          { x0: -8.4, x1: -3.7, z0: -11.3, z1: -0.6 }, // Cuarto izquierdo
+          { x0: -3.8, x1: -3.0, z0: -7.6, z1: -3.8 },  // Puerta cuarto izquierdo
+          { x0: 3.7, x1: 8.4, z0: -11.3, z1: -0.6 },   // Cuarto derecho
+          { x0: 3.0, x1: 3.8, z0: -7.6, z1: -3.8 }     // Puerta cuarto derecho
         ];
         const inAny = (x, z) => regions.some(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
         if (inAny(nx, nz)) return { x: nx, z: nz };
@@ -1207,11 +1386,11 @@
         if (inAny(this.playerPos.x, nz)) return { x: this.playerPos.x, z: nz };
         return { x: this.playerPos.x, z: this.playerPos.z };
       }
-      // Floor 2: Bedroom + Landing (z <= -6.0) + Small Centered Balcony Alcove ONLY in the middle (x in [-3.1, 0.1], z <= -4.95)
+      // Floor 2: Spacious 16x11 Bedroom + Landing (z <= -5.9) + Small Centered Balcony Alcove (x in [-3.3, 0.3], z <= -4.8)
       const regions2 = [
-        { x0: -6.9, x1: -1.1, z0: -11.9, z1: -6.05 }, // Cuarto del 2° piso
-        { x0: -1.2, x1:  3.9, z0: -11.9, z1: -6.05 }, // Descanso / escaleras
-        { x0: -3.1, x1:  0.1, z0: -6.2,  z1: -4.95 }  // Pequeño balcón central (solo al medio, bloqueado por barandal)
+        { x0: -8.8, x1: -1.1, z0: -14.2, z1: -5.9 }, // Cuarto del 2° piso
+        { x0: -1.2, x1:  5.8, z0: -14.2, z1: -5.9 }, // Descanso / escaleras
+        { x0: -3.3, x1:  0.3, z0: -6.1,  z1: -4.8 }  // Pequeño balcón central (solo al medio, bloqueado por barandal)
       ];
       const inR2 = (x, z) => regions2.some(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
       if (inR2(nx, nz)) return { x: nx, z: nz };
@@ -1222,12 +1401,15 @@
 
     _addProp(targetGroup, key, x, z, w, h, opts = {}) {
       const assets = global.PG1_FARM_DAWN_ASSETS || {};
-      const b64 = assets[key];
-      if (!b64) return null;
-      const tex = this._loadB64Tex(`prop_${key}`, b64);
       const manifest = (typeof global.PG1_COLLISION_25D !== "undefined")
         ? global.PG1_COLLISION_25D.buildPropManifestEntry(key, x, z, w, h, opts.radius || 0.8)
         : null;
+
+
+
+      const b64 = assets[key];
+      if (!b64) return null;
+      const tex = this._loadB64Tex(`prop_${key}`, b64);
 
       const tilt = opts.tilt !== undefined ? opts.tilt : -0.22;
       const mat = new THREE.MeshStandardMaterial({
@@ -1248,19 +1430,31 @@
         }
         mat.needsUpdate = true;
       });
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-      mesh.position.set(x, h * 0.48, z);
+      const crossKeys = {};
+      let mesh = null;
+      const popPivot = new THREE.Group();
+      popPivot.position.set(x, 0, z);
+      const flatRot = -Math.PI * 0.48;
+      popPivot.rotation.x = flatRot;
+
+      mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      mesh.position.set(0, h * 0.48, 0);
       mesh.rotation.x = tilt;
       mesh.castShadow = false;
       mesh.receiveShadow = false;
-      targetGroup.add(mesh);
+      popPivot.add(mesh);
+      targetGroup.add(popPivot);
 
       const shMesh = this._addSilhouetteShadow(targetGroup, key, x, z, w, h);
-      this.envProps.push({ mesh, mat, x, z, w, h, shMesh });
+      const inNorthLake = !!(opts && opts.inNorthLake);
+      this.envProps.push({
+        mesh, popPivot, baseY: 0, curPopRot: flatRot, isPopped: false,
+        mat, x, z, w, h, shMesh, inNorthLake
+      });
 
       if (manifest && !opts.noCollide) this.polyColliders.push(manifest);
       if (opts.radius && opts.radius > 0 && !opts.noCollide) this.obstacles.push({ x, z, r: opts.radius });
-      return mesh;
+      return popPivot;
     },
 
     // 3, 4 & 6. Pixel-Perfect Lake + Zero-Camera Foot-Anchored Reflections + Dirty Flags + Selective Lantern Glow
@@ -1435,6 +1629,1155 @@
       }
     },
 
+
+
+    setCameraFreeLook(free) {
+      const canFree = !!this.northLakeActive;
+      this.camFreeLook = canFree ? !!free : false;
+      if (!this.camFreeLook) {
+        this.camYaw = 0;
+        this.camPitch = 0;
+        this.camZoom = 1.0;
+      }
+      if (typeof document !== "undefined") {
+        const bFree = document.getElementById("btnCamFreeLook");
+        const bLock = document.getElementById("btnCamLock");
+        if (bFree && bLock) {
+          bFree.disabled = !canFree;
+          if (!canFree) {
+            bFree.title = "Vista 3D disponible solo en Lago Cristal";
+            bFree.className = "px-2 py-0.5 rounded bg-slate-900 text-slate-500 border border-slate-700/60 font-semibold opacity-50 cursor-not-allowed transition-colors";
+            bLock.className = "px-2 py-0.5 rounded bg-cyan-600 text-white border border-cyan-300/40 font-semibold transition-colors";
+          } else if (this.camFreeLook) {
+            bFree.title = "Arrastra sobre el mapa para girar la cámara 360°";
+            bFree.className = "px-2 py-0.5 rounded bg-cyan-600 text-white border border-cyan-300/40 font-semibold transition-colors";
+            bLock.className = "px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-700 text-cyan-200 border border-cyan-400/30 font-semibold transition-colors";
+          } else {
+            bFree.title = "Arrastra sobre el mapa para girar la cámara 360°";
+            bFree.className = "px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-700 text-cyan-200 border border-cyan-400/30 font-semibold transition-colors";
+            bLock.className = "px-2 py-0.5 rounded bg-cyan-600 text-white border border-cyan-300/40 font-semibold transition-colors";
+          }
+        }
+      }
+    },
+
+    _applyAnimalCrossingCurve(mat) {
+      if (!mat || mat._acCurved) return mat;
+      mat._acCurved = true;
+      if (!this._acUniforms) {
+        this._acUniforms = { uPlayerZ: { value: 0 }, uAcCurve: { value: 0.011 } };
+      }
+      const acU = this._acUniforms;
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uAcPlayerZ = acU.uPlayerZ;
+        shader.uniforms.uAcCurve = acU.uAcCurve;
+        shader.vertexShader =
+          "uniform float uAcPlayerZ;\nuniform float uAcCurve;\n" +
+          shader.vertexShader.replace(
+            "#include <project_vertex>",
+            `vec4 acWorldPos = modelMatrix * vec4( transformed, 1.0 );
+            float acDz = acWorldPos.z - uAcPlayerZ;
+            acWorldPos.y -= uAcCurve * acDz * acDz;
+            vec4 mvPosition = viewMatrix * acWorldPos;
+            gl_Position = projectionMatrix * mvPosition;`
+          );
+      };
+      mat.customProgramCacheKey = () => "ac_curve_v1";
+      mat.needsUpdate = true;
+      return mat;
+    },
+
+    setPixel3DMode(on) {
+      this.pixel3DMode = !!on;
+      if (typeof document !== "undefined") {
+        const b = document.getElementById("btnPixel3D");
+        if (b) {
+          b.className = this.pixel3DMode
+            ? "px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/40 font-semibold transition-colors"
+            : "px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-semibold transition-colors";
+        }
+      }
+    },
+
+    _bindCameraDrag(domEl) {
+      if (this._camDragBound || !domEl || typeof domEl.addEventListener !== "function") return;
+      this._camDragBound = true;
+      let dragging = false, lastX = 0, lastY = 0, activePid = null;
+      domEl.addEventListener("pointerdown", (e) => {
+        if (!this.camFreeLook || !this.northLakeActive || e.target !== domEl) return;
+        if (this.joyVec && this.joyVec.active) return;
+        dragging = true;
+        activePid = e.pointerId;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      if (typeof window !== "undefined") {
+        window.addEventListener("pointermove", (e) => {
+          if (!dragging || !this.camFreeLook || !this.northLakeActive || (activePid !== null && e.pointerId !== activePid)) return;
+          if (this.joyVec && this.joyVec.active) { dragging = false; return; }
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          this.camYaw -= dx * 0.0085;
+          this.camPitch = Math.max(-0.22, Math.min(0.36, this.camPitch + dy * 0.005));
+        });
+        window.addEventListener("pointerup", (e) => { if (activePid === null || e.pointerId === activePid) { dragging = false; activePid = null; } });
+        window.addEventListener("pointercancel", () => { dragging = false; activePid = null; });
+      }
+      domEl.addEventListener("wheel", (e) => {
+        if (!this.camFreeLook || !this.northLakeActive) return;
+        this.camZoom = Math.max(0.72, Math.min(1.42, this.camZoom + (e.deltaY > 0 ? 0.06 : -0.06)));
+      }, { passive: true });
+    },
+
+    _makePixel32Tex(kind) {
+      if (typeof document === "undefined" || typeof THREE === "undefined") return null;
+      const key = `px32_${kind}`;
+      if (this._texCache[key]) return this._texCache[key];
+      const c = document.createElement("canvas");
+      c.width = 32; c.height = 32;
+      const ctx = c.getContext("2d");
+      if (kind === "wood") {
+        ctx.fillStyle = "#8b5a2b"; ctx.fillRect(0, 0, 32, 32);
+        for (let y = 0; y < 32; y += 8) {
+          ctx.fillStyle = "#5c3818"; ctx.fillRect(0, y, 32, 1);
+          ctx.fillStyle = "#a36d3b"; ctx.fillRect(0, y + 1, 32, 2);
+        }
+        ctx.fillStyle = "#4a2c11";
+        ctx.fillRect(10, 0, 1, 16); ctx.fillRect(22, 16, 1, 16);
+      } else if (kind === "hay") {
+        ctx.fillStyle = "#eab308"; ctx.fillRect(0, 0, 32, 32);
+        for (let i = 0; i < 40; i++) {
+          ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#ca8a04";
+          ctx.fillRect((i * 7) % 28, (i * 11) % 30, 5, 2);
+        }
+      } else if (kind === "pine") {
+        ctx.fillStyle = "#166534"; ctx.fillRect(0, 0, 32, 32);
+        for (let i = 0; i < 48; i++) {
+          ctx.fillStyle = i % 3 === 0 ? "#22c55e" : (i % 3 === 1 ? "#15803d" : "#14532d");
+          ctx.fillRect((i * 7) % 28, (i * 11) % 28, 4, 4);
+        }
+        ctx.fillStyle = "#4ade80";
+        for (let i = 0; i < 10; i++) ctx.fillRect((i * 9 + 3) % 29, (i * 5 + 2) % 29, 2, 2);
+      } else if (kind === "bark") {
+        ctx.fillStyle = "#5c3a21"; ctx.fillRect(0, 0, 32, 32);
+        for (let x = 0; x < 32; x += 4) {
+          ctx.fillStyle = x % 8 === 0 ? "#432818" : "#784b2a";
+          ctx.fillRect(x, 0, 2, 32);
+        }
+        ctx.fillStyle = "#3b2314";
+        ctx.fillRect(4, 8, 2, 6); ctx.fillRect(18, 18, 2, 8);
+      } else if (kind === "roof") {
+        ctx.fillStyle = "#b45309"; ctx.fillRect(0, 0, 32, 32);
+        for (let y = 0; y < 32; y += 8) {
+          ctx.fillStyle = "#78350f"; ctx.fillRect(0, y, 32, 1);
+          const off = (y / 8) % 2 === 0 ? 0 : 4;
+          for (let x = off; x < 32; x += 8) {
+            ctx.fillStyle = "#d97706"; ctx.fillRect(x + 1, y + 2, 6, 4);
+            ctx.fillStyle = "#92400e"; ctx.fillRect(x, y + 1, 1, 7);
+          }
+        }
+      } else if (kind === "wall") {
+        ctx.fillStyle = "#fef3c7"; ctx.fillRect(0, 0, 32, 32);
+        ctx.fillStyle = "#fde68a";
+        ctx.fillRect(2, 4, 8, 4); ctx.fillRect(18, 14, 10, 4); ctx.fillRect(6, 22, 8, 4);
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(0, 0, 32, 3); ctx.fillRect(0, 29, 32, 3);
+        ctx.fillRect(0, 0, 3, 32); ctx.fillRect(29, 0, 3, 32);
+      } else if (kind === "stone") {
+        ctx.fillStyle = "#6b7280"; ctx.fillRect(0, 0, 32, 32);
+        for (let y = 0; y < 32; y += 8) {
+          ctx.fillStyle = "#374151"; ctx.fillRect(0, y, 32, 1);
+          const off = (y / 8) % 2 === 0 ? 0 : 6;
+          for (let x = off; x < 32; x += 12) {
+            ctx.fillStyle = "#9ca3af"; ctx.fillRect(x + 1, y + 2, 9, 4);
+            ctx.fillStyle = "#4b5563"; ctx.fillRect(x, y + 1, 1, 7);
+          }
+        }
+      } else if (kind === "window") {
+        ctx.fillStyle = "#78350f"; ctx.fillRect(0, 0, 32, 32);
+        ctx.fillStyle = "#fde047"; ctx.fillRect(3, 3, 12, 12); ctx.fillRect(17, 3, 12, 12);
+        ctx.fillRect(3, 17, 12, 12); ctx.fillRect(17, 17, 12, 12);
+        ctx.fillStyle = "#fef9c3"; ctx.fillRect(4, 4, 5, 5); ctx.fillRect(18, 4, 5, 5);
+      } else if (kind === "door") {
+        ctx.fillStyle = "#5c3818"; ctx.fillRect(0, 0, 32, 32);
+        ctx.fillStyle = "#8b5a2b"; ctx.fillRect(3, 2, 26, 28);
+        ctx.fillStyle = "#4a2c11"; ctx.fillRect(15, 2, 2, 28);
+        ctx.fillStyle = "#facc15"; ctx.fillRect(22, 15, 3, 3);
+      } else {
+        ctx.fillStyle = "#4b5563"; ctx.fillRect(0, 0, 32, 32);
+        ctx.fillStyle = "#374151"; ctx.fillRect(0, 6, 32, 3); ctx.fillRect(0, 22, 32, 3);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.needsUpdate = true;
+      this._texCache[key] = tex;
+      return tex;
+    },
+
+    _make3DSign(w, h) {
+      if (typeof THREE === "undefined" || !THREE.BoxGeometry) return null;
+      const g = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("wood"), roughness: 0.9, metalness: 0.04 });
+      const barkMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("bark"), roughness: 0.94, metalness: 0.02 });
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, h * 0.72, 0.22), barkMat);
+      post.position.set(0, h * 0.36, 0);
+      g.add(post);
+      const board = new THREE.Mesh(new THREE.BoxGeometry(w * 0.85, h * 0.42, 0.16), woodMat);
+      board.position.set(0, h * 0.7, 0);
+      g.add(board);
+      return g;
+    },
+
+    _make3DBench(w, h) {
+      if (typeof THREE === "undefined" || !THREE.BoxGeometry) return null;
+      const g = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("wood"), roughness: 0.88, metalness: 0.04 });
+      const ironMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("iron"), roughness: 0.7, metalness: 0.35 });
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(w * 0.9, 0.16, 0.65), woodMat);
+      seat.position.set(0, 0.48, 0);
+      g.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(w * 0.9, 0.46, 0.14), woodMat);
+      back.position.set(0, 0.78, -0.26);
+      g.add(back);
+      [-w * 0.36, w * 0.36].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.48, 0.58), ironMat);
+        leg.position.set(lx, 0.24, 0);
+        g.add(leg);
+      });
+      return g;
+    },
+
+    _make3DLantern(w, h) {
+      if (typeof THREE === "undefined" || !THREE.BoxGeometry) return null;
+      const g = new THREE.Group();
+      const ironMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("iron"), roughness: 0.65, metalness: 0.45 });
+      const glowMat = new THREE.MeshStandardMaterial({
+        map: this._makePixel32Tex("window"),
+        emissive: new THREE.Color(0xffc966),
+        emissiveIntensity: 0.85,
+        roughness: 0.35
+      });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.28, 0.45), ironMat);
+      base.position.set(0, 0.14, 0);
+      g.add(base);
+      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.18, h * 0.78, 0.18), ironMat);
+      pole.position.set(0, h * 0.39, 0);
+      g.add(pole);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.12), ironMat);
+      arm.position.set(0.22, h * 0.78, 0);
+      g.add(arm);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.44, 0.36), glowMat);
+      lamp.position.set(0.44, h * 0.66, 0);
+      g.add(lamp);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.44), ironMat);
+      cap.position.set(0.44, h * 0.76, 0);
+      g.add(cap);
+      return g;
+    },
+
+    _make3DWell(w, h) {
+      if (typeof THREE === "undefined" || !THREE.BoxGeometry || !THREE.CylinderGeometry) return null;
+      const g = new THREE.Group();
+      const stoneMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("stone"), roughness: 0.94, metalness: 0.02 });
+      const woodMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("wood"), roughness: 0.88, metalness: 0.04 });
+      const roofMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("roof"), roughness: 0.84, metalness: 0.04 });
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.38, w * 0.4, 0.82, 10), stoneMat);
+      rim.position.set(0, 0.41, 0);
+      g.add(rim);
+      [-w * 0.32, w * 0.32].forEach((px) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.45, 0.16), woodMat);
+        post.position.set(px, 1.15, 0);
+        g.add(post);
+      });
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.56, 0.14, w * 0.72), roofMat);
+      r1.position.set(-w * 0.2, 2.02, 0); r1.rotation.z = 0.55;
+      g.add(r1);
+      const r2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.56, 0.14, w * 0.72), roofMat);
+      r2.position.set(w * 0.2, 2.02, 0); r2.rotation.z = -0.55;
+      g.add(r2);
+      return g;
+    },
+
+    _make3DChest(w, h) {
+      if (typeof THREE === "undefined" || !THREE.BoxGeometry) return null;
+      const g = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("wood"), roughness: 0.85, metalness: 0.06 });
+      const ironMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("iron"), roughness: 0.6, metalness: 0.45 });
+      const goldMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("hay"), roughness: 0.4, metalness: 0.6 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w * 0.78, h * 0.48, w * 0.56), woodMat);
+      body.position.set(0, h * 0.24, 0);
+      g.add(body);
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(w * 0.82, h * 0.24, w * 0.6), ironMat);
+      lid.position.set(0, h * 0.54, 0);
+      g.add(lid);
+      const lock = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.1), goldMat);
+      lock.position.set(0, h * 0.42, w * 0.3);
+      g.add(lock);
+      return g;
+    },
+
+    _make3DRock(w, h, withMoss = false) {
+      if (typeof THREE === "undefined" || !THREE.BoxGeometry) return null;
+      const g = new THREE.Group();
+      const stoneMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("stone"), roughness: 0.95, metalness: 0.02 });
+      const main = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, h * 0.62, w * 0.66), stoneMat);
+      main.position.set(0, h * 0.31, 0);
+      main.rotation.y = 0.35;
+      g.add(main);
+      const side = new THREE.Mesh(new THREE.BoxGeometry(w * 0.48, h * 0.42, w * 0.46), stoneMat);
+      side.position.set(w * 0.24, h * 0.21, w * 0.14);
+      side.rotation.y = -0.45;
+      g.add(side);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(w * 0.46, h * 0.32, w * 0.42), stoneMat);
+      top.position.set(-w * 0.06, h * 0.66, -w * 0.05);
+      top.rotation.y = 0.2;
+      g.add(top);
+      if (withMoss) {
+        const mossMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("pine"), roughness: 0.9, metalness: 0.0 });
+        const moss = new THREE.Mesh(new THREE.BoxGeometry(w * 0.48, h * 0.16, w * 0.44), mossMat);
+        moss.position.set(-w * 0.06, h * 0.84, -w * 0.05);
+        g.add(moss);
+      }
+      return g;
+    },
+
+    _make3DBush(w, h) {
+      if (typeof THREE === "undefined" || !THREE.BoxGeometry) return null;
+      const g = new THREE.Group();
+      const pineMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("pine"), roughness: 0.9, metalness: 0.0 });
+      const flowerMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("hay"), roughness: 0.85, metalness: 0.0 });
+      const blobs = [
+        [0, h * 0.28, 0, w * 0.56, h * 0.48, w * 0.52],
+        [-w * 0.24, h * 0.22, w * 0.1, w * 0.36, h * 0.36, w * 0.36],
+        [w * 0.24, h * 0.22, -w * 0.08, w * 0.36, h * 0.36, w * 0.36],
+        [0, h * 0.52, 0, w * 0.38, h * 0.32, w * 0.36]
+      ];
+      blobs.forEach(([bx, by, bz, bw, bh, bd], idx) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), pineMat);
+        m.position.set(bx, by, bz);
+        m.rotation.y = idx * 0.45;
+        g.add(m);
+      });
+      [[-0.3, h * 0.46, 0.35], [0.28, h * 0.42, 0.3], [0.05, h * 0.66, -0.15]].forEach(([fx, fy, fz]) => {
+        const fl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.18), flowerMat);
+        fl.position.set(fx, fy, fz);
+        g.add(fl);
+      });
+      return g;
+    },
+
+    _makeLakeMeadowTex() {
+      if (typeof document === "undefined" || typeof THREE === "undefined") return null;
+      if (this._texCache["lake_meadow_rich"]) return this._texCache["lake_meadow_rich"];
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#4c943b"; ctx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 160; i++) {
+        const x = (i * 29) % 124;
+        const y = (i * 47) % 124;
+        ctx.fillStyle = i % 3 === 0 ? "#3b7a2e" : (i % 3 === 1 ? "#63ad49" : "#2f6524");
+        ctx.fillRect(x, y, 6 + (i % 5), 4 + (i % 4));
+      }
+      for (let i = 0; i < 90; i++) {
+        const x = (i * 19 + 7) % 126;
+        const y = (i * 37 + 11) % 126;
+        ctx.fillStyle = i % 4 === 0 ? "#78be56" : (i % 4 === 1 ? "#8b6f47" : "#6b7280");
+        ctx.fillRect(x, y, 3, 2);
+      }
+      for (let i = 0; i < 24; i++) {
+        const x = (i * 41 + 13) % 124;
+        const y = (i * 53 + 17) % 124;
+        ctx.fillStyle = i % 2 === 0 ? "#fef08a" : "#ffffff";
+        ctx.fillRect(x, y, 2, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(14, 14);
+      tex.needsUpdate = true;
+      this._texCache["lake_meadow_rich"] = tex;
+      return tex;
+    },
+
+    _make3DTree(w, h) {
+      if (typeof THREE === "undefined" || !THREE.ConeGeometry || !THREE.CylinderGeometry) return null;
+      const g = new THREE.Group();
+      const barkMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("bark"), roughness: 0.94, metalness: 0.02 });
+      const pineMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("pine"), roughness: 0.88, metalness: 0.02 });
+      const trunkH = h * 0.36;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.08, w * 0.12, trunkH, 7), barkMat);
+      trunk.position.set(0, trunkH * 0.5, 0);
+      g.add(trunk);
+
+      const tiers = [
+        { r: w * 0.42, ch: h * 0.38, y: trunkH * 0.95 + h * 0.15 },
+        { r: w * 0.34, ch: h * 0.34, y: trunkH * 0.95 + h * 0.34 },
+        { r: w * 0.24, ch: h * 0.30, y: trunkH * 0.95 + h * 0.52 }
+      ];
+      for (let i = 0; i < tiers.length; i++) {
+        const t = tiers[i];
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.ch, 7), pineMat);
+        cone.position.set(0, t.y, 0);
+        g.add(cone);
+      }
+      return g;
+    },
+
+    _make3DFence(key, w, h) {
+      if (typeof THREE === "undefined" || !THREE.BoxGeometry) return null;
+      const g = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("wood"), roughness: 0.9, metalness: 0.04 });
+      const postH = h * 0.92;
+      if (key === "fence_turn") {
+        const corner = new THREE.Mesh(new THREE.BoxGeometry(0.26, postH, 0.26), woodMat);
+        corner.position.set(0, postH * 0.5, 0);
+        g.add(corner);
+        const px = new THREE.Mesh(new THREE.BoxGeometry(0.22, postH * 0.92, 0.22), woodMat);
+        px.position.set(w * 0.42, postH * 0.46, 0);
+        g.add(px);
+        const pz = new THREE.Mesh(new THREE.BoxGeometry(0.22, postH * 0.92, 0.22), woodMat);
+        pz.position.set(0, postH * 0.46, w * 0.42);
+        g.add(pz);
+        [0.36, 0.7].forEach((ry) => {
+          const rx = new THREE.Mesh(new THREE.BoxGeometry(w * 0.46, 0.14, 0.1), woodMat);
+          rx.position.set(w * 0.22, postH * ry, 0);
+          g.add(rx);
+          const rz = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, w * 0.46), woodMat);
+          rz.position.set(0, postH * ry, w * 0.22);
+          g.add(rz);
+        });
+      } else {
+        [-w * 0.36, 0, w * 0.36].forEach((px) => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, postH, 0.22), woodMat);
+          post.position.set(px, postH * 0.5, 0);
+          g.add(post);
+        });
+        [0.36, 0.72].forEach((ry) => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(w * 0.96, 0.14, 0.1), woodMat);
+          rail.position.set(0, postH * ry, 0);
+          g.add(rail);
+        });
+      }
+      return g;
+    },
+
+    _make3DBarrel(w, h) {
+      if (typeof THREE === "undefined" || !THREE.CylinderGeometry) return null;
+      const g = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("wood"), roughness: 0.88, metalness: 0.05 });
+      const ironMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("iron"), roughness: 0.65, metalness: 0.4 });
+      const r = Math.min(w, h) * 0.34;
+      const bh = h * 0.72;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r * 0.84, bh, 10), woodMat);
+      body.position.set(0, bh * 0.5, 0);
+      g.add(body);
+      [0.24, 0.76].forEach((hy) => {
+        const hoop = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.93, r * 0.93, 0.09, 10), ironMat);
+        hoop.position.set(0, bh * hy, 0);
+        g.add(hoop);
+      });
+      return g;
+    },
+
+    _make3DHouseExterior(w, h) {
+      const g = new THREE.Group();
+      const stoneMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("stone"), roughness: 0.95, metalness: 0.02 });
+      const wallMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("wall"), roughness: 0.88, metalness: 0.02 });
+      const roofMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("roof"), roughness: 0.85, metalness: 0.04 });
+      const doorMat = new THREE.MeshStandardMaterial({ map: this._makePixel32Tex("door"), roughness: 0.82, metalness: 0.05 });
+      const winMat = new THREE.MeshStandardMaterial({
+        map: this._makePixel32Tex("window"),
+        emissive: new THREE.Color(0xffb84d),
+        emissiveIntensity: 0.48,
+        roughness: 0.45
+      });
+
+      const hw = w * 0.88;
+      const hd = w * 0.74;
+      const baseH = 0.52;
+      const bodyH = h * 0.52;
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(hw + 0.3, baseH, hd + 0.3), stoneMat);
+      base.position.set(0, baseH * 0.5, 0);
+      g.add(base);
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(hw, bodyH, hd), wallMat);
+      body.position.set(0, baseH + bodyH * 0.5, 0);
+      g.add(body);
+
+      // Pitched terracotta roof
+      const roofY = baseH + bodyH;
+      const slopeW = hw * 0.58;
+      const slopeTilt = 0.64;
+      const leftRoof = new THREE.Mesh(new THREE.BoxGeometry(slopeW, 0.28, hd + 0.75), roofMat);
+      leftRoof.position.set(-hw * 0.24, roofY + 1.15, 0);
+      leftRoof.rotation.z = slopeTilt;
+      g.add(leftRoof);
+
+      const rightRoof = new THREE.Mesh(new THREE.BoxGeometry(slopeW, 0.28, hd + 0.75), roofMat);
+      rightRoof.position.set(hw * 0.24, roofY + 1.15, 0);
+      rightRoof.rotation.z = -slopeTilt;
+      g.add(rightRoof);
+
+      // Stepped gable fill under roof
+      [0.45, 1.05, 1.55].forEach((gy, idx) => {
+        const gw = hw * (0.72 - idx * 0.22);
+        const gable = new THREE.Mesh(new THREE.BoxGeometry(gw, 0.6, hd * 0.94), wallMat);
+        gable.position.set(0, roofY + gy, 0);
+        g.add(gable);
+      });
+
+      // Stone chimney
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.3, 0.9), stoneMat);
+      chimney.position.set(hw * 0.28, roofY + 1.75, -hd * 0.22);
+      g.add(chimney);
+
+      // Front door & porch step
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.05, 0.16), doorMat);
+      door.position.set(0, baseH + 1.02, hd * 0.5 + 0.06);
+      g.add(door);
+      const step = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.22, 0.85), stoneMat);
+      step.position.set(0, 0.11, hd * 0.5 + 0.45);
+      g.add(step);
+
+      // Glowing windows (front & sides)
+      [
+        [-hw * 0.28, baseH + bodyH * 0.36, hd * 0.5 + 0.05, 0],
+        [hw * 0.28, baseH + bodyH * 0.36, hd * 0.5 + 0.05, 0],
+        [-hw * 0.24, baseH + bodyH * 0.76, hd * 0.5 + 0.05, 0],
+        [hw * 0.24, baseH + bodyH * 0.76, hd * 0.5 + 0.05, 0],
+        [-hw * 0.5 - 0.05, baseH + bodyH * 0.52, 0, Math.PI / 2],
+        [hw * 0.5 + 0.05, baseH + bodyH * 0.52, 0, Math.PI / 2]
+      ].forEach(([wx, wy, wz, ry]) => {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 0.12), winMat);
+        win.position.set(wx, wy, wz);
+        win.rotation.y = ry;
+        g.add(win);
+      });
+
+      return g;
+    },
+
+    _build3D25DProps(targetGroup) {
+      if (!targetGroup || typeof THREE === "undefined" || !THREE.BoxGeometry) return;
+      const woodTex = this._makePixel32Tex("wood");
+      const hayTex = this._makePixel32Tex("hay");
+      const ironTex = this._makePixel32Tex("iron");
+      const boxPoly = (xMin, xMax, zMin, zMax) => [[xMin, zMin], [xMax, zMin], [xMax, zMax], [xMin, zMax]];
+
+      // 3D Hay Cart (DrunkyFrogGames style) with 32x32 pixel textures
+      const cart = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.9, metalness: 0.05 });
+      const hayMat = new THREE.MeshStandardMaterial({ map: hayTex, roughness: 0.95, metalness: 0.0 });
+      const ironMat = new THREE.MeshStandardMaterial({ map: ironTex, roughness: 0.7, metalness: 0.35 });
+
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.55, 1.35), woodMat);
+      bed.position.set(0, 0.58, 0);
+      cart.add(bed);
+      const hay = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.52, 1.15), hayMat);
+      hay.position.set(0, 1.02, 0);
+      cart.add(hay);
+      if (THREE.CylinderGeometry) {
+        [[-0.75, -0.72], [0.75, -0.72], [-0.75, 0.72], [0.75, 0.72]].forEach(([wx, wz]) => {
+          const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 10), ironMat);
+          wh.rotation.x = Math.PI / 2;
+          wh.position.set(wx, 0.32, wz);
+          cart.add(wh);
+        });
+      }
+      cart.position.set(5.4, 0, 2.6);
+      cart.rotation.y = -0.25;
+      targetGroup.add(cart);
+      this.polyColliders.push({ assetId: "carreta_3d", template: "PRISM", omegaMove: [boxPoly(4.1, 6.7, 1.7, 3.5)] });
+      this.obstacles.push({ kind: "carreta_3d", x: 5.4, z: 2.6, r: 1.25 });
+
+      // 3D Wooden Crates / Barrels with 32x32 pixel textures
+      [[-6.2, -3.6], [6.4, -0.8]].forEach(([cx, cz], idx) => {
+        const crate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), woodMat);
+        crate.position.set(cx, 0.48, cz);
+        targetGroup.add(crate);
+        this.polyColliders.push({ assetId: `caja_3d_${idx}`, template: "PRISM", omegaMove: [boxPoly(cx - 0.55, cx + 0.55, cz - 0.55, cz + 0.55)] });
+        this.obstacles.push({ kind: `caja_3d_${idx}`, x: cx, z: cz, r: 0.65 });
+      });
+    },
+
+    renderScene(renderer, scene, camera) {
+      if (!renderer || !scene || !camera) return;
+      this._bindCameraDrag(renderer.domElement);
+      if (!this.pixel3DMode || typeof THREE === "undefined" || !THREE.WebGLRenderTarget || !THREE.DepthTexture) {
+        renderer.render(scene, camera);
+        return;
+      }
+      try {
+        const dom = renderer.domElement;
+        const w = Math.max(1, dom.clientWidth || dom.width || 640);
+        const h = Math.max(1, dom.clientHeight || dom.height || 360);
+        const targetH = 360;
+        const targetW = Math.max(320, Math.round(targetH * (w / h)));
+
+        if (!this._pixelRT || this._pixelRT.width !== targetW || this._pixelRT.height !== targetH) {
+          if (this._pixelRT) this._pixelRT.dispose();
+          const dtTex = new THREE.DepthTexture(targetW, targetH);
+          this._pixelRT = new THREE.WebGLRenderTarget(targetW, targetH, {
+            minFilter: THREE.NearestFilter,
+            magFilter: THREE.NearestFilter,
+            format: THREE.RGBAFormat,
+            depthBuffer: true,
+            depthTexture: dtTex
+          });
+        }
+        if (!this._postScene) {
+          this._postScene = new THREE.Scene();
+          this._postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+          this._postMat = new THREE.ShaderMaterial({
+            uniforms: {
+              tDiffuse: { value: this._pixelRT.texture },
+              tDepth: { value: this._pixelRT.depthTexture },
+              uTexel: { value: new THREE.Vector2(1 / targetW, 1 / targetH) },
+              uCamNear: { value: camera.near || 0.1 },
+              uCamFar: { value: camera.far || 150 }
+            },
+            vertexShader: `
+              varying vec2 vUv;
+              void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+            `,
+            fragmentShader: `
+              uniform sampler2D tDiffuse;
+              uniform sampler2D tDepth;
+              uniform vec2 uTexel;
+              uniform float uCamNear;
+              uniform float uCamFar;
+              varying vec2 vUv;
+              float linDepth(vec2 uv) {
+                float z = texture2D(tDepth, uv).x;
+                return (2.0 * uCamNear) / (uCamFar + uCamNear - z * (uCamFar - uCamNear));
+              }
+              void main() {
+                vec4 col = texture2D(tDiffuse, vUv);
+                float d0 = linDepth(vUv);
+                float dx = abs(linDepth(vUv + vec2(uTexel.x, 0.0)) - d0);
+                float dy = abs(linDepth(vUv + vec2(0.0, uTexel.y)) - d0);
+                float edge = step(0.018, max(dx, dy));
+                // Manual de Apple + Hue Shifting: colored dark sel-out (blue-shifted) instead of flat black + crisp highlight sheen
+                vec3 selOutCol = col.rgb * vec3(0.32, 0.36, 0.54);
+                float lum = dot(col.rgb, vec3(0.299, 0.587, 0.114));
+                vec3 polished = col.rgb + vec3(0.045, 0.038, 0.010) * smoothstep(0.74, 0.98, lum);
+                gl_FragColor = vec4(mix(polished, selOutCol, edge * 0.62), col.a);
+              }
+            `,
+            depthTest: false, depthWrite: false
+          });
+          const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this._postMat);
+          this._postScene.add(quad);
+        }
+        this._postMat.uniforms.tDiffuse.value = this._pixelRT.texture;
+        this._postMat.uniforms.tDepth.value = this._pixelRT.depthTexture;
+        this._postMat.uniforms.uTexel.value.set(1 / targetW, 1 / targetH);
+        this._postMat.uniforms.uCamNear.value = camera.near || 0.1;
+        this._postMat.uniforms.uCamFar.value = camera.far || 150;
+
+        const prevRT = renderer.getRenderTarget ? renderer.getRenderTarget() : null;
+        renderer.setRenderTarget(this._pixelRT);
+        renderer.clear();
+        renderer.render(scene, camera);
+        renderer.setRenderTarget(prevRT);
+        renderer.render(this._postScene, this._postCam);
+      } catch (e) {
+        this.pixel3DMode = false;
+        renderer.render(scene, camera);
+      }
+    },
+
+    _buildNorthLakeZone(worldGroup, pal) {
+      if (!worldGroup) return;
+      const assets = global.PG1_FARM_DAWN_ASSETS || {};
+      const boxPoly = (xMin, xMax, zMin, zMax) => [[xMin, zMin], [xMax, zMin], [xMax, zMax], [xMin, zMax]];
+
+      // Save exterior colliders and build isolated colliders for Lago Cristal zone
+      this._exteriorColliders = this.polyColliders.slice();
+      this._exteriorObstacles = this.obstacles.slice();
+      const zoneColliders = [];
+      const zoneObstacles = [];
+
+      const g = new THREE.Group();
+      g.visible = false;
+      worldGroup.add(g);
+      this.northLakeGroup = g;
+
+      // Ground meadow for Lago Cristal using Nano Banana seamless meadow texture
+      let meadowTex = null;
+      if (assets.lake_meadow_ground) {
+        meadowTex = this._loadB64Tex("north_lake_meadow_ground", assets.lake_meadow_ground, true);
+        if (meadowTex) {
+          meadowTex.wrapS = THREE.RepeatWrapping;
+          meadowTex.wrapT = THREE.RepeatWrapping;
+          if (meadowTex.repeat) meadowTex.repeat.set(10, 10);
+          meadowTex.needsUpdate = true;
+        }
+      }
+      if (!meadowTex) meadowTex = this._makeLakeMeadowTex();
+      const meadowMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
+          map: meadowTex || null,
+          color: meadowTex ? 0xffffff : ((pal && pal.grass) ? pal.grass : 0x5aa844),
+          roughness: 0.96, metalness: 0.0
+        }));
+      const meadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(70, 70, 36, 36),
+        meadowMat
+      );
+      meadow.rotation.x = -Math.PI / 2;
+      meadow.position.y = -0.01;
+      meadow.receiveShadow = true;
+      g.add(meadow);
+
+
+
+      // Detailed yellow-sandy pebble path from southern entrance (z=11.4) up toward the lake
+      let pathTex = null;
+      if (typeof document !== "undefined" && typeof THREE !== "undefined") {
+        const pc = document.createElement("canvas");
+        pc.width = 64; pc.height = 128;
+        const pctx = pc.getContext("2d");
+        pctx.fillStyle = "#d8c38c"; pctx.fillRect(0, 0, 64, 128);
+        for (let i = 0; i < 65; i++) {
+          pctx.fillStyle = i % 2 === 0 ? "#cbb277" : "#e3d09e";
+          pctx.fillRect((i * 17) % 58, (i * 29) % 120, 5 + (i % 4), 4 + (i % 4));
+        }
+        for (let i = 0; i < 150; i++) {
+          const px = 4 + (i * 19 + (i % 7) * 3) % 54;
+          const py = (i * 23 + (i % 5) * 7) % 124;
+          pctx.fillStyle = i % 3 === 0 ? "#8c7b5c" : (i % 3 === 1 ? "#a6926f" : "#6f6149");
+          pctx.fillRect(px, py, (i % 2) + 1, (i % 3 === 0) ? 2 : 1);
+        }
+        // How To Grass 4-layer border: jagged grass overhang -> dark Hue-shifted overhang -> pebbles & cast shadow on dirt
+        for (let y = 0; y < 128; y += 2) {
+          const jL = 4 + ((y * 5) % 4);
+          const jR = 4 + ((y * 7) % 4);
+          // Cast shadow + small pebbles under grass overhang
+          pctx.fillStyle = "#5c4e38";
+          pctx.fillRect(jL, y + 1, 2, 2);
+          pctx.fillRect(64 - jR - 2, y + 1, 2, 2);
+          if (y % 6 === 0) {
+            pctx.fillStyle = "#7a6b52";
+            pctx.fillRect(jL + 1, y, 2, 2);
+            pctx.fillRect(64 - jR - 3, y, 2, 2);
+          }
+          // Layer 2: Dark blue-shifted green overhang thickness
+          pctx.fillStyle = "#3f6930";
+          pctx.fillRect(0, y + 1, jL, 2);
+          pctx.fillRect(64 - jR, y + 1, jR, 2);
+          // Layer 1: Bright yellow-shifted grass blades on top
+          pctx.fillStyle = y % 4 === 0 ? "#8ec44d" : "#76ad3e";
+          pctx.fillRect(0, y, jL - 1, 2);
+          pctx.fillRect(64 - jR + 1, y, jR - 1, 2);
+        }
+        pathTex = new THREE.CanvasTexture(pc);
+        pathTex.magFilter = THREE.NearestFilter;
+        pathTex.minFilter = THREE.NearestFilter;
+        pathTex.wrapS = THREE.RepeatWrapping;
+        pathTex.wrapT = THREE.RepeatWrapping;
+        if (pathTex.repeat) pathTex.repeat.set(1, 2);
+        pathTex.needsUpdate = true;
+      }
+      const pathMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
+        map: pathTex || null,
+        color: pathTex ? 0xffffff : 0xc2b280,
+        roughness: 0.95, metalness: 0.0
+      }));
+      const pathMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 7.6, 6, 18), pathMat);
+      pathMesh.rotation.x = -Math.PI / 2;
+      pathMesh.position.set(0, 0.008, 7.8);
+      g.add(pathMesh);
+
+      // Helper to add prop + hitbox specifically to Lago Cristal zone
+      const addZoneProp = (key, x, z, w, h, radius) => {
+        const origPoly = this.polyColliders;
+        const origObs = this.obstacles;
+        this.polyColliders = zoneColliders;
+        this.obstacles = zoneObstacles;
+        this._addProp(g, key, x, z, w, h, { radius, tilt: key === "tree" ? -0.2 : 0, inNorthLake: true });
+        this.polyColliders = origPoly;
+        this.obstacles = origObs;
+      };
+
+      // Perimeter trees framing Lago Cristal (leaving southern return exit open at |x| <= 2.8)
+      for (let tx = -16; tx <= 16; tx += 3.4) {
+        addZoneProp("tree", tx, -11.5, 5.2, 6.4, 1.4);
+        if (Math.abs(tx) >= 3.2) addZoneProp("tree", tx, 12.2, 5.2, 6.4, 1.4);
+      }
+      for (let tz = -9.0; tz <= 10.5; tz += 3.6) {
+        addZoneProp("tree", -14.2, tz, 5.2, 6.4, 1.4);
+        addZoneProp("tree",  14.2, tz, 5.2, 6.4, 1.4);
+      }
+
+      // 1. Named Signpost ("Cartel: Lago Cristal")
+      addZoneProp("sign", -2.4, 6.4, 1.55, 1.85, 0.65);
+      this.northInteractables.push({
+        id: "cartel_lago_norte",
+        name: "Lago Cristal · Cascada Norte",
+        desc: "Cartel: Lago Cristal — Cascada detrás del mini lago y río cristalino.",
+        x: -2.4, z: 6.4, r: 2.1
+      });
+
+      // 2. Nano Banana Circular Mini Lake + River stream on ground + Elevated 2.5D Animated Waterfall above!
+      if (assets.lake_waterfall_river) {
+        const lwTex = this._loadB64Tex("north_lake_waterfall_river", assets.lake_waterfall_river, true);
+        const lwMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
+          map: lwTex, transparent: true, alphaTest: 0.08, roughness: 0.88, metalness: 0.0, side: THREE.DoubleSide
+        }));
+        const lwMesh = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 15.0, 24, 24), lwMat);
+        lwMesh.rotation.x = -Math.PI / 2;
+        lwMesh.position.set(0.2, 0.025, -1.2);
+        lwMesh.receiveShadow = true;
+        g.add(lwMesh);
+      }
+      // Ground-locked 2.5D Waterfall anchored directly onto the cliff alcove (shares Animal Crossing curve with lwMesh)
+      this._northWaterfallLayers = [];
+      if (assets.waterfall_anim) {
+        const wfTex = this._loadB64Tex("north_waterfall_anim", assets.waterfall_anim, false);
+        wfTex.repeat.set(1 / 16, 1);
+        wfTex.offset.set(0, 0);
+        const wfMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
+          map: wfTex, emissive: new THREE.Color(0x38bdf8), emissiveMap: wfTex, emissiveIntensity: 0.38,
+          transparent: true, alphaTest: 0.05, depthWrite: false, roughness: 0.78, metalness: 0.0, side: THREE.DoubleSide
+        }));
+        const wfMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.2, 16, 16), wfMat);
+        wfMesh.rotation.x = -Math.PI / 2;
+        wfMesh.position.set(0.35, 0.055, -3.55);
+        g.add(wfMesh);
+        this._northWaterfallMesh = wfMesh;
+        this._northWaterfallLayers.push(wfMesh);
+
+        const mistTex = wfTex.clone ? wfTex.clone() : wfTex;
+        if (mistTex && mistTex !== wfTex) {
+          mistTex.needsUpdate = true;
+          if (wfTex.image) mistTex.image = wfTex.image;
+        }
+        const mistMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
+          map: mistTex, emissive: new THREE.Color(0x7dd3fc), emissiveMap: mistTex, emissiveIntensity: 0.32,
+          transparent: true, opacity: 0.28, alphaTest: 0.02, depthWrite: false, roughness: 0.65, side: THREE.DoubleSide
+        }));
+        const mistMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 2.8, 12, 12), mistMat);
+        mistMesh.rotation.x = -Math.PI / 2;
+        mistMesh.position.set(0.35, 0.062, -2.90);
+        g.add(mistMesh);
+        this._northWaterfallLayers.push(mistMesh);
+
+        let splashTex = null;
+        if (typeof document !== "undefined") {
+          const sc = document.createElement("canvas");
+          sc.width = 128; sc.height = 64;
+          const sg = sc.getContext("2d");
+          const gr = sg.createRadialGradient(64, 32, 4, 64, 32, 60);
+          gr.addColorStop(0, "rgba(240, 249, 255, 0.72)");
+          gr.addColorStop(0.45, "rgba(186, 230, 253, 0.35)");
+          gr.addColorStop(1, "rgba(186, 230, 253, 0)");
+          sg.fillStyle = gr;
+          sg.fillRect(0, 0, 128, 64);
+          splashTex = new THREE.CanvasTexture(sc);
+        }
+        const splashMat = this._applyAnimalCrossingCurve(new THREE.MeshBasicMaterial({
+          map: splashTex, color: 0xe0f2fe, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide
+        }));
+        const splashMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 1.8, 8, 8), splashMat);
+        splashMesh.rotation.x = -Math.PI / 2;
+        splashMesh.position.set(0.35, 0.068, -1.65);
+        g.add(splashMesh);
+        this._northSplashMesh = splashMesh;
+        this._northWaterfallAnim = { tex: wfTex, mistTex, frames: 16, lastFrame: -1 };
+      }
+
+      // Rocks inside & along the circular mini lake shoreline
+      const lakeRockSpecs = [
+        [0, -2.4, -1.6, 1.65, 1.45, 0.65],
+        [2,  2.5, -1.2, 1.75, 1.55, 0.68],
+        [1, -2.1,  0.9, 1.55, 1.40, 0.60],
+        [3,  2.2,  1.1, 1.70, 1.50, 0.65],
+        [0, -3.4,  0.1, 1.50, 1.35, 0.55],
+        [2,  3.4,  0.0, 1.50, 1.35, 0.55]
+      ];
+      lakeRockSpecs.forEach(([bIdx, rx, rz, rw, rh, rr], idx) => {
+        const bKey = `boulder_wall_${bIdx}`;
+        if (assets[bKey]) {
+          const rTex = this._loadB64Tex(bKey, assets[bKey], false);
+          const rMat = new THREE.MeshStandardMaterial({
+            map: rTex, transparent: true, alphaTest: 0.30, roughness: 0.90, metalness: 0.0, side: THREE.DoubleSide
+          });
+          const rPivot = new THREE.Group();
+          rPivot.position.set(rx, 0, rz);
+          rPivot.rotation.x = -Math.PI * 0.48;
+          const rMesh = new THREE.Mesh(new THREE.PlaneGeometry(rw, rh), rMat);
+          rMesh.rotation.x = -0.22;
+          rMesh.position.set(0, rh * 0.38, 0);
+          rPivot.add(rMesh);
+          g.add(rPivot);
+          this._northWaterfallLayers.push(rMesh);
+          this.envProps.push({ mesh: rMesh, popPivot: rPivot, baseY: 0, curPopRot: -Math.PI * 0.48, isPopped: false, mat: rMat, x: rx, z: rz, w: rw, h: rh, inNorthLake: true, noFade: true });
+        }
+        zoneColliders.push({
+          assetId: `roca_lago_${idx}`,
+          template: "PRISM",
+          omegaMove: [boxPoly(rx - rr, rx + rr, rz - rr * 0.75, rz + rr * 0.75)]
+        });
+        zoneObstacles.push({ kind: `roca_lago_${idx}`, x: rx, z: rz, r: rr });
+      });
+
+      // 2b. Large piled-up Nano Banana boulders (rock, grassy rock, vine rock, stacked rocks) blocking the path behind!
+      const boulderSpecs = [
+        [0, -10.8, -8.8, 4.2, 3.8, 1.55],
+        [2,  -7.8, -9.2, 4.4, 4.0, 1.60],
+        [3,  -4.6, -8.6, 4.3, 4.0, 1.55],
+        [1,  -2.2, -9.4, 4.0, 3.7, 1.50],
+        [3,   2.4, -9.4, 4.1, 3.8, 1.50],
+        [2,   5.0, -8.5, 4.4, 4.0, 1.60],
+        [1,   8.2, -9.0, 4.2, 3.8, 1.55],
+        [0,  11.0, -8.6, 4.2, 3.8, 1.55],
+        [2,  -9.6, -6.4, 3.9, 3.6, 1.45],
+        [1,  -6.6, -6.2, 3.8, 3.5, 1.40],
+        [3,   6.8, -6.2, 3.9, 3.6, 1.45],
+        [0,   9.8, -6.5, 4.0, 3.7, 1.45],
+        [3, -11.4, -3.8, 3.8, 3.5, 1.40],
+        [2,  11.4, -3.8, 3.8, 3.5, 1.40],
+        [1,  -5.4, -5.6, 3.6, 3.3, 1.25],
+        [2,  -7.6, -4.4, 3.5, 3.2, 1.20],
+        [0,  -5.1, -4.1, 3.1, 2.9, 1.10],
+        [3,  -8.8, -5.2, 3.4, 3.1, 1.15],
+        [2,   5.6, -4.6, 3.4, 3.1, 1.15],
+        [0,   7.4, -4.3, 3.2, 2.9, 1.10],
+        [1,   5.1, -4.1, 3.0, 2.8, 1.05]
+      ];
+      boulderSpecs.forEach(([bIdx, bx, bz, bw, bh, br], idx) => {
+        const bKey = `boulder_wall_${bIdx}`;
+        const bB64 = assets[bKey];
+        if (bB64) {
+          const bTex = this._loadB64Tex(bKey, bB64, false);
+          const bMat = new THREE.MeshStandardMaterial({
+            map: bTex, transparent: true, alphaTest: 0.30, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
+          });
+          const bPivot = new THREE.Group();
+          bPivot.position.set(bx, 0, bz);
+          bPivot.rotation.x = -Math.PI * 0.48;
+          const bMesh = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), bMat);
+          bMesh.rotation.x = -0.22;
+          bMesh.position.set(0, bh * 0.44, 0);
+          bPivot.add(bMesh);
+          g.add(bPivot);
+          this._northWaterfallLayers.push(bMesh);
+          this.envProps.push({ mesh: bMesh, popPivot: bPivot, baseY: 0, curPopRot: -Math.PI * 0.48, isPopped: false, mat: bMat, x: bx, z: bz, w: bw, h: bh, inNorthLake: true, noFade: true });
+        }
+        zoneColliders.push({
+          assetId: `roca_bloqueo_${idx}`,
+          template: "PRISM",
+          omegaMove: [boxPoly(bx - br, bx + br, bz - br * 0.72, bz + br * 0.72)]
+        });
+        zoneObstacles.push({ kind: `roca_bloqueo_${idx}`, x: bx, z: bz, r: br });
+      });
+
+      // 2c. Nano Banana Small Pebbles & Fallen Wooden Logs in outer Lago Cristal meadow
+      if (assets.small_pebbles) {
+        const pebTex = this._loadB64Tex("north_small_pebbles", assets.small_pebbles, false);
+        const pebMat = new THREE.MeshStandardMaterial({
+          map: pebTex, transparent: true, alphaTest: 0.28, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
+        });
+        [
+          [-6.2, 3.6, 1.35, 1.05, 0.42], [6.4, 3.2, 1.45, 1.15, 0.45],
+          [-8.4, 6.2, 1.40, 1.10, 0.44], [8.2, 6.8, 1.50, 1.15, 0.46],
+          [4.4, 8.6, 1.30, 1.00, 0.40], [-4.8, 8.8, 1.35, 1.05, 0.42],
+          [-7.6, -1.2, 1.45, 1.12, 0.45], [7.8, -1.4, 1.45, 1.12, 0.45],
+          [-2.15, 5.2, 0.95, 0.78, 0.25], [2.15, 5.6, 0.95, 0.78, 0.25],
+          [-2.20, 8.4, 1.00, 0.80, 0.25], [2.20, 8.8, 1.00, 0.80, 0.25],
+          [-10.2, 2.8, 1.35, 1.05, 0.42], [10.4, 3.4, 1.35, 1.05, 0.42],
+          [-6.2, 10.2, 1.30, 1.00, 0.38], [6.2, 10.2, 1.30, 1.00, 0.38]
+        ].forEach(([px, pz, pw, ph, pr], idx) => {
+          const pPivot = new THREE.Group();
+          pPivot.position.set(px, 0, pz);
+          pPivot.rotation.x = -Math.PI * 0.48;
+          const pm = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), pebMat);
+          pm.rotation.x = -0.22;
+          pm.position.set(0, ph * 0.36, 0);
+          pPivot.add(pm);
+          g.add(pPivot);
+          this._northWaterfallLayers.push(pm);
+          this.envProps.push({ mesh: pm, popPivot: pPivot, baseY: 0, curPopRot: -Math.PI * 0.48, isPopped: false, mat: pebMat, x: px, z: pz, w: pw, h: ph, inNorthLake: true, noFade: true });
+          zoneColliders.push({
+            assetId: `piedritas_lago_${idx}`,
+            template: "PRISM",
+            omegaMove: [boxPoly(px - pr, px + pr, pz - pr * 0.7, pz + pr * 0.7)]
+          });
+          zoneObstacles.push({ kind: `piedritas_lago_${idx}`, x: px, z: pz, r: pr });
+        });
+      }
+      if (assets.fallen_log) {
+        const logTex = this._loadB64Tex("north_fallen_log", assets.fallen_log, false);
+        const logMat = new THREE.MeshStandardMaterial({
+          map: logTex, transparent: true, alphaTest: 0.28, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
+        });
+        [
+          [-8.6, 1.6, 3.1, 1.75, 1.15, 0.65],
+          [ 8.4, 1.8, 3.1, 1.75, 1.15, 0.65],
+          [ 6.6, 7.6, 2.9, 1.65, 1.05, 0.60],
+          [-7.0, 8.2, 2.9, 1.65, 1.05, 0.60]
+        ].forEach(([lx, lz, lw, lh, rx, rz], idx) => {
+          const lPivot = new THREE.Group();
+          lPivot.position.set(lx, 0, lz);
+          lPivot.rotation.x = -Math.PI * 0.48;
+          const lm = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), logMat);
+          lm.rotation.x = -0.22;
+          lm.position.set(0, lh * 0.38, 0);
+          lPivot.add(lm);
+          g.add(lPivot);
+          this._northWaterfallLayers.push(lm);
+          this.envProps.push({ mesh: lm, popPivot: lPivot, baseY: 0, curPopRot: -Math.PI * 0.48, isPopped: false, mat: logMat, x: lx, z: lz, w: lw, h: lh, inNorthLake: true, noFade: true });
+          zoneColliders.push({
+            assetId: `tronco_caido_${idx}`,
+            template: "PRISM",
+            omegaMove: [boxPoly(lx - rx, lx + rx, lz - rz, lz + rz)]
+          });
+          zoneObstacles.push({ kind: `tronco_caido_${idx}`, x: lx, z: lz, r: Math.max(rx, rz) });
+        });
+      }
+
+      // Hitbox: Circular Mini Lake border matching painted shoreline of lake_waterfall_river (x=[-4.7, 5.5], z=[-1.6, 3.0])
+      const lakeCx = 0.41, lakeCz = 0.68, lakeRx = 4.75, lakeRz = 2.25;
+      const lakePts = [];
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        lakePts.push([lakeCx + Math.cos(a) * lakeRx, lakeCz + Math.sin(a) * lakeRz]);
+      }
+      zoneColliders.push({ assetId: "mini_lago_circular", template: "ELLIPSE", omegaMove: [lakePts] });
+      zoneObstacles.push({ kind: "mini_lago_circular", x: lakeCx, z: lakeCz, r: 3.0 });
+      zoneObstacles.push({ kind: "mini_lago_orilla_izq", x: -2.6, z: 0.7, r: 2.0 });
+      zoneObstacles.push({ kind: "mini_lago_orilla_der", x:  3.3, z: 0.7, r: 2.0 });
+      this.northInteractables.push({
+        id: "mini_lago_circular",
+        name: "Mini Lago Circular",
+        desc: "Orilla del Mini Lago Circular — El agua refleja la cascada.",
+        x: lakeCx, z: lakeCz, r: 5.45
+      });
+
+      // Hitbox: Invisible wall across entire northern rocky cliff & waterfall alcove (prevents walking onto cliff rocks)
+      zoneColliders.push({
+        assetId: "cascada_norte",
+        template: "PRISM",
+        omegaMove: [boxPoly(-12.8, 12.8, -9.8, -1.60)]
+      });
+      zoneObstacles.push({ kind: "cascada_norte", x: 0.35, z: -3.6, r: 2.8 });
+      this.northInteractables.push({
+        id: "cascada_norte",
+        name: "Cascada Norte",
+        desc: "Cascada Norte — El agua cae por la parte superior detrás del mini lago.",
+        x: 0.35, z: -1.6, r: 2.4
+      });
+
+      // Hitbox: Winding bottom-left river exit segments matching painted river (z=2.6..6.4)
+      zoneColliders.push({ assetId: "rio_norte_1", template: "PRISM", omegaMove: [boxPoly(-3.9, -1.3, 2.55, 4.35)] });
+      zoneColliders.push({ assetId: "rio_norte_2", template: "PRISM", omegaMove: [boxPoly(-4.9, -2.2, 4.20, 6.45)] });
+      zoneObstacles.push({ kind: "rio_norte_1", x: -2.6, z: 3.45, r: 1.2 });
+      zoneObstacles.push({ kind: "rio_norte_2", x: -3.55, z: 5.30, r: 1.2 });
+
+      // 3. Nano Banana Animated Clumped Tall Grass (6 frames: 0-2 idle breeze, 3-5 stepped-on parting)
+      const grassAnimB64 = assets.clumped_tall_grass_anim || assets.clumped_tall_grass;
+      if (grassAnimB64) {
+        const baseGTex = this._loadB64Tex("north_clumped_tall_grass_anim", grassAnimB64, false);
+        const isSheet = !!assets.clumped_tall_grass_anim;
+        const tuftCoords = [
+          [-4.8,  2.2], [-5.6,  0.2], [-5.5, -2.0], [-4.6, -4.2], [-5.2, -5.4],
+          [ 4.6,  2.4], [ 5.5,  0.2], [ 5.6, -2.2], [ 4.7, -4.4], [ 5.3, -5.4],
+          [-3.6,  4.0], [ 2.6,  4.0], [ 3.8,  3.2], [-4.2,  5.2], [ 3.2,  5.4],
+          [-6.8,  1.6], [ 6.8,  1.2], [-6.6, -3.0], [ 6.6, -3.2], [-7.4, -0.8],
+          [ 7.4, -0.6], [-7.8,  3.4], [ 7.6,  3.2], [-5.6,  4.6], [ 5.4,  4.6],
+          [ 1.8,  5.6], [-1.2,  5.8], [-3.8,  6.8], [ 3.6,  6.8], [-6.4,  6.2],
+          [ 6.2,  6.2], [-8.6,  1.2], [ 8.6,  1.0], [-8.4, -2.6], [ 8.4, -2.6],
+          [-9.2,  4.8], [ 9.0,  4.6], [-4.4,  8.2], [ 4.2,  8.2], [-7.2,  8.0],
+          [ 7.0,  8.0], [ 2.4,  2.2],
+          [-2.25, 4.6], [ 2.25, 4.8], [-2.25, 6.8], [ 2.25, 7.0],
+          [-2.25, 9.6], [ 2.25, 9.6], [-10.4, 0.6], [10.4, 0.6],
+          [-10.2, 4.6], [10.2, 4.4], [-9.8, 7.8], [ 9.8, 7.8],
+          [-3.4, 5.8], [-4.1, 6.4], [-3.2, 7.4], [ 3.4, 5.8], [ 4.1, 6.4], [ 3.2, 7.4],
+          [-5.2, 7.2], [ 5.2, 7.2], [-4.8, 9.2], [ 4.8, 9.2]
+        ];
+        tuftCoords.forEach(([gx, gz], idx) => {
+          const tTex = baseGTex.clone ? baseGTex.clone() : baseGTex;
+          if (tTex && tTex !== baseGTex) {
+            tTex.needsUpdate = true;
+            if (baseGTex.image) tTex.image = baseGTex.image;
+          }
+          if (isSheet && tTex && tTex.repeat) {
+            tTex.repeat.set(1 / 6, 1);
+            tTex.offset.set(0, 0);
+          }
+          // Hue-shifted warm base tint per tuft variant (light/mid)
+          const baseHueHex = idx % 3 === 0 ? 0xf4ffd1 : (idx % 3 === 1 ? 0xffffff : 0xe4f7c8);
+          const gMat = new THREE.MeshStandardMaterial({
+            map: tTex, color: baseHueHex, transparent: true, alphaTest: 0.32, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
+          });
+          // Root-anchored group (base at y=0, blades centered at y=0.64) so leaning/squashing never floats!
+          const gMesh = new THREE.Group();
+          const p1 = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.38), gMat);
+          p1.position.y = 0.64;
+          p1.rotation.y = 0.25;
+          p1.rotation.y = 0;
+          gMesh.add(p1);
+          gMesh.position.set(gx, 0.0, gz);
+          g.add(gMesh);
+          this.northGrassTufts.push({
+            id: `hierba_amontonada_${idx}`,
+            x: gx, z: gz, radius: 0.95,
+            mesh: gMesh, mat: gMat, baseColorHex: baseHueHex,
+            tex: tTex, isSheet, lastFrame: -1, stepped: false, phase: idx * 0.75,
+            curLeanZ: 0, curLeanX: 0, curScaleY: 1
+          });
+        });
+      }
+
+      this._northLakeColliders = zoneColliders;
+      this._northLakeObstacles = zoneObstacles;
+    },
+
+    _setNorthLakeActive(active, state) {
+      if (active && !this.northLakeGroup && this._pendingNorthLake) {
+        const pnl = this._pendingNorthLake;
+        this._pendingNorthLake = null;
+        this._buildNorthLakeZone(pnl.worldGroup, pnl.pal);
+      }
+      if (this.northLakeActive === active) return;
+      this.northLakeActive = active;
+      this._zoneTransitionCd = 0.75;
+      if (this.exteriorGroup) this.exteriorGroup.visible = !active;
+      if (this.northLakeGroup) this.northLakeGroup.visible = active;
+      this.polyColliders = active ? (this._northLakeColliders || []) : (this._exteriorColliders || []);
+      this.obstacles = active ? (this._northLakeObstacles || []) : (this._exteriorObstacles || []);
+
+      const nameEl = typeof document !== "undefined" ? document.getElementById("hudZoneName") : null;
+      const descEl = typeof document !== "undefined" ? document.getElementById("hudZoneDesc") : null;
+      if (active) {
+        this._prevZoneName = nameEl ? nameEl.textContent : "Pueblo Paleta";
+        if (nameEl) nameEl.textContent = "Lago Cristal";
+        if (descEl) descEl.textContent = "Nueva Zona: Lago Cristal · Vista 3D desbloqueada · Camina al sur para volver";
+        this.playerPos.set(0, 0, 9.6);
+        this.playerDir = 2;
+        this.setCameraFreeLook(this.camFreeLook);
+      } else {
+        if (nameEl && this._prevZoneName) nameEl.textContent = this._prevZoneName;
+        if (descEl) descEl.textContent = "Pueblo Paleta · Mundo 2.5D · Acércate a la puerta de la casa para entrar";
+        this.playerPos.set(0, 0, -12.8);
+        this.playerDir = 0;
+        this.setCameraFreeLook(false);
+      this.setPixel3DMode(this.pixel3DMode);
+      }
+      if (this.companion && this.companion.pos) {
+        this.companion.pos.set(this.playerPos.x - 1.1, 0, this.playerPos.z + (active ? 0.9 : -0.9));
+      }
+    },
+
     _addInteractiveChests(targetGroup) {
       const assets = global.PG1_FARM_DAWN_ASSETS || {};
       this.interactiveChests = [];
@@ -1532,7 +2875,7 @@
       }
 
       const comp = this.companion;
-      const hideComp = (this.battleState && this.battleState.active) || (this.houseState && this.houseState.floor === 1);
+      const hideComp = !!(this.battleState && this.battleState.active);
       comp.group.visible = !hideComp;
       if (hideComp) return;
 
@@ -1648,6 +2991,21 @@
       this.obstacles = [];
       this.polyColliders = [];
       this.envProps = [];
+      this.northGrassTufts = [];
+      this.northInteractables = [];
+      this._northCurvedItems = [];
+      if (!this._acUniforms) this._acUniforms = { uPlayerZ: { value: 0 }, uAcCurve: { value: 0.011 } };
+      this._acUniforms.uPlayerZ.value = 0;
+      this._northWaterfallAnim = null;
+      this.northLakeActive = false;
+      this.setCameraFreeLook(false);
+      this._zoneTransitionCd = 0;
+      this._exteriorColliders = null;
+      this._exteriorObstacles = null;
+      this._northLakeColliders = null;
+      this._northLakeObstacles = null;
+      if (this.northLakeGroup && this.northLakeGroup.parent) this.northLakeGroup.parent.remove(this.northLakeGroup);
+      this.northLakeGroup = null;
       this.sunShadows = [];
       this.parallaxHorizon = null;
       this.houseState = null;
@@ -1685,6 +3043,8 @@
       scene.add(this.dirLight.target);
 
       const skyCol = zone.isDistortion ? 0x0f0728 : pal.sky;
+      this._sceneRef = scene;
+      this._outsideSkyColor = skyCol;
       scene.background = new THREE.Color(skyCol);
       scene.fog = new THREE.FogExp2(skyCol, 0.007);
 
@@ -1706,10 +3066,20 @@
       }
 
       // Extended outer meadow (110x110) so zero void is ever visible at map edges!
-      const outerMeadowCol = zone.isDistortion ? 0x2e1065 : (zone.id === "mtmoon" ? 0x4b5563 : 0x6ab547);
+      let outerTex = null;
+      if (!zone.isDistortion && zone.id !== "mtmoon" && (assets.lake_meadow_ground || assets.tile_grass)) {
+        outerTex = this._loadB64Tex("outer_meadow_tile", assets.lake_meadow_ground || assets.tile_grass, false);
+        outerTex.wrapS = THREE.RepeatWrapping;
+        outerTex.wrapT = THREE.RepeatWrapping;
+        if (outerTex.repeat) outerTex.repeat.set(16, 16);
+      }
       const outerFloor = new THREE.Mesh(
         new THREE.PlaneGeometry(110, 110),
-        new THREE.MeshStandardMaterial({ color: outerMeadowCol, roughness: 0.98, metalness: 0.0 })
+        new THREE.MeshStandardMaterial({
+          map: outerTex || null,
+          color: outerTex ? 0x98c47a : (zone.isDistortion ? 0x2e1065 : (zone.id === "mtmoon" ? 0x4b5563 : 0x6ab547)),
+          roughness: 0.98, metalness: 0.0
+        })
       );
       outerFloor.rotation.x = -Math.PI / 2;
       outerFloor.position.y = -0.02;
@@ -1717,47 +3087,72 @@
 
       const groundTex = this.createFarmGroundTexture(zone, pal, rand);
       const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(54, 54),
+        new THREE.PlaneGeometry(76, 76),
         new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.96, metalness: 0.0 })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       this.exteriorGroup.add(floor);
 
-      // Interactive 2-Story House (spacious interior, normal exterior)
-      this._buildInteractiveHouse(worldGroup, scene, -1.5, -7.2, 7.6, 8.6);
-      this._addProp(this.exteriorGroup, "well", 4.6, -5.8, 2.4, 2.4, { radius: 1.0 });
-      this._addProp(this.exteriorGroup, "barrel", -5.8, -5.2, 1.35, 1.65, { radius: 0.65 });
-      this._addProp(this.exteriorGroup, "barrel", -4.7, -5.6, 1.25, 1.55, { radius: 0.6 });
-      this._addProp(this.exteriorGroup, "bench", 2.8, -3.5, 2.4, 1.4, { radius: 0.8 });
-      this._addProp(this.exteriorGroup, "sign", -3.4, -2.5, 1.5, 1.8, { radius: 0.55 });
+      // Nano Banana Pueblo Paleta Ground Map (caminos, césped en arbustos, ladrillos grises en casa, piedras/ramas/enredaderas en lago y puente)
+      if (!zone.isDistortion && zone.id !== "mtmoon" && assets.pallet_ground_map) {
+        const palletMapTex = this._loadB64Tex("pallet_ground_map", assets.pallet_ground_map, true);
+        palletMapTex.generateMipmaps = false;
+        palletMapTex.minFilter = THREE.LinearFilter;
+        palletMapTex.magFilter = THREE.NearestFilter;
+        const palletFloor = new THREE.Mesh(
+          new THREE.PlaneGeometry(44, 44),
+          new THREE.MeshStandardMaterial({
+            map: palletMapTex,
+            transparent: true,
+            roughness: 0.96,
+            metalness: 0.0
+          })
+        );
+        palletFloor.rotation.x = -Math.PI / 2;
+        palletFloor.position.set(2.0, 0.005, 1.5);
+        palletFloor.receiveShadow = true;
+        this.exteriorGroup.add(palletFloor);
+      }
+
+      // Interactive 2-Story House centered cleanly on the gray brick courtyard
+      this._buildInteractiveHouse(worldGroup, scene, -4.4, -7.2, 7.6, 8.6);
+      this._addProp(this.exteriorGroup, "well", 6.0, -5.8, 2.4, 2.4, { radius: 1.0 });
+      this._addProp(this.exteriorGroup, "barrel", -8.8, -5.2, 1.35, 1.65, { radius: 0.65 });
+      this._addProp(this.exteriorGroup, "barrel", -7.7, -5.6, 1.25, 1.55, { radius: 0.6 });
+      this._addProp(this.exteriorGroup, "bench", -1.4, -3.2, 2.4, 1.4, { radius: 0.8 });
+      this._addProp(this.exteriorGroup, "sign", -6.8, -2.5, 1.5, 1.8, { radius: 0.55 });
       // Nano Banana pixel-art street lanterns + warm point lights
       [
-        [-3.8, -4.5, 1.35, 9.5],
-        [ 3.2, -4.5, 1.25, 9.0],
-        [ 6.3, -3.5, 1.35, 9.5],
-        [14.6, -4.8, 1.20, 8.5],
-        [-2.5,  6.8, 1.15, 8.5]
+        [-6.8, -4.5, 1.35, 9.5],
+        [-1.0, -4.5, 1.25, 9.0],
+        [ 5.6, -3.5, 1.35, 9.5],
+        [15.6, -4.8, 1.20, 8.5],
+        [-0.2,  6.8, 1.15, 8.5]
       ].forEach(([lx, lz, lint, ldist]) => {
         this._addProp(this.exteriorGroup, "lantern", lx, lz, 1.55, 3.45, { radius: 0.45, tilt: -0.2 });
         this._addLanternGlow(this.exteriorGroup, scene, lx, lz, 0xffaa44, lint, ldist);
       });
-      this._addLanternGlow(this.exteriorGroup, scene, -1.5, -4.4, 0xffaa44, 1.15, 8.5);
+      this._addLanternGlow(this.exteriorGroup, scene, -4.4, -4.4, 0xffaa44, 1.15, 8.5);
 
-      [-12, -8, -4, 4, 8, 12].forEach(fx => {
+      [-12, -8, -4, 6, 10, 14].forEach(fx => {
         this._addProp(this.exteriorGroup, "fence_h", fx, -14.5, 3.8, 1.35, { radius: 1.1 });
-        if (Math.abs(fx) >= 4) this._addProp(this.exteriorGroup, "fence_h", fx, 14.5, 3.8, 1.35, { radius: 1.1 });
+        if (Math.abs(fx - 2.0) >= 3.2) this._addProp(this.exteriorGroup, "fence_h", fx, 14.5, 3.8, 1.35, { radius: 1.1 });
       });
-      this._addProp(this.exteriorGroup, "fence_h", 7.8, -1.8, 3.6, 1.3, { radius: 1.0 });
-      this._addProp(this.exteriorGroup, "fence_h", 11.4, -1.8, 3.6, 1.3, { radius: 1.0 });
-      this._addProp(this.exteriorGroup, "fence_turn", 13.8, -1.2, 2.8, 2.8, { radius: 1.0 });
-      this._addProp(this.exteriorGroup, "fence_h", -9.5, 3.8, 3.6, 1.3, { radius: 1.0 });
-      this._addProp(this.exteriorGroup, "fence_h", -13.1, 3.8, 3.6, 1.3, { radius: 1.0 });
+      this._addProp(this.exteriorGroup, "fence_h", 8.2, -1.6, 3.6, 1.3, { radius: 1.0 });
+      this._addProp(this.exteriorGroup, "fence_h", 11.8, -1.6, 3.6, 1.3, { radius: 1.0 });
+      this._addProp(this.exteriorGroup, "fence_turn", 14.2, -1.2, 2.8, 2.8, { radius: 1.0 });
+      this._addProp(this.exteriorGroup, "fence_h", -8.2, 5.8, 3.6, 1.3, { radius: 1.0 });
+      this._addProp(this.exteriorGroup, "fence_h", -11.8, 5.8, 3.6, 1.3, { radius: 1.0 });
 
-      // Two complete horizontal rows of trees behind the north fences (z=-16.8 & z=-19.8)
+      // Two horizontal rows of trees behind the north fences, leaving a clear northern exit aligned with the dirt road (x≈2.0)
       for (let tx = -24; tx <= 24; tx += 3.5) {
-        this._addProp(this.exteriorGroup, "tree", tx, -16.8, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
-        this._addProp(this.exteriorGroup, "tree", tx + 1.7, -19.8, 5.4, 6.6, { radius: 1.4, tilt: -0.2, noCollide: true });
+        if (Math.abs(tx - 2.0) >= 3.2) {
+          this._addProp(this.exteriorGroup, "tree", tx, -16.8, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
+        }
+        if (Math.abs(tx + 1.7 - 2.0) >= 3.2) {
+          this._addProp(this.exteriorGroup, "tree", tx + 1.7, -19.8, 5.4, 6.6, { radius: 1.4, tilt: -0.2, noCollide: true });
+        }
       }
 
       // Perimeter trees along left (x=-16.8), right (x=+16.8), and bottom (z=+15.8) walkable borders
@@ -1766,30 +3161,34 @@
         this._addProp(this.exteriorGroup, "tree", 16.8, tz, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
       }
       for (let tx = -13.5; tx <= 13.5; tx += 3.6) {
-        this._addProp(this.exteriorGroup, "tree", tx, 16.0, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
+        if (Math.abs(tx - 2.0) >= 2.6) {
+          this._addProp(this.exteriorGroup, "tree", tx, 16.0, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
+        }
       }
-      [[-11, -10], [9.2, -10.6], [12.8, -10.6]].forEach(([tx, tz]) => {
+      [[-13.8, -10.5], [9.6, -11.2], [13.2, -11.2]].forEach(([tx, tz]) => {
         this._addProp(this.exteriorGroup, "tree", tx, tz, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
       });
-      // Small Lake on the right side of the house with zero-camera pixel-perfect reflections
-      this._buildLakeAndReflections(this.exteriorGroup, 10.6, -6.8, 7.6, 5.4);
+      // Small Lake on the right side framed by stones, branches, and vines
+      this._buildLakeAndReflections(this.exteriorGroup, 11.2, -6.8, 7.6, 5.4);
       this._addInteractiveChests(this.exteriorGroup);
+      // Pure 2.5D mode (3D hay cart/crates disabled)
+      this._pendingNorthLake = { worldGroup, pal };
 
       const rockKeys = ["rock1", "rock2", "rock3"];
-      for (let i = 0; i < 8; i++) {
-        const rx = (rand() - 0.5) * 24;
-        const rz = (rand() - 0.5) * 22;
-        if (Math.hypot(rx, rz - 2.5) < 4.5 || Math.abs(rx) < 2.8 || Math.abs(rz) < 2.2) continue;
-        if (rx >= 6.0 && rx <= 15.0 && rz >= -10.4 && rz <= -3.0) continue;
-        if (this.obstacles.some(o => Math.hypot(o.x - rx, o.z - rz) < 2.6)) continue;
+      const fixedRocks = [
+        [6.8, -10.8], [15.4, -9.8], [15.6, -3.2], [7.2, -2.6],
+        [-14.2, 7.2], [14.2, 6.8], [-12.6, 12.6], [12.8, 12.6]
+      ];
+      fixedRocks.forEach(([rx, rz], i) => {
+        if (this.obstacles.some(o => Math.hypot(o.x - rx, o.z - rz) < 2.1)) return;
         this._addProp(this.exteriorGroup, rockKeys[i % rockKeys.length], rx, rz, 2.3, 2.0, { radius: 0.9 });
-      }
+      });
 
       const bushKeys = ["bush_red", "bush_pink", "bush_yel", "bush_group"];
       const bushCoords = [
-        [-7, -1], [-11, -1], [-10, 8], [-6, 10],
-        [7, 3], [11, 4], [10, 10], [6, 11],
-        [-12, -6], [12.8, -10.3], [0, 11], [-4, 6]
+        [-14.2, -6.5], [-14.2, -2.2], [-11.5, 8.2], [-7.5, 10.2],
+        [-4.2, 7.6], [-2.5, 11.4], [6.8, 7.4], [11.0, 7.8],
+        [10.5, 11.4], [6.6, 11.6], [13.8, 9.6], [14.2, -11.2]
       ];
       const leafTexGreen = this._createLeafTexture("#4ade80");
       const leafTexGold  = this._createLeafTexture("#fde047");
@@ -1804,11 +3203,12 @@
           transparent: true, alphaTest: 0.35, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
         });
         const gGroup = new THREE.Group();
-        const bMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 2.2), bMat);
-        bMesh.rotation.x = -0.22;
-        bMesh.castShadow = false;
-        gGroup.add(bMesh);
-        gGroup.position.set(jx, 1.0, jz);
+        const bMesh1 = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 2.2), bMat);
+        bMesh1.position.y = 1.0;
+        bMesh1.rotation.x = -0.22;
+        bMesh1.castShadow = false;
+        gGroup.add(bMesh1);
+        gGroup.position.set(jx, 0.0, jz);
         this.exteriorGroup.add(gGroup);
         this._addSilhouetteShadow(this.exteriorGroup, bk, jx, jz, 2.55, 2.0, { opacity: 0.74 });
 
@@ -1853,19 +3253,13 @@
       const walkTex = this._ensureDawnTextures();
       const pMat = new THREE.MeshStandardMaterial({
         map: walkTex,
+        color: 0xffffff,
         transparent: true,
-        alphaTest: 0.35,
+        alphaTest: 0.42,
         roughness: 0.78,
-        metalness: 0.06,
+        metalness: 0.0,
         side: THREE.DoubleSide
       });
-      if (typeof THREE.Vector2 !== "undefined") pMat.normalScale = new THREE.Vector2(1.35, 1.35);
-      if (assets.dawn_walk) {
-        this._ensureSpriteNormalAndEmissive("dawn_walk", assets.dawn_walk, (nTex) => {
-          pMat.normalMap = nTex;
-          pMat.needsUpdate = true;
-        });
-      }
       this.playerMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.82, 2.38), pMat);
       this.playerMesh.position.set(this.playerPos.x, 1.15, this.playerPos.z);
       this.playerMesh.rotation.x = -0.18;
@@ -1950,17 +3344,17 @@
       const group = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({
         map: this._getPlaceholderTex(),
-        transparent: true, alphaTest: 0.25, roughness: 0.72, metalness: 0.0,
+        transparent: true, alphaTest: 0.42, roughness: 0.65, metalness: 0.0,
         emissive: 0x000000, emissiveIntensity: 0, side: THREE.DoubleSide
       });
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), mat);
-      mesh.position.y = 1.3;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.75), mat);
+      mesh.position.y = 0.875;
       mesh.rotation.x = -0.28; // Tilted slightly upward to catch directional sun light!
       mesh.castShadow = false;
       group.add(mesh);
 
       const shadow = new THREE.Mesh(
-        new THREE.CircleGeometry(0.95, 24),
+        new THREE.CircleGeometry(0.66, 24),
         new THREE.MeshBasicMaterial({ color: 0x050a18, transparent: true, opacity: 0.44, depthWrite: false })
       );
       shadow.rotation.x = -Math.PI / 2;
@@ -1998,10 +3392,11 @@
             }
           }
           const emptyBottom = (fh - 1 - maxY) / fh;
-          mesh.position.y = 1.3 - emptyBottom * 2.6 + 0.05;
+          mesh.position.y = 0.875 - emptyBottom * 1.75 + 0.04;
         } catch (_) {}
 
         const tex = new THREE.Texture(img);
+        tex.generateMipmaps = false;
         tex.magFilter = THREE.NearestFilter;
         tex.minFilter = THREE.NearestFilter;
         tex.repeat.set(1 / frames, 1);
@@ -2042,8 +3437,8 @@
       const aWorld = new THREE.Vector3(bs.cx + bs.allyObj.group.position.x, bs.allyObj.group.position.y, bs.cz + bs.allyObj.group.position.z);
       const eWorld = new THREE.Vector3(bs.cx + bs.enemyObj.group.position.x, bs.enemyObj.group.position.y, bs.cz + bs.enemyObj.group.position.z);
       return {
-        ally: proj(aWorld, 1.15),
-        enemy: proj(eWorld, 1.15)
+        ally: proj(aWorld, 0.85),
+        enemy: proj(eWorld, 0.85)
       };
     },
 
@@ -2053,7 +3448,7 @@
         map: this._createBiomeCircleFallbackTex(zoneId),
         transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.94, side: THREE.DoubleSide
       });
-      const circleMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.85), circleMat);
+      const circleMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.4), circleMat);
       circleMesh.rotation.x = -Math.PI / 2;
       circleMesh.position.y = 0.018;
 
@@ -2094,28 +3489,44 @@
 
       // Biome ground circles added SEPARATELY on stageGroup so they stay fixed on the ground during attacks!
       const allyCircle = this._makeBiomeCircle(biomeInfo);
-      allyCircle.position.set(-1.45, 0.018, 0.35);
+      allyCircle.position.set(-2.05, 0.018, 0.78);
+      allyCircle.scale.set(1.28, 1.28, 1);
       stageGroup.add(allyCircle);
 
       const enemyCircle = this._makeBiomeCircle(biomeInfo);
-      enemyCircle.position.set(2.95, 0.018, -1.65);
+      enemyCircle.position.set(3.95, 0.018, -2.55);
       stageGroup.add(enemyCircle);
 
       const allyId = allyMember ? allyMember.id : 1;
       const allyObj = this._makePokemonPlane(allyId, true, biomeInfo);
-      allyObj.group.position.set(-1.45, 0, 0.35);
+      allyObj.group.position.set(-2.05, 0, 0.78);
+      allyObj.group.scale.set(1.45, 1.45, 1.45);
       stageGroup.add(allyObj.group);
 
       const enemyObj = this._makePokemonPlane(enemyPoke ? enemyPoke.id : 16, false, biomeInfo);
-      enemyObj.group.position.set(2.95, 0, -1.65);
+      enemyObj.group.position.set(3.95, 0, -2.55);
       stageGroup.add(enemyObj.group);
 
       worldGroup.add(stageGroup);
 
+      this._ensureDawnTextures();
+      const assets = global.PG1_FARM_DAWN_ASSETS || {};
+      const cheerFrames = assets.dawn_battle_cheer_frames || 21;
+      const fistFrames = assets.dawn_battle_fist_frames || 20;
+      const cheerCols = assets.dawn_battle_cheer_cols || 7;
+      const cheerRows = assets.dawn_battle_cheer_rows || 3;
+      const fistCols = assets.dawn_battle_fist_cols || 5;
+      const fistRows = assets.dawn_battle_fist_rows || 4;
       if (this.playerMesh) {
-        this.playerMesh.position.set(cx - 3.4, 1.12, cz + 1.4);
-        this.playerShadow.position.set(cx - 3.4, 0.03, cz + 1.4);
-        if (this._dawnWalkTex) {
+        this.playerMesh.position.set(cx - 4.15, 1.12, cz + 1.15);
+        this.playerMesh.scale.set(1, 1, 1);
+        this.playerMesh.rotation.z = 0;
+        if (this.playerShadow) this.playerShadow.position.set(cx - 4.15, 0.03, cz + 1.15);
+        if (this._dawnCheerTex) {
+          this.playerMesh.material.map = this._dawnCheerTex;
+          this._dawnCheerTex.offset.set(0, 1 - 1 / cheerRows);
+          this.playerMesh.material.needsUpdate = true;
+        } else if (this._dawnWalkTex) {
           this.playerMesh.material.map = this._dawnWalkTex;
           this._dawnWalkTex.offset.set(0, 1 - (3 + 1) / 4);
           this.playerMesh.material.needsUpdate = true;
@@ -2124,13 +3535,13 @@
 
       // Hide any bushes/props blocking the ally/enemy Pokémon or camera corridor during battle
       const hiddenItems = [];
-      const axW = cx - 1.45, azW = cz + 0.35;
-      const exW = cx + 2.95, ezW = cz - 1.65;
+      const axW = cx - 1.75, azW = cz + 0.65;
+      const exW = cx + 3.95, ezW = cz - 2.55;
       const isBlocking = (px, pz, r = 0) => {
         if (Math.hypot(px - axW, pz - azW) < 2.8 + r) return true;
         if (Math.hypot(px - exW, pz - ezW) < 3.2 + r) return true;
         // Corridor between camera (cx - 2.6, cz + 9.2) and enemy (exW, ezW)
-        if (px > cx - 3.2 && px < exW + 2.2 && pz > ezW - 1.2 && pz < cz + 4.8) return true;
+        if (px > cx - 5.6 && px < exW + 2.2 && pz > ezW - 1.2 && pz < cz + 4.8) return true;
         return false;
       };
       if (Array.isArray(this.envProps)) {
@@ -2154,7 +3565,22 @@
       }
 
       this.battleState = {
-        active: true, stageGroup, cx, cz, allyObj, enemyObj, allyAnim: null, enemyAnim: null, hiddenItems
+        active: true, stageGroup, cx, cz, allyObj, enemyObj, allyAnim: null, enemyAnim: null, hiddenItems,
+        dawnAnim: {
+          phase: "idle",
+          idleFrames: [0, 1, 17, 18, 19, 20],
+          cheerJumpFrames: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+          idleIdx: 0,
+          idleTimer: 0,
+          frame: 0,
+          timer: 0,
+          cheerFrames,
+          fistFrames,
+          cheerCols,
+          cheerRows,
+          fistCols,
+          fistRows
+        }
       };
       this._applySunLighting();
 
@@ -2178,6 +3604,8 @@
       });
       const hz = document.getElementById("hudZoneName");
       if (hz && hz.parentElement && hz.parentElement.parentElement) hz.parentElement.parentElement.style.opacity = "0";
+      const htr = document.getElementById("hudTopRightPanel");
+      if (htr) { htr.style.opacity = "0"; htr.style.pointerEvents = "none"; }
       ["nippleJoyZone", "streetMovePad", "mobileControls"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
@@ -2196,6 +3624,15 @@
 
     playBattleAction(side, kind) {
       if (!this.battleState || !this.battleState.active) return;
+      if (side === "player" && kind === "fist") {
+        const da = this.battleState.dawnAnim;
+        if (da) {
+          da.phase = "fist";
+          da.frame = 0;
+          da.timer = 0;
+        }
+        return;
+      }
       const key = side === "enemy" ? "enemyAnim" : "allyAnim";
       this.battleState[key] = { kind, start: performance.now(), dur: kind === "faint" ? 680 : (kind === "hit" ? 480 : 380) };
     },
@@ -2212,9 +3649,19 @@
       }
       this.battleState = null;
 
-      if (this.playerMesh && this.playerPos) {
-        this.playerMesh.position.set(this.playerPos.x, (this.playerPos.y || 0) + 1.12, this.playerPos.z);
-        if (this.playerShadow) this.playerShadow.position.set(this.playerPos.x, (this.playerPos.y || 0) + 0.03, this.playerPos.z);
+      if (this.playerMesh) {
+        const idleOrWalk = this._dawnIdleTex || this._dawnWalkTex;
+        if (idleOrWalk) {
+          this.playerMesh.material.map = idleOrWalk;
+          this.playerMesh.material.needsUpdate = true;
+          this._lastKey = "";
+        }
+        this.playerMesh.scale.set(0.95, 1, 1);
+        this.playerMesh.rotation.z = 0;
+        if (this.playerPos) {
+          this.playerMesh.position.set(this.playerPos.x, (this.playerPos.y || 0) + 1.12, this.playerPos.z);
+          if (this.playerShadow) this.playerShadow.position.set(this.playerPos.x, (this.playerPos.y || 0) + 0.03, this.playerPos.z);
+        }
       }
 
       const ov = document.getElementById("battleOverlay");
@@ -2233,6 +3680,8 @@
       });
       const hz = document.getElementById("hudZoneName");
       if (hz && hz.parentElement && hz.parentElement.parentElement) hz.parentElement.parentElement.style.opacity = "";
+      const htr = document.getElementById("hudTopRightPanel");
+      if (htr) { htr.style.opacity = "1"; htr.style.pointerEvents = ""; }
       ["nippleJoyZone", "streetMovePad", "mobileControls"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
@@ -2247,8 +3696,11 @@
       if (!camera) return;
       const inBattle = !!(this.battleState && this.battleState.active);
       if (typeof document !== "undefined") {
+        const vis = (!inBattle && this.dioramaMode) ? "1" : "0";
         const tsEl = document.getElementById("pg1Hd2dTiltShift");
-        if (tsEl) tsEl.style.opacity = inBattle ? "0" : "1";
+        if (tsEl) tsEl.style.opacity = vis;
+        const wEl = document.getElementById("pg1DioramaWarmth");
+        if (wEl) wEl.style.opacity = vis;
       }
       const tx = inBattle ? (this.battleState.cx + 0.4) : (this.playerPos ? this.playerPos.x : 0);
       const tz = inBattle ? (this.battleState.cz - 0.3) : (this.playerPos ? this.playerPos.z : 0);
@@ -2258,7 +3710,7 @@
       const lerpK = 1 - Math.exp(-10 * dt);
 
       const applyFade = (obj, objX, objZ, objW, objH, isBush) => {
-        if (!obj || !obj.mat) return;
+        if (!obj || !obj.mat || obj.is3DModel) return;
         if (obj.isHouse && this.houseState && this.houseState.floor > 0) return;
         if (!inBattle && (isBush || objH < 3.2)) {
           obj.mat.opacity = 1.0;
@@ -2284,7 +3736,7 @@
 
       for (let i = 0; i < this.envProps.length; i++) {
         const p = this.envProps[i];
-        applyFade(p, p.x, p.z, p.w, p.h, false);
+        if (!p.noFade) applyFade(p, p.x, p.z, p.w, p.h, false);
       }
       if (Array.isArray(grassPatches)) {
         for (let i = 0; i < grassPatches.length; i++) {
@@ -2303,11 +3755,26 @@
       if (hs.intGroup) hs.intGroup.visible = inHouse;
       if (hs.f1Group) hs.f1Group.visible = hs.floor === 1;
       if (hs.f2Group) hs.f2Group.visible = hs.floor === 2;
-      // Floor 1 immerses inside the spacious 14x10 interior; Floor 2 shows the exterior village through the open front windows!
-      if (this.exteriorGroup) this.exteriorGroup.visible = hs.floor !== 1;
+      // Both Floor 1 and Floor 2 render only the spacious interior surrounded by pure black!
+      if (this.exteriorGroup) this.exteriorGroup.visible = !inHouse && !this.northLakeActive;
       if (hs.houseMesh) hs.houseMesh.visible = hs.floor === 0;
       if (hs.shadowMesh) hs.shadowMesh.visible = hs.floor === 0;
-      if (hs.interiorLight) hs.interiorLight.intensity = inHouse ? 1.35 : 0;
+      if (hs.interiorLight) hs.interiorLight.intensity = inHouse ? 0.88 : 0;
+      if (this._sceneRef) {
+        if (this._sceneRef.background && typeof this._sceneRef.background.setHex === "function") {
+          if (inHouse) this._sceneRef.background.setHex(0x000000);
+          else if (this._outsideSkyColor !== undefined) this._sceneRef.background.set(this._outsideSkyColor);
+        }
+        if (this._sceneRef.fog && this._sceneRef.fog.color) {
+          if (inHouse) {
+            this._sceneRef.fog.color.setHex(0x000000);
+            this._sceneRef.fog.density = 0;
+          } else if (this._outsideSkyColor !== undefined) {
+            this._sceneRef.fog.color.set(this._outsideSkyColor);
+            this._sceneRef.fog.density = 0.007;
+          }
+        }
+      }
 
       const wantY = hs.floor === 2 ? 2.8 : 0;
       if (this.playerPos) {
@@ -2347,8 +3814,18 @@
 
         if (len > 0.05) {
           dx /= len; dz /= len;
-          const nx = Math.max(-15.5, Math.min(15.5, this.playerPos.x + dx * speed));
-          const nz = Math.max(-13.8, Math.min(14.5, this.playerPos.z + dz * speed));
+          if (this.camFreeLook && Math.abs(this.camYaw) > 0.001) {
+            const cy = Math.cos(this.camYaw), sy = Math.sin(this.camYaw);
+            const rx = dx * cy + dz * sy;
+            const rz = -dx * sy + dz * cy;
+            dx = rx; dz = rz;
+          }
+          const minXLim = this.northLakeActive ? -12.6 : -15.5;
+          const maxXLim = this.northLakeActive ?  12.6 :  15.5;
+          const minZLim = this.northLakeActive ? -1.60 : -14.6;
+          const maxZLim = this.northLakeActive ?  11.4 :  14.5;
+          const nx = Math.max(minXLim, Math.min(maxXLim, this.playerPos.x + dx * speed));
+          const nz = Math.max(minZLim, Math.min(maxZLim, this.playerPos.z + dz * speed));
 
           if (this.houseState && this.houseState.floor > 0) {
             const clamped = this._clampHouseInterior(this.houseState.floor, nx, nz);
@@ -2357,8 +3834,8 @@
           } else if (typeof global.PG1_COLLISION_25D !== "undefined" && Array.isArray(this.polyColliders) && this.polyColliders.length) {
             const hbR = (this.playerHitbox && this.playerHitbox.radius) || 0.45;
             const resolved = global.PG1_COLLISION_25D.resolveCircleConvexPolys(nx, nz, hbR, this.polyColliders);
-            this.playerPos.x = Math.max(-15.5, Math.min(15.5, resolved.x));
-            this.playerPos.z = Math.max(-13.8, Math.min(14.5, resolved.z));
+            this.playerPos.x = Math.max(minXLim, Math.min(maxXLim, resolved.x));
+            this.playerPos.z = Math.max(minZLim, Math.min(maxZLim, resolved.z));
           } else {
             const hitObs = (cx, cz) => this.obstacles.some(o => Math.hypot(cx - o.x, cz - o.z) < (o.r + 0.55));
             if (!hitObs(nx, this.playerPos.z)) this.playerPos.x = nx;
@@ -2375,7 +3852,15 @@
         }
 
         // House doorway -> Floor 1 (spacious 14x10) <-> Floor 2 (with windows looking outside) -> Exit
+        if (this._zoneTransitionCd > 0) this._zoneTransitionCd = Math.max(0, this._zoneTransitionCd - dt);
         const hs = this.houseState;
+        if (this._zoneTransitionCd <= 0 && (!hs || hs.floor === 0)) {
+          if (!this.northLakeActive && Math.abs(this.playerPos.x - 2.0) <= 2.8 && this.playerPos.z <= -13.9 && dz < -0.1) {
+            this._setNorthLakeActive(true, state);
+          } else if (this.northLakeActive && Math.abs(this.playerPos.x) <= 2.8 && this.playerPos.z >= 10.6 && dz > 0.1) {
+            this._setNorthLakeActive(false, state);
+          }
+        }
         if (hs && hs.stairCooldown <= 0) {
           const descEl = typeof document !== "undefined" ? document.getElementById("hudZoneDesc") : null;
           if (hs.floor === 0) {
@@ -2387,41 +3872,44 @@
               if (descEl) descEl.textContent = "Casa (1° Piso): Sala y 2 Cuartos · Sube por las escaleras al fondo a la derecha";
             }
           } else if (hs.floor === 1) {
-            if (this.playerPos.x >= 0.3 && this.playerPos.x <= 2.4 && this.playerPos.z <= -7.9) {
+            if (this.playerPos.x >= 0.4 && this.playerPos.x <= 2.8 && this.playerPos.z <= -9.4) {
               hs.floor = 2;
               hs.stairCooldown = 0.75;
-              this.playerPos.set(1.5, 2.8, -10.5);
-              if (descEl) descEl.textContent = "Casa (2° Piso): Cuarto y Balcón al Mundo 2.5D · Vuelve por las escaleras";
-            } else if (Math.abs(this.playerPos.x) < 1.3 && this.playerPos.z > -0.85 && dz > 0.15) {
+              this.playerPos.set(2.4, 2.8, -12.4);
+              if (descEl) descEl.textContent = "Casa (2° Piso): Cuarto Amplio · Vuelve por las escaleras";
+            } else if (Math.abs(this.playerPos.x) < 1.4 && this.playerPos.z > -0.85 && dz > 0.15) {
               hs.floor = 0;
               hs.stairCooldown = 0.65;
               this.playerPos.set(hs.doorX, 0, hs.doorZ + 0.55);
               if (descEl) descEl.textContent = `Semilla: ${state.seed} · Mundo 2.5D · Acércate a la puerta de la casa para entrar`;
             }
           } else if (hs.floor === 2) {
-            if (this.playerPos.x >= 1.9 && this.playerPos.z <= -9.8 && this.playerPos.z >= -11.8 && dx > 0.15) {
+            if (this.playerPos.x >= 3.0 && this.playerPos.z <= -11.5 && this.playerPos.z >= -14.2 && dx > 0.15) {
               hs.floor = 1;
               hs.stairCooldown = 0.75;
-              this.playerPos.set(1.2, 0, -7.2);
+              this.playerPos.set(1.6, 0, -8.8);
               if (descEl) descEl.textContent = "Casa (1° Piso): Sala y 2 Cuartos · Sube por las escaleras al fondo a la derecha";
             }
           }
         }
 
-        const activeTex = (moved && this.isRunning && this._dawnRunTex) ? this._dawnRunTex : this._dawnWalkTex;
+        const activeTex = moved
+          ? ((this.isRunning && this._dawnRunTex) ? this._dawnRunTex : this._dawnWalkTex)
+          : (this._dawnIdleTex || this._dawnWalkTex);
         if (activeTex && this.playerMesh.material.map !== activeTex) {
           this.playerMesh.material.map = activeTex;
           this.playerMesh.material.needsUpdate = true;
           this._lastKey = "";
         }
 
-        const walkSeq = [0, 1, 0, 2];
-        const runSeq = [0, 1, 2, 3, 4, 5];
+        const isIdleTex = !moved && activeTex === this._dawnIdleTex;
+        const walkSeq = [0, 1, 2, 3];
+        const runSeq = [0, 1, 2, 3];
         const isRunFrame = moved && this.isRunning && this._dawnRunTex;
-        const totalCols = isRunFrame ? 6 : 3;
-        const col = moved ? (isRunFrame ? runSeq[Math.floor(this.walkTime) % 6] : walkSeq[Math.floor(this.walkTime) % 4]) : 0;
+        const totalCols = isIdleTex ? 1 : 4;
+        const col = moved ? (isRunFrame ? runSeq[Math.floor(this.walkTime) % 4] : walkSeq[Math.floor(this.walkTime) % 4]) : 0;
         const row = this.playerDir;
-        const fKey = `${this.isRunning ? "R" : "W"}:${row}:${col}`;
+        const fKey = isIdleTex ? `I:${row}` : `${this.isRunning ? "R" : "W"}:${row}:${col}`;
         if (activeTex && fKey !== this._lastKey) {
           this._lastKey = fKey;
           activeTex.offset.set(col / totalCols, 1 - (row + 1) / 4);
@@ -2517,13 +4005,144 @@
         for (let li = 0; li < this.lanternLights.length; li++) {
           const ll = this.lanternLights[li];
           if (ll && ll.light && !ll.isInterior) {
-            const nightBoost = (this._webgpu && this._webgpu.zoneMode === 1) ? 1.45 : 1.0;
+            const nightBoost = (this._webgpu && this._webgpu.zoneMode === 1) ? 1.15 : 0.85;
             ll.light.intensity = ll.baseInt * nightBoost + Math.sin(now * 0.0045 + ll.phase) * 0.12;
           }
         }
       }
 
+      // 10 FPS quantized foliage time (DrunkyFrogGames technique)
+      const now10 = Math.floor(now / 100) * 100;
+      if (this.northLakeActive && this._northWaterfallAnim && this._northWaterfallAnim.tex) {
+        const wf = this._northWaterfallAnim;
+        const wfIdx = Math.floor(now * 0.014) % wf.frames;
+        if (wfIdx !== wf.lastFrame) {
+          wf.lastFrame = wfIdx;
+          wf.tex.offset.set(wfIdx / wf.frames, 0);
+          if (wf.mistTex) {
+            const mIdx = (wfIdx + 4) % wf.frames;
+            wf.mistTex.offset.set(mIdx / wf.frames, 0);
+          }
+        }
+        if (this._northSplashMesh) {
+          const pulse = 1.0 + Math.sin(now10 * 0.012) * 0.08;
+          this._northSplashMesh.scale.set(pulse, pulse, 1);
+        }
+      }
+      if (this.northLakeActive && Array.isArray(this.northGrassTufts) && this.playerPos) {
+        const px = this.playerPos.x, pz = this.playerPos.z;
+        const idleSeq = [0, 1, 2, 1];
+        const stepSeq = [3, 4, 5, 4];
+        const compX = (this.companion && this.companion.pos) ? this.companion.pos.x : 999;
+        const compZ = (this.companion && this.companion.pos) ? this.companion.pos.z : 999;
+        const grassLerp = 1 - Math.exp(-14 * dt);
+        for (let i = 0; i < this.northGrassTufts.length; i++) {
+          const gt = this.northGrassTufts[i];
+          const dxP = gt.x - px, dzP = gt.z - pz;
+          const dP = Math.hypot(dxP, dzP);
+          const dxC = gt.x - compX, dzC = gt.z - compZ;
+          const dC = Math.hypot(dxC, dzC);
+          const d = Math.min(dP, dC);
+          const actorDx = dP <= dC ? dxP : dxC;
+          const actorDz = dP <= dC ? dzP : dzC;
+          const directlyStepped = d < 0.72;
+          const nearBrush = d < 1.65;
+          gt.stepped = d < gt.radius;
+
+          // SpriteCook technique: lean outward from fixed root + squash & Hue-shift dark when stepped directly
+          let wantLeanZ = 0, wantLeanX = 0, wantScaleY = 1.0;
+          if (nearBrush && d > 0.02) {
+            const push = Math.min(1.0, (1.65 - d) / 1.15) * 0.34;
+            wantLeanZ = -(actorDx / d) * push;
+            wantLeanX = (actorDz / d) * push * 0.65;
+          }
+          if (directlyStepped) {
+            wantScaleY = 0.58;
+          }
+          gt.curLeanZ = (gt.curLeanZ || 0) + (wantLeanZ - (gt.curLeanZ || 0)) * grassLerp;
+          gt.curLeanX = (gt.curLeanX || 0) + (wantLeanX - (gt.curLeanX || 0)) * grassLerp;
+          gt.curScaleY = (gt.curScaleY || 1) + (wantScaleY - (gt.curScaleY || 1)) * grassLerp;
+          if (gt.curPopRot === undefined) gt.curPopRot = -Math.PI * 0.48;
+          if (dP <= 8.6) {
+            gt.isPopped = true;
+            gt.popHoldUntil = now + 10000;
+          } else if (gt.isPopped && dP > 9.8 && now >= (gt.popHoldUntil || 0)) {
+            gt.isPopped = false;
+          }
+          const gtWantPop = gt.isPopped ? 0 : -Math.PI * 0.48;
+          gt.curPopRot += (gtWantPop - gt.curPopRot) * (1 - Math.exp(-9.0 * dt));
+          if (gt.mesh) {
+            gt.mesh.rotation.z = gt.curLeanZ;
+            gt.mesh.rotation.x = gt.curPopRot + gt.curLeanX;
+            gt.mesh.scale.set(directlyStepped ? 1.08 : 1.0, gt.curScaleY, 1.0);
+          }
+          if (gt.mat && gt.mat.color) {
+            // Hue-shifted dark cool blue-green when stepped directly, warm base when released
+            gt.mat.color.setHex(directlyStepped ? 0x4c7a78 : (gt.baseColorHex || 0xffffff));
+          }
+
+          if (gt.isSheet && gt.tex) {
+            if (gt.tex.image === undefined && this._texCache["north_clumped_tall_grass_anim"] && this._texCache["north_clumped_tall_grass_anim"].image) {
+              gt.tex.image = this._texCache["north_clumped_tall_grass_anim"].image;
+              gt.tex.needsUpdate = true;
+            }
+            const fIdx = gt.stepped
+              ? stepSeq[Math.floor((now * 0.009) + gt.phase) % stepSeq.length]
+              : idleSeq[Math.floor((now10 * 0.005) + gt.phase) % idleSeq.length];
+            if (fIdx !== gt.lastFrame) {
+              gt.lastFrame = fIdx;
+              gt.tex.offset.set(fIdx / 6, 0);
+            }
+          }
+        }
+      }
+      if (this.northLakeActive && Array.isArray(this.northInteractables) && this.playerPos && (!this.houseState || this.houseState.floor === 0) && !(this.battleState && this.battleState.active)) {
+        const px = this.playerPos.x, pz = this.playerPos.z;
+        let hitInfo = null;
+        for (let i = 0; i < this.northInteractables.length; i++) {
+          const item = this.northInteractables[i];
+          if (Math.hypot(px - item.x, pz - item.z) < item.r) { hitInfo = item; break; }
+        }
+        if (hitInfo && (this._lastNorthSignText !== hitInfo.id || (now - this._lastNorthSignAt) > 6500)) {
+          this._lastNorthSignText = hitInfo.id;
+          this._lastNorthSignAt = now;
+          const descEl = typeof document !== "undefined" ? document.getElementById("hudZoneDesc") : null;
+          if (descEl) descEl.textContent = hitInfo.desc;
+        }
+      }
+      const pxG = this.playerPos ? this.playerPos.x : 999;
+      const pzG = this.playerPos ? this.playerPos.z : 999;
+      const gpLerp = 1 - Math.exp(-13 * dt);
       grassPatches.forEach((gp, i) => {
+        if (gp.mesh && !gp.is3DModel) {
+          const dxG = gp.x - pxG, dzG = gp.z - pzG;
+          const dG = Math.hypot(dxG, dzG);
+          const steppedG = dG < 1.1;
+          const nearG = dG < 2.1;
+          let wantLZ = 0, wantLX = 0, wantSY = 1.0;
+          if (nearG && dG > 0.02) {
+            const pushG = Math.min(1.0, (2.1 - dG) / 1.2) * 0.24;
+            wantLZ = -(dxG / dG) * pushG;
+            wantLX = (dzG / dG) * pushG * 0.55;
+          }
+          if (steppedG) wantSY = 0.72;
+          gp.curLZ = (gp.curLZ || 0) + (wantLZ - (gp.curLZ || 0)) * gpLerp;
+          gp.curLX = (gp.curLX || 0) + (wantLX - (gp.curLX || 0)) * gpLerp;
+          gp.curSY = (gp.curSY || 1) + (wantSY - (gp.curSY || 1)) * gpLerp;
+          if (gp.curPopRot === undefined) gp.curPopRot = -Math.PI * 0.48;
+          if (dG <= 8.6) {
+            gp.isPopped = true;
+            gp.popHoldUntil = now + 10000;
+          } else if (gp.isPopped && dG > 9.8 && now >= (gp.popHoldUntil || 0)) {
+            gp.isPopped = false;
+          }
+          const gpWantPop = gp.isPopped ? 0 : -Math.PI * 0.48;
+          gp.curPopRot += (gpWantPop - gp.curPopRot) * (1 - Math.exp(-9.0 * dt));
+          gp.mesh.rotation.z = gp.curLZ;
+          gp.mesh.rotation.x = gp.curPopRot + gp.curLX;
+          gp.mesh.scale.set(steppedG ? 1.07 : 1.0, gp.curSY, 1.0);
+          if (gp.mat && gp.mat.color) gp.mat.color.setHex(steppedG ? 0x628c88 : 0xffffff);
+        }
         if (gp.bushTex) {
           const fps = gp.hasPokemon ? 14 : 3.5;
           const fIdx = Math.floor((now * 0.001 * fps + i * 3)) % 16;
@@ -2557,8 +4176,143 @@
         }
       });
 
+      const inBatNow = !!(this.battleState && this.battleState.active);
+      if (this._wasInBattlePop && !inBatNow && Array.isArray(this.envProps)) {
+        for (let i = 0; i < this.envProps.length; i++) {
+          if (this.envProps[i] && this.envProps[i].isPopped) this.envProps[i].popHoldUntil = now + 10000;
+        }
+      }
+      this._wasInBattlePop = inBatNow;
+
+      // Papercraft pop-up world objects (flat on ground until Dawn approaches; 10s cooldown before folding back down)
+      if (!inBatNow && (!this.houseState || this.houseState.floor === 0) && Array.isArray(this.envProps)) {
+        const popLerp = 1 - Math.exp(-9.0 * dt);
+        const flatRot = -Math.PI * 0.48;
+        for (let i = 0; i < this.envProps.length; i++) {
+          const ep = this.envProps[i];
+          if (!ep || ep.isHouse || !ep.popPivot) continue;
+          if (!!ep.inNorthLake !== !!this.northLakeActive) continue;
+          const dPop = Math.hypot(pxG - ep.x, pzG - ep.z);
+          if (dPop <= 8.6) {
+            ep.isPopped = true;
+            ep.popHoldUntil = now + 10000;
+          } else if (ep.isPopped && dPop > 9.8 && now >= (ep.popHoldUntil || 0)) {
+            ep.isPopped = false;
+          }
+          const wantPop = ep.isPopped ? 0 : flatRot;
+          ep.curPopRot = (ep.curPopRot !== undefined ? ep.curPopRot : flatRot) + (wantPop - (ep.curPopRot !== undefined ? ep.curPopRot : flatRot)) * popLerp;
+          ep.popPivot.rotation.x = ep.curPopRot;
+          if (ep.shMesh && ep.shMesh.material) {
+            const popFrac = Math.max(0, Math.min(1, 1 - Math.abs(ep.curPopRot / flatRot)));
+            ep.shMesh.material.opacity = 0.18 + 0.68 * popFrac;
+          }
+        }
+      }
+
+      // Animal Crossing-style curved horizon in Lago Cristal (y -= 0.011 * dz^2)
+      if (this.northLakeActive && this.playerPos) {
+        const acPz = this.playerPos.z;
+        const acK = 0.011;
+        if (this._acUniforms && this._acUniforms.uPlayerZ) {
+          this._acUniforms.uPlayerZ.value = acPz;
+        }
+        if (Array.isArray(this._northCurvedItems)) {
+          for (let i = 0; i < this._northCurvedItems.length; i++) {
+            const ci = this._northCurvedItems[i];
+            if (ci && ci.obj) {
+              const dz = ci.z - acPz;
+              ci.obj.position.y = ci.baseY - acK * dz * dz;
+            }
+          }
+        }
+        if (Array.isArray(this.northGrassTufts)) {
+          for (let i = 0; i < this.northGrassTufts.length; i++) {
+            const gt = this.northGrassTufts[i];
+            if (gt && gt.mesh) {
+              const dz = gt.z - acPz;
+              gt.mesh.position.y = -acK * dz * dz;
+            }
+          }
+        }
+        if (Array.isArray(this.envProps)) {
+          for (let i = 0; i < this.envProps.length; i++) {
+            const ep = this.envProps[i];
+            if (!ep || !ep.inNorthLake) continue;
+            const dz = ep.z - acPz;
+            const drop = acK * dz * dz;
+            if (ep.popPivot) ep.popPivot.position.y = (ep.baseY || 0) - drop;
+            if (ep.shMesh) ep.shMesh.position.y = 0.012 - drop;
+          }
+        }
+        if (this.companion && this.companion.mesh && this.companion.pos) {
+          const dzC = this.companion.pos.z - acPz;
+          this.companion.mesh.position.y -= acK * dzC * dzC;
+        }
+      }
+
       if (this.battleState && this.battleState.active) {
         const bs = this.battleState;
+        // Battle-only Dawn animation: 8s idle loop (blue-circled frames) -> Cheer Up jump -> repeat; Fist Clench on defeat/capture
+        if (this.playerMesh && bs.dawnAnim && (this._dawnCheerTex || this._dawnFistTex)) {
+          const da = bs.dawnAnim;
+          const stepDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+          let sheetFrame = 0;
+          if (da.phase === "fist") {
+            da.timer += stepDt;
+            const fistDur = 1 / 15;
+            while (da.timer >= fistDur) {
+              da.timer -= fistDur;
+              if (da.frame < da.fistFrames - 1) da.frame += 1;
+            }
+            sheetFrame = da.frame;
+          } else if (da.phase === "cheer") {
+            da.timer += stepDt;
+            const cheerDur = 1 / 15;
+            while (da.timer >= cheerDur) {
+              da.timer -= cheerDur;
+              da.frame += 1;
+              if (da.frame >= da.cheerJumpFrames.length) {
+                da.phase = "idle";
+                da.idleTimer = 0;
+                da.idleIdx = 0;
+                da.timer = 0;
+                da.frame = 0;
+                break;
+              }
+            }
+            sheetFrame = da.phase === "cheer" ? da.cheerJumpFrames[da.frame] : da.idleFrames[0];
+          } else {
+            da.idleTimer += stepDt;
+            da.timer += stepDt;
+            const idleDur = 1 / 6;
+            while (da.timer >= idleDur) {
+              da.timer -= idleDur;
+              da.idleIdx = (da.idleIdx + 1) % da.idleFrames.length;
+            }
+            if (da.idleTimer >= 8.0) {
+              da.phase = "cheer";
+              da.frame = 0;
+              da.timer = 0;
+              da.idleTimer = 0;
+              sheetFrame = da.cheerJumpFrames[0];
+            } else {
+              sheetFrame = da.idleFrames[da.idleIdx];
+            }
+          }
+          const isFist = da.phase === "fist";
+          const targetTex = isFist ? (this._dawnFistTex || this._dawnCheerTex) : (this._dawnCheerTex || this._dawnFistTex);
+          const cols = isFist ? (da.fistCols || 5) : (da.cheerCols || 7);
+          const rows = isFist ? (da.fistRows || 4) : (da.cheerRows || 3);
+          const colIdx = sheetFrame % cols;
+          const rowIdx = Math.floor(sheetFrame / cols);
+          if (targetTex) {
+            if (this.playerMesh.material.map !== targetTex) {
+              this.playerMesh.material.map = targetTex;
+              this.playerMesh.material.needsUpdate = true;
+            }
+            targetTex.offset.set(colIdx / cols, 1 - (rowIdx + 1) / rows);
+          }
+        }
         // Advance Inspector-2 multi-frame sprite sheet sequences (zero fake vertical bobbing!)
         [bs.allyObj, bs.enemyObj].forEach((obj, oi) => {
           if (obj && obj.anim && obj.anim.tex && obj.anim.frames > 1) {
@@ -2571,7 +4325,7 @@
           if (obj && obj.shadow) obj.shadow.position.y = 0.032 - obj.group.position.y;
         });
 
-        let ax = -1.45 + (bs.aUx || 0) * 0.025, az = 0.35, ay = -(bs.aUy || 0) * 0.015;
+        let ax = -1.75 + (bs.aUx || 0) * 0.025, az = 0.65, ay = -(bs.aUy || 0) * 0.015;
         if (bs.allyAnim) {
           const p = (now - bs.allyAnim.start) / bs.allyAnim.dur;
           if (p >= 1) {
@@ -2603,7 +4357,7 @@
         }
         bs.allyObj.group.position.set(ax, ay, az);
 
-        let ex = 2.95 + (bs.eUx || 0) * 0.025, ez = -1.65, ey = -(bs.eUy || 0) * 0.015;
+        let ex = 3.95 + (bs.eUx || 0) * 0.025, ez = -2.55, ey = -(bs.eUy || 0) * 0.015;
         if (bs.enemyAnim) {
           const p = (now - bs.enemyAnim.start) / bs.enemyAnim.dur;
           if (p >= 1) {
@@ -2641,18 +4395,48 @@
         let wantPos, wantLook;
         if (this.battleState && this.battleState.active) {
           const bs = this.battleState;
-          wantPos = new THREE.Vector3(bs.cx - 2.6, 5.4, bs.cz + 9.2);
-          wantLook = new THREE.Vector3(bs.cx + 0.45, 0.35, bs.cz - 0.55);
+          wantPos = new THREE.Vector3(bs.cx - 2.6, 5.9, bs.cz + 10.8);
+          wantLook = new THREE.Vector3(bs.cx + 0.65, 0.4, bs.cz - 0.8);
         } else if (this.houseState && this.houseState.floor === 2) {
-          const onBalcony = this.playerPos.z > -6.6;
-          wantPos = new THREE.Vector3(this.playerPos.x, onBalcony ? 9.6 : 9.2, this.playerPos.z + (onBalcony ? 6.2 : 7.6));
-          wantLook = new THREE.Vector3(this.playerPos.x, onBalcony ? 0.3 : 2.6, this.playerPos.z + (onBalcony ? 4.8 : -0.6));
+          wantPos = new THREE.Vector3(this.playerPos.x, 12.2 + 2.8, this.playerPos.z + 11.2);
+          wantLook = new THREE.Vector3(this.playerPos.x, 0.6 + 2.8, this.playerPos.z - 0.5);
         } else if (this.houseState && this.houseState.floor === 1) {
-          wantPos = new THREE.Vector3(this.playerPos.x, 10.8, this.playerPos.z + 9.2);
-          wantLook = new THREE.Vector3(this.playerPos.x, 0.7, this.playerPos.z - 0.8);
-        } else {
           wantPos = new THREE.Vector3(this.playerPos.x, 12.2, this.playerPos.z + 11.2);
           wantLook = new THREE.Vector3(this.playerPos.x, 0.6, this.playerPos.z - 0.5);
+        } else {
+          // Feichtmeir 45-deg (1:1 exact) top-down volume projection baseline
+          const baseDist = 11.8 * (this.camFreeLook ? this.camZoom : 1.0);
+          const baseH = (11.8 + (this.camFreeLook ? this.camPitch * 9.5 : 0)) * (this.camFreeLook ? this.camZoom : 1.0);
+          const yaw = this.camFreeLook ? this.camYaw : 0;
+          const ox = Math.sin(yaw) * baseDist;
+          const oz = Math.cos(yaw) * baseDist;
+          let camTargetX = this.playerPos.x;
+          let camTargetZ = this.playerPos.z;
+          if (!this.camFreeLook) {
+            const camDist = Math.hypot(oz, Math.max(4.5, baseH));
+            const halfVisH = Math.tan(((camera.fov || 44) * 0.5) * Math.PI / 180) * camDist;
+            const halfVisW = halfVisH * (camera.aspect || 1.65);
+            const edgeX = this.northLakeActive ? 15.4 : 18.2;
+            const edgeZ = this.northLakeActive ? 13.4 : 17.6;
+            const clampX = Math.max(0, edgeX - halfVisW);
+            camTargetX = Math.max(-clampX, Math.min(clampX, camTargetX));
+            const maxZ = Math.max(-6, edgeZ - halfVisH);
+            camTargetZ = Math.min(maxZ, camTargetZ);
+          }
+          wantPos = new THREE.Vector3(camTargetX + ox, Math.max(4.5, baseH), camTargetZ + oz);
+          wantLook = new THREE.Vector3(camTargetX, 0.6, camTargetZ - 0.5 * Math.cos(yaw));
+          if (this.pixel3DMode) {
+            const snap = 0.045;
+            wantPos.x = Math.round(wantPos.x / snap) * snap;
+            wantPos.z = Math.round(wantPos.z / snap) * snap;
+            wantLook.x = Math.round(wantLook.x / snap) * snap;
+            wantLook.z = Math.round(wantLook.z / snap) * snap;
+          }
+          // Align ALL 2D billboards (Dawn, companions, trees, signs, rocks, waterfall, grass) to camera yaw
+          if (this.playerMesh) this.playerMesh.rotation.y = yaw;
+          if (this.companion && this.companion.mesh) this.companion.mesh.rotation.y = yaw;
+          // World props stay fixed at their placed angles (only Dawn & companion face camera)
+
         }
         if (!this._camCurPos) this._camCurPos = wantPos.clone();
         if (!this._camCurLook) this._camCurLook = wantLook.clone();
@@ -2677,7 +4461,7 @@
         } else if (this.houseState && this.houseState.floor > 0) {
           compEl.textContent = `CASA P${this.houseState.floor} · ${dirLabels[this.playerDir] || "SUR"}`;
         } else {
-          compEl.textContent = `MUNDO 2.5D · ${dirLabels[this.playerDir] || "SUR"}`;
+          compEl.textContent = `MUNDO 2.5D v80 · ${dirLabels[this.playerDir] || "SUR"}`;
         }
       }
     }

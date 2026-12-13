@@ -222,15 +222,8 @@
         </div>
       </div>
 
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
-        <form id="seedForm" class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-bold text-amber-300">Semilla:</span>
-          <input id="seedInput" type="text" value="KANTO-151" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-white w-36 focus:outline-none focus:border-amber-400" />
-          <button type="submit" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold cursor-pointer">Cargar</button>
-          <button id="btnRandomSeed" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer">Nueva Semilla</button>
-          <span id="seedTimerBadge" class="text-[10px] text-sky-300 font-mono px-2 py-0.5 rounded bg-sky-950/60 border border-sky-500/30">Rotación 24h</span>
-        </form>
-
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2">
+        <div class="text-[11px] text-slate-400 font-medium">Mundo Único 2.5D · Pueblo Paleta y Lago Cristal</div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="btnActivateLure" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-[11px] font-bold cursor-pointer">
             Señuelo (<span id="hdrLures">3</span>)
@@ -240,8 +233,6 @@
           </button>
         </div>
       </div>
-
-      <div class="flex flex-wrap items-center gap-1.5 text-[10px]" id="seedHistoryBar"></div>
     </div>
 
     <!-- Main Layout -->
@@ -266,7 +257,7 @@
           </div>
 
           <!-- Top-Right Compass + Sol Artificial 360° -->
-          <div class="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5">
+          <div id="hudTopRightPanel" class="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5 transition-opacity duration-300">
             <div class="pointer-events-none px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-amber-300">
               HDG <span id="hudCompass">0° N</span> <span id="gpuModeBadge" class="ml-1 px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px]">WebGPU</span>
             </div>
@@ -275,6 +266,12 @@
               <input id="sunAzimuthSlider" type="range" min="0" max="360" value="38" class="w-16 sm:w-20 accent-amber-400 cursor-pointer" oninput="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setSunAzimuth(this.value)" />
               <span id="sunAzimuthVal" class="font-mono w-7 text-right">38°</span>
               <button id="sunAutoBtn" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setSunAutoOrbit(!PG1_WORLD_25D.sunAutoOrbit)" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-200 border border-amber-400/30 font-semibold text-[10px]">Auto</button>
+            </div>
+            <div class="pointer-events-auto flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/25 text-[10px] shadow-lg">
+              <button id="btnCamFreeLook" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setCameraFreeLook(true)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-700 text-cyan-200 border border-cyan-400/30 font-semibold transition-colors" title="Arrastra sobre el mapa para girar la cámara 360°">🔭 Mirar</button>
+              <button id="btnCamLock" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setCameraFreeLook(false)" class="px-2 py-0.5 rounded bg-cyan-600 text-white border border-cyan-300/40 font-semibold transition-colors" title="Fijar cámara en ángulo clásico">📌 Fijar</button>
+              <button id="btnPixel3D" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setPixel3DMode(!PG1_WORLD_25D.pixel3DMode)" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-semibold transition-colors" title="Renderizado 3D→2.5D a 360p con contorno">🎨 360p</button>
+              <button id="btnDioramaMode" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setDioramaMode(!PG1_WORLD_25D.dioramaMode)" class="px-1.5 py-0.5 rounded bg-amber-600 text-white border border-amber-300/40 font-semibold transition-colors" title="Efecto maqueta Tilt-Shift y tono cálido">📸 Maqueta</button>
             </div>
           </div>
 
@@ -286,29 +283,29 @@
             <canvas id="battleFxArenaCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-40"></canvas>
             <!-- Enemy Side + Left-Docked Battle Log (leaves center arena unobstructed) -->
             <div class="relative z-20 flex items-start justify-between gap-3">
-              <div class="flex flex-col gap-1 items-start max-w-[215px]">
-                <div id="batEnemyHudCard" class="bg-slate-900/90 border border-slate-700 rounded-xl p-1.5 w-52 space-y-1 transition-colors">
-                  <div class="flex items-center justify-between">
-                    <span id="batEnemyName" class="text-xs font-bold text-white">Pidgey Lv.5</span>
-                    <span id="batEnemyTag" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-300">Normal / Flying</span>
+              <div class="flex flex-col gap-1 items-start max-w-[180px]">
+                <div id="batEnemyHudCard" class="bg-slate-900/90 border border-slate-700 rounded-lg p-1.5 w-44 space-y-0.5 transition-colors">
+                  <div class="flex items-center justify-between gap-1">
+                    <span id="batEnemyName" class="text-[11px] font-bold text-white truncate">Pidgey Lv.5</span>
+                    <span id="batEnemyTag" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 shrink-0">Normal</span>
                   </div>
-                  <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
                     <div id="batEnemyHpBar" class="h-full bg-gradient-to-r from-rose-600 to-emerald-400 transition-all" style="width:100%"></div>
                   </div>
-                  <div class="flex justify-between text-[10px] text-slate-300 font-mono">
+                  <div class="flex justify-between text-[9px] text-slate-300 font-mono">
                     <span id="batEnemyHpText">60 / 60 HP</span>
                     <span id="batCatchRateText" class="text-emerald-300 font-sans font-bold">Captura: 45%</span>
                   </div>
                 </div>
 
-                <!-- Battle Log + Type Effectiveness docked on the left -->
-                <div class="bg-slate-900/85 border border-slate-700/90 rounded-xl px-2 py-1.5 text-left space-y-0.5 w-52 shadow-lg">
-                  <div id="batLog" class="text-[11px] text-amber-100 font-medium leading-tight">¡Apareció un Pokémon salvaje! Elige un movimiento.</div>
-                  <div class="flex flex-wrap items-center justify-start gap-1.5">
-                    <button id="btnBatTurnCounter" type="button" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold border bg-slate-800 hover:bg-slate-700 text-amber-200 border-amber-400/40 cursor-pointer transition">📜 Turno 1</button>
-                    <div id="batEffectBadge" class="hidden inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold"></div>
-                    <span id="batWeatherBadge" class="hidden text-[10px] px-2.5 py-0.5 rounded-full font-bold border"></span>
-                    <span id="batPokeApiBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-mono"></span>
+                <!-- Battle Log + Type Effectiveness docked compactly on the left -->
+                <div class="bg-slate-900/85 border border-slate-700/90 rounded-lg px-2 py-1 text-left space-y-0.5 w-44 shadow-lg">
+                  <div id="batLog" class="text-[10px] text-amber-100 font-medium leading-tight">¡Apareció un Pokémon salvaje!</div>
+                  <div class="flex flex-wrap items-center justify-start gap-1">
+                    <button id="btnBatTurnCounter" type="button" class="text-[9px] px-2 py-0.5 rounded-full font-bold border bg-slate-800 hover:bg-slate-700 text-amber-200 border-amber-400/40 cursor-pointer transition">📜 Turno 1</button>
+                    <div id="batEffectBadge" class="hidden inline-block px-2 py-0.5 rounded-full text-[9px] font-bold"></div>
+                    <span id="batWeatherBadge" class="hidden text-[9px] px-2 py-0.5 rounded-full font-bold border"></span>
+                    <span id="batPokeApiBadge" class="hidden" style="display:none"></span>
                   </div>
                 </div>
               </div>
@@ -326,30 +323,15 @@
               </div>
             </div>
 
-            <!-- Player Side + 4-Move Grid -->
-            <div class="relative z-20 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="relative flex items-end gap-2.5">
-                  <div class="relative flex flex-col items-center justify-end w-40 h-28 pb-2 shrink-0">
-                    <img id="battleBasePlayerImg" alt="" class="hidden pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 w-40 h-16 object-contain opacity-95 z-0 pixelated" />
-                    <div id="batPlayerRig" class="w-28 h-24 relative z-10 flex items-end justify-center pb-1 overflow-visible transition-all"></div>
-                  </div>
-                  <div id="batPlayerHudCard" class="bg-slate-900/95 border border-slate-700 rounded-xl p-1.5 w-48 space-y-0.5 transition-colors">
-                    <div class="flex justify-between text-[11px] font-bold text-white">
-                      <span id="batPlayerName">Bulbasaur Lv.5</span>
-                      <span id="batPlayerGear" class="text-[10px] text-amber-300">Sin ítem</span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                      <div id="batPlayerHpBar" class="h-full bg-emerald-400 transition-all" style="width:100%"></div>
-                    </div>
-                    <div class="flex justify-between text-[10px] text-slate-300 font-mono">
-                      <span id="batPlayerHpText">85 / 85 HP</span>
-                      <span id="batPlayerExpText" class="text-sky-300">EXP: 0/50</span>
-                    </div>
-                  </div>
+            <!-- Player Side + 4-Move Grid (Ally HUD docked cleanly beside moves) -->
+            <div class="relative z-20 space-y-1.5">
+              <div class="flex flex-wrap items-end justify-between gap-2">
+                <div id="batPlayerRigWrap" class="hidden relative flex-col items-center justify-end w-40 h-28 pb-2 shrink-0">
+                  <img id="battleBasePlayerImg" alt="" class="hidden pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 w-40 h-16 object-contain opacity-95 z-0 pixelated" />
+                  <div id="batPlayerRig" class="w-28 h-24 relative z-10 flex items-end justify-center pb-1 overflow-visible transition-all"></div>
                 </div>
 
-                <div class="flex flex-wrap gap-1.5">
+                <div class="flex flex-wrap gap-1.5 ml-auto">
                   <button id="batDefend" type="button" class="px-2.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-bold cursor-pointer">Defender</button>
                   <button id="batBerry" type="button" class="px-2.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-[11px] font-bold cursor-pointer">Baya (<span id="batRazzCnt">6</span>)</button>
                   <button id="batBall" type="button" class="px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold cursor-pointer">Ball (<span id="batBallCnt">14</span>)</button>
@@ -358,7 +340,22 @@
                 </div>
               </div>
 
-              <div id="batMovesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1 max-w-[440px]"></div>
+              <div class="flex flex-wrap items-end justify-between gap-2">
+                <div id="batMovesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1 max-w-[380px]"></div>
+                <div id="batPlayerHudCard" class="bg-slate-900/95 border border-slate-700 rounded-xl p-1.5 w-48 space-y-0.5 transition-colors shrink-0">
+                  <div class="flex justify-between text-[11px] font-bold text-white">
+                    <span id="batPlayerName">Bulbasaur Lv.5</span>
+                    <span id="batPlayerGear" class="text-[10px] text-amber-300">Sin ítem</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="batPlayerHpBar" class="h-full bg-emerald-400 transition-all" style="width:100%"></div>
+                  </div>
+                  <div class="flex justify-between text-[10px] text-slate-300 font-mono">
+                    <span id="batPlayerHpText">85 / 85 HP</span>
+                    <span id="batPlayerExpText" class="text-sky-300">EXP: 0/50</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Ventana flotante: Historial de Turnos (Mundo 3D) -->
@@ -1467,7 +1464,7 @@
   </div>
 
   <!-- Pantalla de Carga Animada con Guía del Mundo 3D e Inspectores -->
-  <div id="bootSplashModal" class="fixed inset-0 z-[100] bg-slate-950/98 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6">
+  <div id="bootSplashModal" class="hidden fixed inset-0 z-[100] bg-slate-950/98 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6">
     <div class="w-full max-w-2xl bg-slate-900/95 border-2 border-cyan-400/50 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -1522,16 +1519,16 @@
       </div>
     </div>
   </div>
-  <script src="essentials_sprites.js"></script>
-  <script src="essentials_anims.js"></script>
-  <script src="essentials_renderer.js"></script>
+  <script src="./data/essentials_sprites.js"></script>
+  <script src="./data/essentials_anims.js"></script>
+  <script src="./js/essentials_renderer.js"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
       {
         badge: "Prototipo Mundo 3D",
         title: "🌍 Exploración 3D en Primera Persona (Prototipo)",
-        desc: "Camina por Pueblo Paleta, Bosque Verde, Monte Corona y el Mundo Distorsión con Three.js, estaciones dinámicas por hora, semillas aleatorias y arbustos móviles que activan combates por turnos.",
+        desc: "Camina por Pueblo Paleta, la Casa y Lago Cristal con Three.js, estaciones dinámicas y arbustos móviles que activan combates por turnos.",
         tip: "Tip: En iPad puedes caminar con el D-pad izquierdo y girar la cámara con el pulgar derecho al mismo tiempo."
       },
       {
@@ -1676,7 +1673,8 @@
           : "px-2 py-1 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-300";
       };
 
-      const injectScriptText = (txt) => {
+      const injectScriptText = async (txt) => {
+        await new Promise((r) => setTimeout(r, 12));
         const sc = document.createElement("script");
         sc.textContent = txt;
         document.head.appendChild(sc);
@@ -1685,7 +1683,7 @@
       async function loadOneModule(db, mod) {
         const cached = await idbGet(db, `${GH_BASE}/${mod.key}`);
         if (cached) {
-          injectScriptText(cached);
+          await injectScriptText(cached);
           markPill(mod.pill, true, `${mod.label} (Caché)`);
           updateProgress(mod.weight, `${mod.label} listo desde caché local`);
           return true;
@@ -1694,7 +1692,7 @@
           const res = await fetch(`https://char1lesgit.github.io/work-gamePK/${mod.key}`);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const txt = await res.text();
-          injectScriptText(txt);
+          await injectScriptText(txt);
           idbSet(db, `${GH_BASE}/${mod.key}`, txt);
           markPill(mod.pill, true, mod.label);
           updateProgress(mod.weight, `${mod.label} descargado y guardado en caché`);
@@ -1706,26 +1704,20 @@
         }
       }
 
+      // Habilitar entrada inmediata al menú; los packs pesados se cargan en segundo plano sin trabar la UI
+      coreReady = true;
+      const enterBtnImmediate = document.getElementById("btnBootEnter");
+      if (enterBtnImmediate) {
+        enterBtnImmediate.disabled = false;
+        enterBtnImmediate.textContent = "🚀 Entrar al Menú";
+      }
       _bootReadyPromise = (async () => {
         const db = await openCacheDB();
-        // Cargar Back, Front y FX primero en paralelo; Audio SFX también en paralelo
-        const pCore = Promise.all([
-          loadOneModule(db, MODS[0]),
-          loadOneModule(db, MODS[1]),
-          loadOneModule(db, MODS[2])
-        ]);
-        const pSfx = loadOneModule(db, MODS[3]);
-
-        await pCore;
-        coreReady = true;
-        const enterBtn = document.getElementById("btnBootEnter");
-        if (enterBtn) {
-          enterBtn.disabled = false;
-          enterBtn.textContent = "🚀 Entrar al Menú";
+        for (let i = 0; i < MODS.length; i++) {
+          await loadOneModule(db, MODS[i]);
+          await new Promise((r) => setTimeout(r, 24));
         }
-        await pSfx;
         updateProgress(0, "¡Todo listo! Recursos cargados y guardados en caché.");
-        if (enterBtn) enterBtn.textContent = "🚀 Comenzar / Menú Principal";
 
         // Pre-calentar en segundo plano sprites clave sin trabar la UI
         const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 120));
@@ -1740,9 +1732,7 @@
                 if (typeof getStandImage === "function") getStandImage(uniq[idx]);
                 if (typeof getFrontImage === "function") getFrontImage(uniq[idx]);
               }
-              if (typeof ESSENTIALS_BA_SPRITES !== "undefined" && typeof getInsp3Img === "function") {
-                Object.values(ESSENTIALS_BA_SPRITES).forEach(sp => { if (sp && sp.b64) getInsp3Img(sp.b64); });
-              }
+
               if (idx < uniq.length) idle(stepWarm);
             };
             stepWarm();
@@ -2408,13 +2398,9 @@
       return GEN1_DEX.filter(p => !p.isLegend && p.types.some(t => allowed.includes(t)) && !(season === "Winter" && p.types.includes("Fire"))).map(p => p.id);
     }
 
-    // 4 Seasonal Maps + Distortion World (Gen 1 Kanto pools)
+    // Single Canonical 2.5D World (Gen 1 Kanto pool)
     const ZONES = [
-      { id: "pallet", name: "Pueblo Paleta", isDistortion: false, pokemonIds: [1,4,7,10,13,16,19,21,25,29,32,35,39,43,46,52], wave2Ids: [2,5,8,12,15,17,26,36,40,133] },
-      { id: "viridian", name: "Bosque Verde", isDistortion: false, pokemonIds: [10,11,13,14,16,25,43,46,48,69,123,127], wave2Ids: [12,15,44,47,49,70,114] },
-      { id: "mtmoon", name: "Monte Moon", isDistortion: false, pokemonIds: [27,35,41,50,56,63,66,74,95,104,111,126], wave2Ids: [28,36,42,51,64,67,75,112,138,140,142] },
-      { id: "seafoam", name: "Islas Espuma", isDistortion: false, pokemonIds: [54,60,72,79,86,90,98,116,118,120,124,129,131], wave2Ids: [55,61,73,80,87,91,99,117,121,130,147] },
-      { id: "distortion", name: "Mundo Distorsión", isDistortion: true, pokemonIds: [92,93,94,65,68,76,125,126,130,131,137,142,143,149], wave2Ids: [149,142,130,94] }
+      { id: "pallet", name: "Pueblo Paleta", isDistortion: false, pokemonIds: [1,4,7,10,13,16,19,21,25,29,32,35,39,43,46,52], wave2Ids: [2,5,8,12,15,17,26,36,40,133] }
     ];
 
     const MAX_UPGRADES = { common: 8, rare: 5, epic: 4, legendary: 2 };
@@ -2798,8 +2784,7 @@
         started: false, trainerName: "Rojo", characterId: "rojo",
         starterChosen: false, rerollsLeft: 3,
         zoneId: "pallet", season: "Spring", seed: "KANTO-151",
-        savedSeeds: ["KANTO-151", "PALLET-001", "MEWTWO-150"],
-        lastSeedChangeAt: Date.now(), lastHourIdx: undefined,
+        lastHourIdx: undefined,
         totalCaptured: 0, capturedCounts: {},
         party: [], activePartyIdx: 0,
         customSequences: {},
@@ -2819,6 +2804,7 @@
     let state = defaultState();
     function loadState() {
       try { const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(PREV_SAVE_KEY); if (raw) state = { ...defaultState(), ...JSON.parse(raw) }; } catch (e) {}
+      state.zoneId = "pallet";
     }
     function saveState() {
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -3599,7 +3585,7 @@
       scene.background = new THREE.Color(skyCol);
       scene.fog = new THREE.FogExp2(skyCol, 0.012);
 
-      const rand = mulberry32(hashSeed(`${state.seed}:${zone.id}:${state.season}`));
+      const rand = mulberry32(hashSeed(`KANTO-151:${zone.id}:${state.season}`));
 
       if (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled) {
         PG1_WORLD_25D.buildWorld({
@@ -3678,7 +3664,7 @@
 
       camPos.set(0, 2.2, 8); yaw = 0; pitch = -0.08;
       document.getElementById("hudZoneName").textContent = zone.name;
-      document.getElementById("hudZoneDesc").textContent = `Semilla: ${state.seed} · Solo 2–3 arbustos móviles tienen Pokémon`;
+      document.getElementById("hudZoneDesc").textContent = "Solo 2–3 arbustos móviles tienen Pokémon · Acércate a la puerta de la casa para entrar";
       document.getElementById("hudModeBadge").textContent = zone.isDistortion ? "DISTORSIÓN" : state.season.toUpperCase();
       updateDistortionBanner();
     }
@@ -5725,6 +5711,27 @@
               ctx.drawImage(im, tx - im.naturalWidth * 1.1, dy - im.naturalHeight * 1.1, im.naturalWidth * 2.2, im.naturalHeight * 2.2);
               ctx.restore();
             }
+          } else {
+            // Melee / dash / target_spawn visual trail & slash lines so physical attacks always animate clearly
+            const ease = p * (2 - p);
+            const cx = sx + (tx - sx) * ease;
+            const cy = sy + (ty - sy) * ease;
+            ctx.save();
+            ctx.strokeStyle = spec.color || "#fde047";
+            ctx.shadowColor = spec.color || "#fde047";
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = 4;
+            ctx.globalAlpha = 0.75 * (1 - p * 0.3);
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(cx, cy);
+            ctx.stroke();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(cx, cy, 8 * (1 - p * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            addSpark(cx, cy, spec.color || "#fde047", 2);
           }
         } else {
           if (!impacted) {
@@ -5740,6 +5747,25 @@
             if (onImpact) onImpact();
           }
           const impP = Math.min(1, (el - travelMs) / impactMs);
+          // Always draw crisp expanding shockwave + slash burst at impact point
+          ctx.save();
+          ctx.strokeStyle = spec.color || "#fde047";
+          ctx.shadowColor = spec.color || "#fde047";
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = Math.max(1.5, 5 * (1 - impP));
+          ctx.globalAlpha = Math.max(0, 0.9 - impP * 0.85);
+          ctx.beginPath();
+          ctx.arc(tx, ty, 12 + impP * 44, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let s = 0; s < 4; s++) {
+            const ang = (s * Math.PI * 0.5) + 0.35;
+            const r1 = 8 + impP * 14, r2 = 24 + impP * 38;
+            ctx.beginPath();
+            ctx.moveTo(tx + Math.cos(ang) * r1, ty + Math.sin(ang) * r1);
+            ctx.lineTo(tx + Math.cos(ang) * r2, ty + Math.sin(ang) * r2);
+            ctx.stroke();
+          }
+          ctx.restore();
           const fIdx = Math.min(impact.length - 1, Math.floor(impP * impact.length));
           const im = getCachedFxImg(impact[fIdx]);
           if (im && im.complete && im.naturalWidth) {
@@ -5806,7 +5832,7 @@
       if (apiBadge) {
         const delivLabel = spec.delivery === "projectile" ? "Proyectil" : spec.delivery === "beam" ? "Rayo" : spec.delivery === "target_spawn" ? "Sobre objetivo" : "Contacto";
         apiBadge.textContent = `PokéAPI: ${spec.damageClass.toUpperCase()} · ${delivLabel} · Sprite ${spec.src}`;
-        apiBadge.classList.remove("hidden");
+        // PokéAPI badge kept hidden per UI layout
         fetchPokeApiMoveInfo(spec.slug).then(info => {
           if (info && activeBattle) {
             apiBadge.textContent = `PokéAPI (${info.name}): ${info.damageClass.toUpperCase()} · ${delivLabel} · ${spec.src}`;
@@ -6000,7 +6026,10 @@
         setTimeout(() => {
           const hpFactor = Math.round(((activeBattle.enemyMaxHp - activeBattle.enemyHp) / activeBattle.enemyMaxHp) * 35);
           const rate = Math.min(95, (activeBattle.isBoss ? 20 : 35) + hpFactor + activeBattle.catchBonus);
-          if (Math.random() * 100 <= rate) { onEnemyCaptured(); }
+          if (Math.random() * 100 <= rate) {
+            if (typeof PG1_WORLD_25D !== "undefined") PG1_WORLD_25D.playBattleAction("player", "fist");
+            setTimeout(onEnemyCaptured, 1350);
+          }
           else {
             document.getElementById("captureBallAnim").classList.add("hidden");
             document.getElementById("batEnemyRig").classList.remove("hidden");
@@ -6094,11 +6123,18 @@
       activeBattle._fainting = true;
       const enemy = activeBattle.enemy;
       renderBattleUI(`¡${enemy.name} enemigo se debilitó!`);
+      if (typeof PG1_WORLD_25D !== "undefined") PG1_WORLD_25D.playBattleAction("player", "fist");
+      const faintStartedAt = performance.now();
       playRigFaint(document.getElementById("batEnemyRig"), enemy.id, {
         onDone: () => {
           if (!activeBattle) return;
-          activeBattle._fainting = false;
-          onEnemyDefeated();
+          const elapsed = performance.now() - faintStartedAt;
+          const waitMore = Math.max(0, 1350 - elapsed);
+          setTimeout(() => {
+            if (!activeBattle) return;
+            activeBattle._fainting = false;
+            onEnemyDefeated();
+          }, waitMore);
         }
       });
     }
@@ -6420,7 +6456,11 @@
       if (!inspOpen && !rotOpen && !insp2Open && !insp3Open && (!activeBattle || (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled)) && !document.hidden) {
         if (!ecoMode || (now - last3DRenderAt) >= 32) {
           last3DRenderAt = now;
-          renderer.render(scene, camera);
+          if (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled && PG1_WORLD_25D.renderScene) {
+            PG1_WORLD_25D.renderScene(renderer, scene, camera);
+          } else {
+            renderer.render(scene, camera);
+          }
         }
       }
       if (window._pg1Stats) window._pg1Stats.end();
@@ -6429,13 +6469,6 @@
     }
 
     // --- UI RENDERING ---
-    function update24hTimer() {
-      const msLeft = Math.max(0, 24 * 3600 * 1000 - (Date.now() - state.lastSeedChangeAt));
-      const hrs = Math.floor(msLeft / 3600000);
-      const mins = Math.floor((msLeft % 3600000) / 60000);
-      document.getElementById("seedTimerBadge").textContent = msLeft === 0 ? "¡Semilla 24h Lista!" : `Auto-Semilla: ${hrs}h ${String(mins).padStart(2, "0")}m`;
-    }
-
     function renderAllUI() {
       const gateOpen = isDistortionOpen();
       const target = nextGateTarget();
@@ -6445,19 +6478,6 @@
       document.getElementById("hdrNextLegend").textContent = gateOpen ? "¡ABIERTA!" : `${state.totalCaptured}/${target}`;
       document.getElementById("hdrHeartScales").textContent = state.heartScales;
       document.getElementById("hdrLures").textContent = state.bag.lure;
-      document.getElementById("seedInput").value = state.seed;
-      update24hTimer();
-
-      const shBar = document.getElementById("seedHistoryBar");
-      shBar.innerHTML = `<span class="text-slate-400 font-semibold">Semillas guardadas:</span>`;
-      state.savedSeeds.slice(0, 6).forEach(s => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = `px-2 py-0.5 rounded-md font-mono cursor-pointer border ${s === state.seed ? "bg-amber-400/20 text-amber-300 border-amber-400/50" : "bg-slate-800 text-slate-300 border-slate-700"}`;
-        chip.textContent = s;
-        chip.addEventListener("click", () => { state.seed = s; saveState(); buildPixelSinnohWorld(); renderAllUI(); });
-        shBar.appendChild(chip);
-      });
 
       const zBox = document.getElementById("zoneButtons");
       zBox.innerHTML = "";
@@ -7054,25 +7074,26 @@
     }
 
     // --- INIT ---
-    window.addEventListener("DOMContentLoaded", async () => {
+    window.addEventListener("DOMContentLoaded", () => {
       loadState();
+      const applyBgBundles = () => {
+        if (state.customTypeFx && typeof GEN1_EFFECTS_BUNDLE !== "undefined") {
+          Object.entries(state.customTypeFx).forEach(([tp, fx]) => {
+            if (fx && Array.isArray(fx.frames) && fx.frames.length > 0) {
+              if (typeof GEN1_EFFECTS_BUNDLE !== "undefined") GEN1_EFFECTS_BUNDLE[`custom_type_${tp}`] = fx.frames;
+              if (typeof GEN1_EFFECTS_META !== "undefined") GEN1_EFFECTS_META[`custom_type_${tp}`] = { motion: fx.motion || "none", particles: fx.particles || "none", visual: fx.visual || "none" };
+            }
+          });
+        }
+        if (typeof renderAllUI === "function") renderAllUI();
+      };
       if (typeof _bootReadyPromise !== "undefined" && _bootReadyPromise) {
-        await _bootReadyPromise;
-      }
-      if (state.customTypeFx && typeof GEN1_EFFECTS_BUNDLE !== "undefined") {
-        Object.entries(state.customTypeFx).forEach(([tp, fx]) => {
-          if (fx && Array.isArray(fx.frames) && fx.frames.length > 0) {
-            if (typeof GEN1_EFFECTS_BUNDLE !== "undefined") GEN1_EFFECTS_BUNDLE[`custom_type_${tp}`] = fx.frames;
-            if (typeof GEN1_EFFECTS_META !== "undefined") GEN1_EFFECTS_META[`custom_type_${tp}`] = { motion: fx.motion || "none", particles: fx.particles || "none", visual: fx.visual || "none" };
-          }
-        });
+        _bootReadyPromise.then(applyBgBundles).catch(() => {});
       }
 
-      tilesetImg = new Image();
-      tilesetImg.onload = () => initThree();
-      tilesetImg.onerror = () => { tilesetImg = null; initThree(); };
-      tilesetImg.src = TILESET_SRC;
-
+      // Iniciar mundo 3D y menú al instante sin esperar 404 de tileset externo ni descargas pesadas
+      tilesetImg = null;
+      initThree();
       renderAllUI();
 
       document.getElementById("btnStartAdventure").addEventListener("click", () => {
@@ -7090,7 +7111,10 @@
 
       // Inspector listeners
       document.getElementById("btnOpenInspector").addEventListener("click", () => openInspector(state.inspSelectedId || 1));
-      document.getElementById("btnCloseInspector").addEventListener("click", () => document.getElementById("inspectorModal").classList.add("hidden"));
+      document.getElementById("btnCloseInspector").addEventListener("click", () => {
+        document.getElementById("inspectorModal").classList.add("hidden");
+        if (typeof stopRigAnimationsIn === "function") stopRigAnimationsIn("inspRigStage");
+      });
       document.getElementById("inspSelect").addEventListener("change", (e) => openInspector(parseInt(e.target.value, 10)));
       document.getElementById("inspExplodeSlider").addEventListener("input", (e) => {
         const val = parseInt(e.target.value, 10) || 0;
@@ -7415,23 +7439,7 @@
         startTurnBasedBattle(GEN1_DEX.find(p => p.id === pid), false);
       });
 
-      document.getElementById("seedForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const val = document.getElementById("seedInput").value.trim().toUpperCase();
-        if (!val) return;
-        state.seed = val;
-        if (!state.savedSeeds.includes(val)) state.savedSeeds.unshift(val);
-        state.lastSeedChangeAt = Date.now();
-        saveState(); buildPixelSinnohWorld(); renderAllUI();
-      });
 
-      document.getElementById("btnRandomSeed").addEventListener("click", () => {
-        const s = `KANTO-${Math.floor(10000 + Math.random() * 89999)}`;
-        state.seed = s;
-        if (!state.savedSeeds.includes(s)) state.savedSeeds.unshift(s);
-        state.lastSeedChangeAt = Date.now();
-        saveState(); buildPixelSinnohWorld(); renderAllUI();
-      });
 
       const holdMove = (btnId, code) => {
         const b = document.getElementById(btnId);
@@ -7780,6 +7788,7 @@
     function open360Modal(pokeId = state.inspSelectedId || 1) {
       state360.pokeId = pokeId;
       document.getElementById("modal360View").classList.remove("hidden");
+      if (typeof window._start360Loop === "function") window._start360Loop();
       const sel = document.getElementById("sel360Poke");
       if (sel.options.length === 0) {
         GEN1_DEX.forEach(p => {
@@ -7809,6 +7818,7 @@
       if (btnOpen) btnOpen.addEventListener("click", () => open360Modal(state.inspSelectedId || 1));
       document.getElementById("btnClose360Modal").addEventListener("click", () => {
         state360.autoSpin = false;
+        if (state360._rafId) { cancelAnimationFrame(state360._rafId); state360._rafId = null; }
         document.getElementById("btn360Play").textContent = "▶ Girar 360°";
         document.getElementById("modal360View").classList.add("hidden");
       });
@@ -7845,21 +7855,28 @@
 
       function tick360(ts) {
         const m360 = document.getElementById("modal360View");
-        if (m360 && !m360.classList.contains("hidden")) {
-          const selEl = document.getElementById("sel360Poke");
-          if (selEl && selEl.value && parseInt(selEl.value, 10) !== state360.pokeId) {
-            open360Modal(parseInt(selEl.value, 10));
-          }
-          if (state360.autoSpin) {
-            const dt = state360.lastTick ? Math.min(80, ts - state360.lastTick) : 16;
-            state360.angle = (state360.angle + dt * 0.09) % 360;
-            render360Stage();
-          }
+        if (!m360 || m360.classList.contains("hidden")) {
+          state360._rafId = null;
+          return;
+        }
+        const selEl = document.getElementById("sel360Poke");
+        if (selEl && selEl.value && parseInt(selEl.value, 10) !== state360.pokeId) {
+          open360Modal(parseInt(selEl.value, 10));
+        }
+        if (state360.autoSpin) {
+          const dt = state360.lastTick ? Math.min(80, ts - state360.lastTick) : 16;
+          state360.angle = (state360.angle + dt * 0.09) % 360;
+          render360Stage();
         }
         state360.lastTick = ts;
-        requestAnimationFrame(tick360);
+        state360._rafId = requestAnimationFrame(tick360);
       }
-      requestAnimationFrame(tick360);
+      window._start360Loop = () => {
+        if (!state360._rafId) {
+          state360.lastTick = 0;
+          state360._rafId = requestAnimationFrame(tick360);
+        }
+      };
     })();
 
   
@@ -8431,6 +8448,7 @@
       insp2State.allyId = allyId;
       insp2State.enemyId = enemyId;
       document.getElementById("modalInspector2").classList.remove("hidden");
+      if (typeof window._startInsp2Loop === "function") window._startInsp2Loop();
       ["selInsp2Ally", "selInsp2Enemy"].forEach(sid => {
         const sel = document.getElementById(sid);
         if (sel.options.length === 0) {
@@ -8496,6 +8514,12 @@
       if (b2) b2.addEventListener("click", () => openInspector2(state.inspSelectedId || 25, 6));
       document.getElementById("btnCloseInsp2").addEventListener("click", () => {
         document.getElementById("modalInspector2").classList.add("hidden");
+        if (insp2State && insp2State.anim60) insp2State.anim60.active = false;
+        if (insp2State && insp2State._rafId) { cancelAnimationFrame(insp2State._rafId); insp2State._rafId = null; }
+        if (typeof stopRigAnimationsIn === "function") {
+          stopRigAnimationsIn("insp2AllyRig");
+          stopRigAnimationsIn("insp2EnemyRig");
+        }
       });
       const selA = document.getElementById("selInsp2Ally");
       const selE = document.getElementById("selInsp2Enemy");
@@ -9134,8 +9158,13 @@
       function playEssentialsSE(seName) { playKeyframedSE(seName); }
 
       function tickInsp2_60() {
+        const m2 = document.getElementById("modalInspector2");
+        if (!m2 || m2.classList.contains("hidden")) {
+          insp2State._rafId = null;
+          return;
+        }
         const a60 = insp2State.anim60;
-        if (a60.active && !document.getElementById("modalInspector2").classList.contains("hidden")) {
+        if (a60.active) {
           const slow = (insp2State.custom60 && insp2State.custom60.slowdown) || 1;
           a60.tick = (a60.tick || 0) + 1;
           if (a60.tick >= slow) {
@@ -9153,9 +9182,11 @@
             resetInsp2Stand();
           }
         }
-        requestAnimationFrame(tickInsp2_60);
+        insp2State._rafId = requestAnimationFrame(tickInsp2_60);
       }
-      requestAnimationFrame(tickInsp2_60);
+      window._startInsp2Loop = () => {
+        if (!insp2State._rafId) insp2State._rafId = requestAnimationFrame(tickInsp2_60);
+      };
 
       document.querySelectorAll(".insp2-preset-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -9699,6 +9730,7 @@
     function openInspector3() {
       initInsp3EssentialsBar();
       document.getElementById("modalInspector3").classList.remove("hidden");
+      if (typeof window._startInsp3Loop === "function") window._startInsp3Loop();
       if (insp3State.filter === "BA" && (!insp3State.selected || !String(insp3State.selected.id || "").startsWith("BA:")) && typeof ESSENTIALS_BA_SPRITES !== "undefined" && ESSENTIALS_BA_SPRITES.hit) {
         const sp = ESSENTIALS_BA_SPRITES.hit;
         insp3State.selected = { id: "BA:hit", b64: sp.b64, subcat: "Battle Animations", fxType: "Battle Anim", src: "Battle animations.zip" };
@@ -9725,6 +9757,8 @@
       const b2 = document.getElementById("btnOpenInspector3From1");
       if (b2) b2.addEventListener("click", openInspector3);
       document.getElementById("btnCloseInsp3").addEventListener("click", () => {
+        insp3State.playing = false;
+        if (insp3State._rafId) { cancelAnimationFrame(insp3State._rafId); insp3State._rafId = null; }
         document.getElementById("modalInspector3").classList.add("hidden");
       });
             document.getElementById("inpInsp3Search").addEventListener("input", (e) => {
@@ -10015,35 +10049,39 @@
 
       function tickInsp3Canvas(now) {
         const modal = document.getElementById("modalInspector3");
-        if (modal && !modal.classList.contains("hidden")) {
-          const cvs = document.getElementById("insp3PreviewCanvas");
-          if (cvs) {
-            const ctx = cvs.getContext("2d");
-            const playList = getSeqPlaybackList();
-            if (playList.length > 0) {
-              const spd = insp3State.speedMs || 130;
-              const cycleMs = Math.max(400, playList.length * spd);
-              const tNorm = insp3State.playing ? ((now - insp3State.playStart) % cycleMs) / cycleMs : 0.5;
-              const fIdx = insp3State.playing
-                ? Math.floor(((now - insp3State.playStart) / spd) % playList.length)
-                : Math.min(playList.length - 1, insp3State.activeSlot);
-              const item = playList[fIdx] || playList[0];
-              const im = getInsp3Img(item.b64);
-              drawFxFrameWithEffects(ctx, 112, 112, im, item.ox || 0, item.oy || 0, tNorm, insp3State.motion, insp3State.visual, insp3State.particlePool, insp3State.particles, {
-                scale: item.scale || 1,
-                rot: item.rot || 0,
-                alpha: item.alpha !== undefined ? item.alpha : 1,
-                hue: item.hue || 0,
-                blend: insp3State.blend || "source-over"
-              });
-            } else {
-              ctx.clearRect(0, 0, 112, 112);
-            }
+        if (!modal || modal.classList.contains("hidden")) {
+          insp3State._rafId = null;
+          return;
+        }
+        const cvs = document.getElementById("insp3PreviewCanvas");
+        if (cvs) {
+          const ctx = cvs.getContext("2d");
+          const playList = getSeqPlaybackList();
+          if (playList.length > 0) {
+            const spd = insp3State.speedMs || 130;
+            const cycleMs = Math.max(400, playList.length * spd);
+            const tNorm = insp3State.playing ? ((now - insp3State.playStart) % cycleMs) / cycleMs : 0.5;
+            const fIdx = insp3State.playing
+              ? Math.floor(((now - insp3State.playStart) / spd) % playList.length)
+              : Math.min(playList.length - 1, insp3State.activeSlot);
+            const item = playList[fIdx] || playList[0];
+            const im = getInsp3Img(item.b64);
+            drawFxFrameWithEffects(ctx, 112, 112, im, item.ox || 0, item.oy || 0, tNorm, insp3State.motion, insp3State.visual, insp3State.particlePool, insp3State.particles, {
+              scale: item.scale || 1,
+              rot: item.rot || 0,
+              alpha: item.alpha !== undefined ? item.alpha : 1,
+              hue: item.hue || 0,
+              blend: insp3State.blend || "source-over"
+            });
+          } else {
+            ctx.clearRect(0, 0, 112, 112);
           }
         }
-        requestAnimationFrame(tickInsp3Canvas);
+        insp3State._rafId = requestAnimationFrame(tickInsp3Canvas);
       }
-      requestAnimationFrame(tickInsp3Canvas);
+      window._startInsp3Loop = () => {
+        if (!insp3State._rafId) insp3State._rafId = requestAnimationFrame(tickInsp3Canvas);
+      };
     })();
 
   
@@ -12203,7 +12241,7 @@
     </div>
   </div>
 
-  <script src="pmdcollab_loader.js"></script>
+  <script src="./js/pmdcollab_loader.js"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -12561,7 +12599,7 @@
     })();
 
   </script>
-  <script src="multi_sprite_gba.js"></script>
+  <script src="./js/multi_sprite_gba.js"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -12754,7 +12792,7 @@
     })();
 
   </script>
-  <script src="nano_banana_anim.js"></script>
+  <script src="./js/nano_banana_anim.js"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -12974,10 +13012,10 @@
     })();
 
   </script>
-  <script src="farm_assets_25d.js"></script>
-  <script src="farm_shadows_25d.js"></script>
-  <script src="gen1_overworld_sprites.js"></script>
-  <script src="collision_pipeline.js"></script>
-  <script src="world_25d_engine.js"></script>
+  <script src="./farm_assets_25d.js"></script>
+  <script src="./farm_shadows_25d.js"></script>
+  <script src="./gen1_overworld_sprites.js"></script>
+  <script src="./collision_pipeline.js"></script>
+  <script src="./world_25d_engine.js"></script>
 </body>
 </html>
