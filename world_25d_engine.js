@@ -4461,7 +4461,7 @@
         } else if (this.houseState && this.houseState.floor > 0) {
           compEl.textContent = `CASA P${this.houseState.floor} · ${dirLabels[this.playerDir] || "SUR"}`;
         } else {
-          compEl.textContent = `MUNDO 2.5D v80 · ${dirLabels[this.playerDir] || "SUR"}`;
+          compEl.textContent = `MUNDO 2.5D v81 · ${dirLabels[this.playerDir] || "SUR"}`;
         }
       }
     }
