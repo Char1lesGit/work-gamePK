@@ -1,18 +1,18 @@
-const CACHE = "pg1-studio-v111";
+const CACHE = "pg1-studio-v111c";
 const PRECACHE = [
   "./",
   "./index.html",
-  "./data/essentials_sprites.js",
-  "./data/essentials_anims.js",
-  "./js/essentials_renderer.js",
-  "./js/pmdcollab_loader.js",
-  "./js/multi_sprite_gba.js",
-  "./js/nano_banana_anim.js",
-  "./data/farm_assets_25d.js",
-  "./data/farm_shadows_25d.js",
-  "./data/gen1_overworld_sprites.js",
-  "./js/collision_pipeline.js",
-  "./js/world_25d_engine.js"
+  "./essentials_sprites.js",
+  "./essentials_anims.js",
+  "./essentials_renderer.js",
+  "./pmdcollab_loader.js",
+  "./multi_sprite_gba.js",
+  "./nano_banana_anim.js",
+  "./farm_assets_25d.js?v=111c",
+  "./farm_shadows_25d.js?v=111c",
+  "./gen1_overworld_sprites.js?v=111c",
+  "./collision_pipeline.js?v=111c",
+  "./world_25d_engine.js?v=111c"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).catch(() => {}));
