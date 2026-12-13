@@ -11,6 +11,9 @@
     joyVec: { active: false, x: 0, y: 0, mag: 0 },
     playerMesh: null,
     playerShadow: null,
+    _lucasBattleTex: null,
+    _lucasIdleTex: null,
+    _lucasWalkTex: null,
     _dawnIdleTex: null,
     _dawnWalkTex: null,
     _dawnRunTex: null,
@@ -28,11 +31,14 @@
     northInteractables: [],
     _northWaterfallAnim: null,
     _northWaterfallMesh: null,
+    _northLakeWaterBg: null,
+    _northLakeWaterBgTex: null,
     camFreeLook: false,
     camYaw: 0,
     camPitch: 0,
     camZoom: 1.0,
     pixel3DMode: false,
+    battleAntiAliasMode: false,
     _camDragBound: false,
     _pixelRT: null,
     _postScene: null,
@@ -69,6 +75,19 @@
     _reflectionState: { dirty: true, lastPx: 999, lastPz: 999, lastSun: -1, meshes: [], uniforms: [], lakeGroup: null, waterUniforms: null },
     _baseSkyHex: 0x87ceeb,
     _baseSunPal: null,
+    weatherMode: "clear",
+    wetness: 0.0,
+    snowAmount: 0.0,
+    mistIntensity: 0.0,
+    rainIntensity: 0.0,
+    _weatherTime: 0.0,
+    _lightningFlash: 0.0,
+    _nextLightningAt: 4.5,
+    _weatherUniforms: null,
+    _rainBatch: null,
+    _rippleBatch: null,
+    _mistBatch: null,
+    _ripplePool: null,
 
     // 1 & 2. Procedural Normal Map + Orthogonal Surface Normal Orientation (BuildingNormalTools + BuildingSurfaceNormal)
     _ensureSpriteNormalAndEmissive(key, b64, onReady) {
@@ -177,6 +196,21 @@
 
     _ensureDawnTextures() {
       const assets = global.PG1_FARM_DAWN_ASSETS || {};
+      if (!this._lucasBattleTex && assets.lucas_battle_intro) {
+        this._lucasBattleTex = this._loadB64Tex("lucas_battle_hd", assets.lucas_battle_intro, false);
+        this._lucasBattleTex.repeat.set(1 / 5, 1 / 4);
+        this._lucasBattleTex.offset.set(0, 3 / 4);
+      }
+      if (!this._lucasIdleTex && assets.lucas_idle) {
+        this._lucasIdleTex = this._loadB64Tex("lucas_idle_hd", assets.lucas_idle, false);
+        this._lucasIdleTex.repeat.set(1, 1 / 4);
+        this._lucasIdleTex.offset.set(0, 3 / 4);
+      }
+      if (!this._lucasWalkTex && assets.lucas_walk) {
+        this._lucasWalkTex = this._loadB64Tex("lucas_walk_hd", assets.lucas_walk, false);
+        this._lucasWalkTex.repeat.set(1 / 4, 1 / 4);
+        this._lucasWalkTex.offset.set(0, 3 / 4);
+      }
       if (!this._dawnIdleTex && assets.dawn_idle) {
         this._dawnIdleTex = this._loadB64Tex("dawn_idle_hd", assets.dawn_idle, false);
         this._dawnIdleTex.repeat.set(1, 1 / 4);
@@ -701,6 +735,7 @@
       if (!Number.isFinite(num)) return;
       this.sunAzimuthDeg = ((num % 360) + 360) % 360;
       this._applySunLighting();
+      this._syncBattleAAVisuals();
       if (typeof document !== "undefined") {
         const sl = document.getElementById("sunAzimuthSlider");
         const val = document.getElementById("sunAzimuthVal");
@@ -799,6 +834,11 @@
         }
       }
 
+      if (this._weatherUniforms) {
+        this._weatherUniforms.uNightFactor.value = phase.nightFactor;
+        this._weatherUniforms.uSunsetFactor.value = phase.sunsetFactor;
+        this._weatherUniforms.uLightning.value = this._lightningFlash || 0.0;
+      }
       if (this._reflectionState && this._reflectionState.waterUniforms) {
         this._reflectionState.waterUniforms.uNightFactor.value = phase.nightFactor;
         this._reflectionState.waterUniforms.uSunsetFactor.value = phase.sunsetFactor;
@@ -1195,6 +1235,7 @@
       const houseMat = new THREE.MeshStandardMaterial({
         map: tex, transparent: true, alphaTest: 0.35, roughness: 0.86, metalness: 0.04, side: THREE.DoubleSide
       });
+      this._applyPropSnowShader(houseMat, { texelY: 1.0 / 64.0, minV: 0.46 });
       if (typeof THREE.Vector2 !== "undefined") houseMat.normalScale = new THREE.Vector2(1.25, 1.25);
       if (assets.house) {
         this._ensureSpriteNormalAndEmissive("house", assets.house, (nTex, eTex) => {
@@ -1420,6 +1461,7 @@
         metalness: 0.04,
         side: THREE.DoubleSide
       });
+      this._applyPropSnowShader(mat, { texelY: key.startsWith("rock") ? (1.0 / 32.0) : (1.0 / 64.0), minV: key === "tree" ? 0.32 : (key.startsWith("rock") ? 0.08 : 0.24), isGroundProp: key.startsWith("rock") });
       if (typeof THREE.Vector2 !== "undefined") mat.normalScale = new THREE.Vector2(1.2, 1.2);
       this._ensureSpriteNormalAndEmissive(key, b64, (nTex, eTex) => {
         mat.normalMap = nTex;
@@ -1620,6 +1662,7 @@
         const bMat = new THREE.MeshStandardMaterial({
           map: bTex, transparent: true, alphaTest: 0.25, roughness: 0.85, metalness: 0.04, side: THREE.DoubleSide
         });
+        this._applyPropSnowShader(bMat, { texelY: 1.0 / 64.0, isBridge: true });
         if (typeof THREE.Vector2 !== "undefined") bMat.normalScale = new THREE.Vector2(1.2, 1.2);
         this._ensureSpriteNormalAndEmissive("bridge", assets.bridge, (nTex) => { bMat.normalMap = nTex; bMat.needsUpdate = true; });
         const bridgeMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.9, 2.75), bMat);
@@ -1661,28 +1704,884 @@
       }
     },
 
-    _applyAnimalCrossingCurve(mat) {
-      if (!mat || mat._acCurved) return mat;
-      mat._acCurved = true;
+    _ensureWeatherUniforms() {
+      if (this._weatherUniforms) return this._weatherUniforms;
+      const v2 = (x, z) => (typeof THREE !== "undefined" && THREE.Vector2) ? new THREE.Vector2(x, z) : { x, y: z };
+      const v4 = (a, b, c, d) => (typeof THREE !== "undefined" && THREE.Vector4) ? new THREE.Vector4(a, b, c, d) : { x: a, y: b, z: c, w: d };
+      this._weatherUniforms = {
+        uWetness: { value: this.wetness || 0.0 },
+        uSnowAmount: { value: this.snowAmount || 0.0 },
+        uMistIntensity: { value: this.mistIntensity || 0.0 },
+        uRainIntensity: { value: this.rainIntensity || 0.0 },
+        uWeatherTime: { value: this._weatherTime || 0.0 },
+        uNightFactor: { value: 0.0 },
+        uSunsetFactor: { value: 0.0 },
+        uLightning: { value: 0.0 },
+        uSeed: { value: 42.0 },
+        uHouseRect: { value: v4(-8.5, -0.3, -11.8, -2.6) },
+        uLakeRect: { value: v4(7.4, 15.0, -9.5, -4.1) },
+        uBridgeRect: { value: v4(7.05, 15.35, -7.92, -5.68) },
+        uLamp0: { value: v2(-6.8, -4.5) },
+        uLamp1: { value: v2(-1.0, -4.5) },
+        uLamp2: { value: v2(5.6, -3.5) },
+        uLamp3: { value: v2(15.6, -4.8) },
+        uLamp4: { value: v2(-0.2, 6.8) }
+      };
+      return this._weatherUniforms;
+    },
+
+    // Homologous CPU/GPU hash & dual-frequency value noise (zero GPU->CPU readback)
+    _wHash2(ix, iz, seed) {
+      const s = Math.sin(ix * 127.1 + iz * 311.7 + seed * 74.7) * 43758.5453123;
+      return s - Math.floor(s);
+    },
+
+    _wValueNoise(x, z, seed) {
+      const ix = Math.floor(x);
+      const iz = Math.floor(z);
+      const fx = x - ix;
+      const fz = z - iz;
+      const ux = fx * fx * (3.0 - 2.0 * fx);
+      const uz = fz * fz * (3.0 - 2.0 * fz);
+      const a = this._wHash2(ix, iz, seed);
+      const b = this._wHash2(ix + 1, iz, seed);
+      const c = this._wHash2(ix, iz + 1, seed);
+      const d = this._wHash2(ix + 1, iz + 1, seed);
+      return (a + (b - a) * ux) + ((c + (d - c) * ux) - (a + (b - a) * ux)) * uz;
+    },
+
+    _puddleNoiseCPU(x, z, seed) {
+      const s = seed || 42.0;
+      return 0.72 * this._wValueNoise(x * 0.32, z * 0.32, s)
+           + 0.28 * this._wValueNoise(x * 0.79, z * 0.79, s + 17.0);
+    },
+
+    _isUnderBuilding(x, z) {
+      if (this.houseState && this.houseState.floor > 0) return true;
+      if (!this.northLakeActive && x >= -8.5 && x <= -0.3 && z >= -11.8 && z <= -2.6) return true;
+      return false;
+    },
+
+    _isOnBridgeDeck(x, z) {
+      if (this._lakeBridgeBounds) {
+        const b = this._lakeBridgeBounds;
+        if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) return true;
+      }
+      if (this.northLakeActive && x >= -2.4 && x <= 2.4 && z >= 1.0 && z <= 4.5) return true;
+      return false;
+    },
+
+    _isOnLakeWater(x, z) {
+      if (!this.northLakeActive) {
+        return x >= 7.4 && x <= 15.0 && z >= -9.5 && z <= -4.1 && !this._isOnBridgeDeck(x, z);
+      }
+      return x >= -5.6 && x <= 6.2 && z >= -5.8 && z <= 2.8 && !this._isOnBridgeDeck(x, z);
+    },
+
+    _puddleAmountCPU(x, z, wetness) {
+      if (wetness <= 0.04) return 0.0;
+      if (this._isUnderBuilding(x, z) || this._isOnBridgeDeck(x, z) || this._isOnLakeWater(x, z)) return 0.0;
+      const level = 0.26 + (0.51 - 0.26) * Math.max(0.0, Math.min(1.0, wetness));
+      const n = 1.0 - this._puddleNoiseCPU(x, z, 42.0);
+      const t = Math.max(0.0, Math.min(1.0, (n - (1.0 - level - 0.06)) / 0.14));
+      return t * t * (3.0 - 2.0 * t);
+    },
+
+    _canEmitRippleAt(x, z) {
+      // 4 pre-emit probes: !IsUnderBuilding, floorZ == 0, !BridgeDeck, OnWaterOrActivePuddle
+      if (this._isUnderBuilding(x, z)) return { ok: false, isLake: false };
+      const floorZ = (this.houseState && this.houseState.floor) ? this.houseState.floor : 0;
+      if (floorZ !== 0) return { ok: false, isLake: false };
+      if (this._isOnBridgeDeck(x, z)) return { ok: false, isLake: false };
+      const isLake = this._isOnLakeWater(x, z);
+      if (isLake) return { ok: true, isLake: true };
+      const pud = this._puddleAmountCPU(x, z, this.wetness);
+      return { ok: pud > 0.12, isLake: false };
+    },
+
+    setWeather(mode, opts) {
+      const m = ["clear", "mist", "rain", "storm", "snow"].includes(mode) ? mode : "clear";
+      this.weatherMode = m;
+      if (opts && opts.instant) {
+        const targets = { clear: 0.0, mist: 0.26, rain: 0.78, storm: 1.0, snow: 0.0 };
+        this.wetness = targets[m];
+        this.snowAmount = m === "snow" ? 1.0 : 0.0;
+        this.mistIntensity = m === "mist" ? 1.0 : 0.0;
+        this.rainIntensity = (m === "storm" || m === "snow") ? 1.0 : (m === "rain" ? 0.72 : 0.0);
+      }
+      this._syncWeatherUI();
+      return this.weatherMode;
+    },
+
+    getWeatherState() {
+      let activeRipples = 0;
+      if (Array.isArray(this._ripplePool)) {
+        for (let i = 0; i < this._ripplePool.length; i++) if (this._ripplePool[i].active) activeRipples++;
+      }
+      return {
+        mode: this.weatherMode,
+        wetness: Math.round((this.wetness || 0) * 1000) / 1000,
+        snowAmount: Math.round((this.snowAmount || 0) * 1000) / 1000,
+        rainIntensity: Math.round((this.rainIntensity || 0) * 1000) / 1000,
+        drawCalls: 2,
+        rainStreaks: 360,
+        rippleSlots: 72,
+        activeRipples
+      };
+    },
+
+    _syncWeatherUI() {
+      if (typeof document === "undefined") return;
+      const map = {
+        clear: { btn: "btnWeatherClear", label: "Despejado", badge: "☀️ DESPEJADO", cls: "px-1.5 py-0.5 rounded text-[10px] bg-sky-500/20 text-sky-200 border border-sky-400/30" },
+        mist:  { btn: "btnWeatherMist",  label: "Rocío",     badge: "🌫️ ROCÍO",     cls: "px-1.5 py-0.5 rounded text-[10px] bg-teal-500/20 text-teal-200 border border-teal-400/30" },
+        rain:  { btn: "btnWeatherRain",  label: "Lluvia",    badge: "🌧️ LLUVIA",    cls: "px-1.5 py-0.5 rounded text-[10px] bg-blue-500/25 text-blue-200 border border-blue-400/40" },
+        storm: { btn: "btnWeatherStorm", label: "Tormenta",  badge: "⛈️ TORMENTA",  cls: "px-1.5 py-0.5 rounded text-[10px] bg-indigo-500/30 text-indigo-200 border border-indigo-400/45" },
+        snow:  { btn: "btnWeatherSnow",  label: "Nieve",     badge: "❄️ NIEVE",     cls: "px-1.5 py-0.5 rounded text-[10px] bg-slate-100/25 text-white border border-white/50" }
+      };
+      Object.keys(map).forEach((k) => {
+        const el = document.getElementById(map[k].btn);
+        if (!el) return;
+        const active = this.weatherMode === k;
+        el.className = active
+          ? "px-1.5 py-0.5 rounded bg-cyan-600 text-white border border-cyan-300/60 font-semibold transition-colors cursor-pointer"
+          : "px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer";
+      });
+      const hb = document.getElementById("hudWeatherBadge");
+      if (hb && map[this.weatherMode]) {
+        hb.textContent = map[this.weatherMode].badge;
+        hb.className = map[this.weatherMode].cls;
+      }
+      const hw = document.getElementById("hudWetnessVal");
+      if (hw) {
+        if (this.weatherMode === "snow" || (this.snowAmount || 0) > (this.wetness || 0)) {
+          hw.textContent = `❄️ ${Math.round((this.snowAmount || 0) * 100)}%`;
+        } else {
+          hw.textContent = `💧 ${Math.round((this.wetness || 0) * 100)}%`;
+        }
+      }
+    },
+
+    _buildWeatherBatches(worldGroup) {
+      if (typeof THREE === "undefined" || !worldGroup) return;
+      if (this._rainBatch && this._rainBatch.parent) this._rainBatch.parent.remove(this._rainBatch);
+      if (this._rippleBatch && this._rippleBatch.parent) this._rippleBatch.parent.remove(this._rippleBatch);
+
+      // DrawCall #1: 360 slanted rain streaks in a single dynamic BufferGeometry (0 ParticleSystem, 0 per-frame alloc)
+      const RAIN_COUNT = 360;
+      const rPos = new Float32Array(RAIN_COUNT * 4 * 3);
+      const rCol = new Float32Array(RAIN_COUNT * 4 * 4);
+      const rIdx = new Uint16Array(RAIN_COUNT * 6);
+      for (let i = 0; i < RAIN_COUNT; i++) {
+        const b = i * 4, o = i * 6;
+        rIdx[o] = b; rIdx[o + 1] = b + 1; rIdx[o + 2] = b + 2;
+        rIdx[o + 3] = b; rIdx[o + 4] = b + 2; rIdx[o + 5] = b + 3;
+      }
+      const rGeo = new THREE.BufferGeometry();
+      rGeo.setAttribute("position", new THREE.BufferAttribute(rPos, 3));
+      rGeo.setAttribute("color", new THREE.BufferAttribute(rCol, 4));
+      rGeo.setIndex(new THREE.BufferAttribute(rIdx, 1));
+      const rMat = new THREE.MeshBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const rainMesh = new THREE.Mesh(rGeo, rMat);
+      rainMesh.frustumCulled = false;
+      rainMesh.renderOrder = 30;
+      rainMesh.visible = false;
+      worldGroup.add(rainMesh);
+      this._rainBatch = rainMesh;
+      this._rainGeomData = { count: RAIN_COUNT, pos: rPos, col: rCol, geo: rGeo };
+
+      // DrawCall #2: 72 double-ring ripples (EmitRippleRing + InnerEcho 0.58*r) in 1 ShaderMaterial batch
+      const RIP_COUNT = 72;
+      const pPos = new Float32Array(RIP_COUNT * 4 * 3);
+      const pUv = new Float32Array(RIP_COUNT * 4 * 2);
+      const pProg = new Float32Array(RIP_COUNT * 4);
+      const pAlpha = new Float32Array(RIP_COUNT * 4);
+      const pIdx = new Uint16Array(RIP_COUNT * 6);
+      for (let i = 0; i < RIP_COUNT; i++) {
+        const b = i * 4, o = i * 6;
+        pIdx[o] = b; pIdx[o + 1] = b + 1; pIdx[o + 2] = b + 2;
+        pIdx[o + 3] = b; pIdx[o + 4] = b + 2; pIdx[o + 5] = b + 3;
+        const uo = i * 8;
+        pUv[uo] = 0; pUv[uo + 1] = 0;
+        pUv[uo + 2] = 1; pUv[uo + 3] = 0;
+        pUv[uo + 4] = 1; pUv[uo + 5] = 1;
+        pUv[uo + 6] = 0; pUv[uo + 7] = 1;
+      }
+      const ripGeo = new THREE.BufferGeometry();
+      ripGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+      ripGeo.setAttribute("uv", new THREE.BufferAttribute(pUv, 2));
+      ripGeo.setAttribute("aProg", new THREE.BufferAttribute(pProg, 1));
+      ripGeo.setAttribute("aAlpha", new THREE.BufferAttribute(pAlpha, 1));
+      ripGeo.setIndex(new THREE.BufferAttribute(pIdx, 1));
+
+      const ripMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        vertexShader: `
+          attribute float aProg;
+          attribute float aAlpha;
+          varying vec2 vUv;
+          varying float vProg;
+          varying float vAlpha;
+          void main() {
+            vUv = uv;
+            vProg = aProg;
+            vAlpha = aAlpha;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          varying float vProg;
+          varying float vAlpha;
+          void main() {
+            if (vAlpha <= 0.005) discard;
+            vec2 p = vUv * 2.0 - 1.0;
+            float d = length(p);
+            float rOuter = mix(0.16, 0.92, vProg);
+            float rInner = rOuter * 0.58;
+            float w = 0.085;
+            float ring1 = smoothstep(w, 0.0, abs(d - rOuter));
+            float ring2 = smoothstep(w * 0.85, 0.0, abs(d - rInner)) * 0.65;
+            float a = clamp(ring1 + ring2, 0.0, 1.0) * vAlpha;
+            if (a < 0.02) discard;
+            vec3 col = mix(vec3(0.76, 0.92, 0.99), vec3(0.95, 0.99, 1.0), ring1);
+            gl_FragColor = vec4(col, a);
+          }
+        `
+      });
+      const ripMesh = new THREE.Mesh(ripGeo, ripMat);
+      ripMesh.frustumCulled = false;
+      ripMesh.renderOrder = 6;
+      ripMesh.visible = false;
+      worldGroup.add(ripMesh);
+      this._rippleBatch = ripMesh;
+      this._rippleGeomData = { count: RIP_COUNT, pos: pPos, prog: pProg, alpha: pAlpha, geo: ripGeo };
+      this._ripplePool = Array.from({ length: RIP_COUNT }, () => ({
+        active: false, x: 0, z: 0, age: 0, life: 0.72, maxR: 0.42, isLake: false
+      }));
+
+      // White Smoke / Mist Fog Batch (1 DrawCall: 16 drifting procedural-noise white fog wisps)
+      if (this._mistBatch && this._mistBatch.parent) this._mistBatch.parent.remove(this._mistBatch);
+      const MIST_COUNT = 16;
+      const mPos = new Float32Array(MIST_COUNT * 4 * 3);
+      const mUv = new Float32Array(MIST_COUNT * 4 * 2);
+      const mSeed = new Float32Array(MIST_COUNT * 4);
+      const mIdx = new Uint16Array(MIST_COUNT * 6);
+      for (let i = 0; i < MIST_COUNT; i++) {
+        const b = i * 4, o = i * 6;
+        mIdx[o] = b; mIdx[o + 1] = b + 1; mIdx[o + 2] = b + 2;
+        mIdx[o + 3] = b; mIdx[o + 4] = b + 2; mIdx[o + 5] = b + 3;
+        const uo = i * 8;
+        mUv[uo] = 0; mUv[uo + 1] = 0;
+        mUv[uo + 2] = 1; mUv[uo + 3] = 0;
+        mUv[uo + 4] = 1; mUv[uo + 5] = 1;
+        mUv[uo + 6] = 0; mUv[uo + 7] = 1;
+        const sd = this._wHash2(i, 9, 53.0);
+        mSeed[b] = sd; mSeed[b + 1] = sd; mSeed[b + 2] = sd; mSeed[b + 3] = sd;
+      }
+      const mGeo = new THREE.BufferGeometry();
+      mGeo.setAttribute("position", new THREE.BufferAttribute(mPos, 3));
+      mGeo.setAttribute("uv", new THREE.BufferAttribute(mUv, 2));
+      mGeo.setAttribute("aSeed", new THREE.BufferAttribute(mSeed, 1));
+      mGeo.setIndex(new THREE.BufferAttribute(mIdx, 1));
+      const wU = this._ensureWeatherUniforms();
+      const mMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uMistIntensity: wU.uMistIntensity,
+          uWeatherTime: wU.uWeatherTime
+        },
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        vertexShader: `
+          attribute float aSeed;
+          varying vec2 vUv;
+          varying float vSeed;
+          void main() {
+            vUv = uv;
+            vSeed = aSeed;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uMistIntensity;
+          uniform float uWeatherTime;
+          varying vec2 vUv;
+          varying float vSeed;
+          float mHash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+          }
+          float mNoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mHash(i), mHash(i + vec2(1.0, 0.0)), u.x),
+              mix(mHash(i + vec2(0.0, 1.0)), mHash(i + vec2(1.0, 1.0)), u.x),
+              u.y
+            );
+          }
+          void main() {
+            if (uMistIntensity <= 0.005) discard;
+            vec2 centered = vUv * 2.0 - 1.0;
+            float radial = smoothstep(1.0, 0.12, length(centered));
+            vec2 flow = vUv * 3.2 + vec2(uWeatherTime * (0.14 + vSeed * 0.08), -uWeatherTime * 0.04 + vSeed * 11.0);
+            float n1 = mNoise(flow);
+            float n2 = mNoise(flow * 2.15 + vec2(4.2, 1.7));
+            float wisp = smoothstep(0.28, 0.82, 0.65 * n1 + 0.35 * n2);
+            float alpha = radial * wisp * uMistIntensity * 0.38;
+            if (alpha < 0.01) discard;
+            gl_FragColor = vec4(0.97, 0.99, 1.0, alpha);
+          }
+        `
+      });
+      const mistMesh = new THREE.Mesh(mGeo, mMat);
+      mistMesh.frustumCulled = false;
+      mistMesh.renderOrder = 25;
+      mistMesh.visible = false;
+      worldGroup.add(mistMesh);
+      this._mistBatch = mistMesh;
+      this._mistGeomData = { count: MIST_COUNT, pos: mPos, geo: mGeo };
+    },
+
+    // 5-stage (every 20%) pixel-art top-edge snow cap shader for world sprites
+    _applyPropSnowShader(mat, opts) {
+      if (!mat || mat._propSnowShaded) return mat;
+      mat._propSnowShaded = true;
+      const wU = this._ensureWeatherUniforms();
+      const texelY = (opts && opts.texelY) ? opts.texelY : (1.0 / 64.0);
+      const minV = (opts && opts.minV !== undefined) ? opts.minV : 0.22;
+      const isBridge = !!(opts && opts.isBridge);
+      const isGroundProp = !!(opts && opts.isGroundProp);
+
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uSnowAmount = wU.uSnowAmount;
+        shader.uniforms.uSnowTexelY = { value: texelY };
+        shader.uniforms.uSnowMinV = { value: minV };
+        shader.uniforms.uSnowBridge = { value: isBridge ? 1.0 : 0.0 };
+        shader.uniforms.uSnowGround = { value: isGroundProp ? 1.0 : 0.0 };
+
+        shader.vertexShader = "varying vec2 vSnowLocalUv;\n" + shader.vertexShader.replace(
+          "#include <uv_vertex>",
+          "#include <uv_vertex>\nvSnowLocalUv = uv;"
+        );
+
+        shader.fragmentShader = `
+          uniform float uSnowAmount;
+          uniform float uSnowTexelY;
+          uniform float uSnowMinV;
+          uniform float uSnowBridge;
+          uniform float uSnowGround;
+          varying vec2 vSnowLocalUv;
+        ` + shader.fragmentShader.replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+          #ifdef USE_MAP
+          if (uSnowAmount >= 0.20 && diffuseColor.a > 0.35 && (uSnowBridge > 0.5 || vSnowLocalUv.y > uSnowMinV)) {
+            // Discrete 20% steps: 0.2, 0.4, 0.6, 0.8, 1.0 -> 1 to 5 pixel layers on top edges
+            float snowStep = floor(uSnowAmount * 5.0 + 0.001) / 5.0;
+            float maxDepth = snowStep * 5.0;
+
+            float topDist = 99.0;
+            for (int k = 1; k <= 5; k++) {
+              float fk = float(k);
+              if (fk <= maxDepth + 0.01 && topDist > 90.0) {
+                vec2 sampleUv = vUv + vec2(0.0, fk * uSnowTexelY);
+                float aboveA = (sampleUv.y > 0.995) ? 0.0 : texture2D(map, sampleUv).a;
+                if (aboveA < 0.35) {
+                  topDist = fk;
+                }
+              }
+            }
+
+            vec2 pCell = floor(vSnowLocalUv * 48.0);
+            float pHash = fract(sin(dot(pCell, vec2(12.9898, 78.233))) * 43758.5453);
+            bool painted = false;
+            if (topDist <= maxDepth + 0.01) {
+              float effDepth = max(1.0, maxDepth - step(0.72, pHash));
+              if (topDist <= effDepth) {
+                float isBottomRim = step(effDepth - 0.5, topDist) * step(1.5, effDepth);
+                vec3 snowCapCol = mix(vec3(1.0, 1.0, 1.0), vec3(0.84, 0.91, 0.99), isBottomRim * 0.85);
+                diffuseColor.rgb = mix(diffuseColor.rgb, snowCapCol, 0.94);
+                painted = true;
+              }
+            }
+            // Ground-lying rocks, pebbles, fallen logs, and cliff ledges also gather snow on upper-facing surfaces
+            if (!painted && uSnowGround > 0.5) {
+              float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+              float patchNoise = fract(sin(dot(floor(vSnowLocalUv * 18.0), vec2(37.1, 91.7))) * 43758.5453);
+              float upperMask = smoothstep(0.36, 0.68, vSnowLocalUv.y + (lum - 0.38) * 0.45);
+              float cov = step(1.0 - snowStep * 0.82, upperMask * 0.72 + patchNoise * 0.36);
+              if (cov > 0.5) {
+                vec3 gSnowCol = mix(vec3(0.88, 0.93, 0.99), vec3(1.0, 1.0, 1.0), step(0.45, patchNoise));
+                diffuseColor.rgb = mix(diffuseColor.rgb, gSnowCol, 0.90);
+              }
+            }
+          }
+          #endif`
+        );
+      };
+      mat.customProgramCacheKey = () => `prop_snow_v2_${texelY}_${minV}_${isBridge ? 1 : 0}_${isGroundProp ? 1 : 0}`;
+      mat.needsUpdate = true;
+      return mat;
+    },
+
+    _updateWeatherSystem(dt, now, ctx) {
+      const wU = this._ensureWeatherUniforms();
+      this._weatherTime += dt;
+
+      const isDist = !!(this._webgpu && this._webgpu.isDistortion);
+      const inHouse = !!(this.houseState && this.houseState.floor > 0);
+      const inBat = !!(this.battleState && this.battleState.active);
+      const mode = isDist ? "clear" : (this.weatherMode || "clear");
+
+      const rainTargetWet = mode === "storm" ? 1.0 : (mode === "rain" ? 0.78 : (mode === "mist" ? 0.26 : 0.0));
+      const snowTarget = mode === "snow" ? 1.0 : 0.0;
+      const rainTargetVis = (mode === "storm" || mode === "snow") ? 1.0 : (mode === "rain" ? 0.72 : 0.0);
+
+      // SurfaceWetness.cs state machine: +0.045/s (~22s fill), -0.0133/s (~75s dry)
+      const wetRate = rainTargetWet > this.wetness ? 0.045 : 0.0133;
+      if (rainTargetWet > this.wetness) {
+        this.wetness = Math.min(rainTargetWet, this.wetness + dt * wetRate);
+      } else if (rainTargetWet < this.wetness) {
+        this.wetness = Math.max(rainTargetWet, this.wetness - dt * wetRate);
+      }
+
+      // Snow accumulation (+0.055/s) & melt (-0.015/s clear, -0.06/s under rain/storm)
+      const snowRate = snowTarget > this.snowAmount ? 0.055 : ((mode === "rain" || mode === "storm") ? 0.06 : 0.015);
+      if (snowTarget > this.snowAmount) {
+        this.snowAmount = Math.min(snowTarget, this.snowAmount + dt * snowRate);
+      } else if (snowTarget < this.snowAmount) {
+        this.snowAmount = Math.max(snowTarget, this.snowAmount - dt * snowRate);
+      }
+
+      const visRate = rainTargetVis > this.rainIntensity ? 1.4 : 1.1;
+      if (rainTargetVis > this.rainIntensity) {
+        this.rainIntensity = Math.min(rainTargetVis, this.rainIntensity + dt * visRate);
+      } else {
+        this.rainIntensity = Math.max(rainTargetVis, this.rainIntensity - dt * visRate);
+      }
+
+      // Storm lightning pulse
+      if (mode === "storm" && !inHouse && !inBat) {
+        this._nextLightningAt -= dt;
+        if (this._nextLightningAt <= 0) {
+          this._lightningFlash = 1.0;
+          this._nextLightningAt = 3.4 + ((Math.sin(now * 0.013) * 0.5 + 0.5) * 4.8);
+        }
+      }
+      this._lightningFlash = Math.max(0.0, this._lightningFlash - dt * 4.5);
+
+      const mistTarget = mode === "mist" ? 1.0 : 0.0;
+      const mistRate = mistTarget > this.mistIntensity ? 0.85 : 1.1;
+      if (mistTarget > this.mistIntensity) {
+        this.mistIntensity = Math.min(mistTarget, this.mistIntensity + dt * mistRate);
+      } else if (mistTarget < this.mistIntensity) {
+        this.mistIntensity = Math.max(mistTarget, this.mistIntensity - dt * mistRate);
+      }
+
+      wU.uWetness.value = this.wetness;
+      wU.uSnowAmount.value = this.snowAmount;
+      wU.uMistIntensity.value = this.mistIntensity;
+      wU.uRainIntensity.value = this.rainIntensity;
+      wU.uWeatherTime.value = this._weatherTime;
+      wU.uLightning.value = this._lightningFlash;
+
+      // Sync sky/fog atmosphere gently
+      if (this._sceneRef && !isDist && !inHouse) {
+        const sky = new THREE.Color(this._outsideSkyColor || 0x87ceeb);
+        const stormTint = new THREE.Color(0x4a5b73);
+        const mistTint = new THREE.Color(0xeef4f8);
+        const snowTint = new THREE.Color(0xdbe6f0);
+        const fMix = mode === "storm" ? 0.58 : (mode === "snow" ? 0.68 : (mode === "rain" ? 0.42 : (mode === "mist" ? 0.72 : 0.0)));
+        if (fMix > 0.01) sky.lerp(mode === "snow" ? snowTint : (mode === "mist" ? mistTint : stormTint), fMix);
+        if (this._lightningFlash > 0.02) sky.lerp(new THREE.Color(0xdbeafe), this._lightningFlash * 0.55);
+        this._sceneRef.background = sky;
+        if (this._sceneRef.fog) {
+          this._sceneRef.fog.color.copy(sky);
+          this._sceneRef.fog.density = mode === "mist" ? 0.022 : (mode === "storm" ? 0.015 : (mode === "snow" ? 0.013 : (mode === "rain" ? 0.012 : 0.007)));
+        }
+      }
+
+      // Update White Smoke / Mist Fog Batch (1 DrawCall)
+      if (this._mistBatch && this._mistGeomData) {
+        const showMist = this.mistIntensity > 0.01 && !inHouse && !inBat && !isDist;
+        this._mistBatch.visible = showMist;
+        if (showMist && this.playerPos) {
+          const { count, pos, geo } = this._mistGeomData;
+          const px = this.playerPos.x;
+          const pz = this.playerPos.z;
+          const spanX = 32.0, spanZ = 24.0;
+          for (let i = 0; i < count; i++) {
+            const pOff = i * 12;
+            const h1 = this._wHash2(i, 4, 13.0);
+            const h2 = this._wHash2(i, 5, 29.0);
+            const h3 = this._wHash2(i, 6, 47.0);
+            const drift = this._weatherTime * (0.45 + h3 * 0.35);
+            const rawX = (h1 - 0.5) * spanX + drift;
+            const rawZ = (h2 - 0.5) * spanZ;
+            const wx = px + ((((rawX) % spanX) + spanX * 1.5) % spanX - spanX * 0.5);
+            const wz = pz + ((((rawZ) % spanZ) + spanZ * 1.5) % spanZ - spanZ * 0.5);
+            const wy = 0.28 + h3 * 1.15;
+            const hw = 4.2 + h1 * 2.4;
+            const hd = 3.2 + h2 * 1.8;
+
+            pos[pOff]     = wx - hw; pos[pOff + 1]  = wy; pos[pOff + 2]  = wz - hd;
+            pos[pOff + 3] = wx + hw; pos[pOff + 4]  = wy; pos[pOff + 5]  = wz - hd;
+            pos[pOff + 6] = wx + hw; pos[pOff + 7]  = wy + 0.55; pos[pOff + 8]  = wz + hd;
+            pos[pOff + 9] = wx - hw; pos[pOff + 10] = wy + 0.55; pos[pOff + 11] = wz + hd;
+          }
+          geo.attributes.position.needsUpdate = true;
+        }
+      }
+
+      // Update DrawCall #1: 360-streak RainBatch (Rain/Storm streaks OR pure white Snowflakes)
+      if (this._rainBatch && this._rainGeomData) {
+        const showRain = this.rainIntensity > 0.01 && !inHouse && !inBat && !isDist;
+        this._rainBatch.visible = showRain;
+        if (showRain && this.playerPos) {
+          const { count, pos, col, geo } = this._rainGeomData;
+          const isSnow = mode === "snow";
+          const activeCount = Math.max(60, Math.round(count * Math.min(1.0, this.rainIntensity * 1.05)));
+          const px = this.playerPos.x;
+          const pz = this.playerPos.z;
+          const spanX = 28.0, spanZ = 22.0, topY = 14.5;
+          const fallSpeed = isSnow ? 2.6 : (mode === "storm" ? 21.0 : 15.5);
+          const slantX = isSnow ? 0.0 : (mode === "storm" ? -0.34 : -0.18);
+          const streakLen = isSnow ? 0.11 : (mode === "storm" ? 1.45 : 1.12);
+          const halfW = isSnow ? 0.055 : 0.022;
+          const aHead = (isSnow ? 0.96 : (mode === "storm" ? 0.72 : 0.56)) * this.rainIntensity;
+          const aTail = isSnow ? aHead * 0.88 : aHead * 0.16;
+
+          for (let i = 0; i < count; i++) {
+            const pOff = i * 12;
+            const cOff = i * 16;
+            if (i >= activeCount) {
+              for (let k = 0; k < 12; k++) pos[pOff + k] = 0;
+              for (let k = 0; k < 16; k++) col[cOff + k] = 0;
+              continue;
+            }
+            const h1 = this._wHash2(i, 1, 7.0);
+            const h2 = this._wHash2(i, 2, 19.0);
+            const h3 = this._wHash2(i, 3, 31.0);
+            const speed = fallSpeed * (0.85 + h3 * 0.35);
+            const cy = topY - (((this._weatherTime * speed + h3 * topY) % topY));
+            const driftX = isSnow ? Math.sin(this._weatherTime * 1.6 + h1 * 12.56) * 0.65 : slantX * (topY - cy);
+            const rawX = (h1 - 0.5) * spanX + driftX;
+            const rawZ = (h2 - 0.5) * spanZ;
+            const wx = px + ((((rawX) % spanX) + spanX * 1.5) % spanX - spanX * 0.5);
+            const wz = pz + ((((rawZ) % spanZ) + spanZ * 1.5) % spanZ - spanZ * 0.5);
+            const tx = wx - slantX * streakLen;
+            const ty = cy + streakLen;
+
+            pos[pOff]     = wx - halfW; pos[pOff + 1]  = cy; pos[pOff + 2]  = wz;
+            pos[pOff + 3] = wx + halfW; pos[pOff + 4]  = cy; pos[pOff + 5]  = wz;
+            pos[pOff + 6] = tx + halfW; pos[pOff + 7]  = ty; pos[pOff + 8]  = wz;
+            pos[pOff + 9] = tx - halfW; pos[pOff + 10] = ty; pos[pOff + 11] = wz;
+
+            if (isSnow) {
+              // Pure white snow flakes
+              col[cOff]     = 1.0;  col[cOff + 1]  = 1.0;  col[cOff + 2]  = 1.0;  col[cOff + 3]  = aHead;
+              col[cOff + 4] = 1.0;  col[cOff + 5]  = 1.0;  col[cOff + 6]  = 1.0;  col[cOff + 7]  = aHead;
+              col[cOff + 8] = 0.96; col[cOff + 9]  = 0.98; col[cOff + 10] = 1.0;  col[cOff + 11] = aTail;
+              col[cOff + 12]= 0.96; col[cOff + 13] = 0.98; col[cOff + 14] = 1.0;  col[cOff + 15] = aTail;
+            } else {
+              col[cOff]     = 0.86; col[cOff + 1]  = 0.94; col[cOff + 2]  = 1.0;  col[cOff + 3]  = aHead;
+              col[cOff + 4] = 0.86; col[cOff + 5]  = 0.94; col[cOff + 6]  = 1.0;  col[cOff + 7]  = aHead;
+              col[cOff + 8] = 0.78; col[cOff + 9]  = 0.88; col[cOff + 10] = 0.98; col[cOff + 11] = aTail;
+              col[cOff + 12]= 0.78; col[cOff + 13] = 0.88; col[cOff + 14] = 0.98; col[cOff + 15] = aTail;
+            }
+          }
+          geo.attributes.position.needsUpdate = true;
+          geo.attributes.color.needsUpdate = true;
+        }
+      }
+
+      // Update DrawCall #2: 72 Double-Ring Ripples with 4 probes
+      if (this._rippleBatch && this._rippleGeomData && Array.isArray(this._ripplePool)) {
+        const showRipples = !inHouse && !inBat && !isDist && (this.rainIntensity > 0.05 || this.wetness > 0.18);
+        const { count, pos, prog, alpha, geo } = this._rippleGeomData;
+        const pool = this._ripplePool;
+        let anyActive = false;
+
+        if (showRipples && this.playerPos && this.rainIntensity > 0.05 && mode !== "snow") {
+          const spawnAttempts = mode === "storm" ? 4 : 2;
+          for (let a = 0; a < spawnAttempts; a++) {
+            const slot = pool.find(s => !s.active);
+            if (!slot) break;
+            const rx = this.playerPos.x + (Math.random() - 0.5) * 24.0;
+            const rz = this.playerPos.z + (Math.random() - 0.5) * 18.0;
+            const probe = this._canEmitRippleAt(rx, rz);
+            if (probe.ok) {
+              slot.active = true;
+              slot.x = rx;
+              slot.z = rz;
+              slot.age = 0.0;
+              slot.life = 0.58 + Math.random() * 0.28;
+              slot.maxR = probe.isLake ? (0.34 + Math.random() * 0.16) : (0.24 + Math.random() * 0.12);
+              slot.isLake = probe.isLake;
+            }
+          }
+        }
+
+        for (let i = 0; i < count; i++) {
+          const s = pool[i];
+          const pOff = i * 12;
+          const vOff = i * 4;
+          if (!s.active || inHouse || inBat || isDist) {
+            for (let k = 0; k < 4; k++) alpha[vOff + k] = 0.0;
+            continue;
+          }
+          s.age += dt;
+          if (s.age >= s.life) {
+            s.active = false;
+            for (let k = 0; k < 4; k++) alpha[vOff + k] = 0.0;
+            continue;
+          }
+          anyActive = true;
+          const t = s.age / s.life;
+          const fade = (1.0 - t) * (s.isLake ? 0.65 : 0.78);
+          const y = s.isLake ? 0.026 : 0.014;
+          const r = s.maxR;
+          pos[pOff]     = s.x - r; pos[pOff + 1]  = y; pos[pOff + 2]  = s.z - r;
+          pos[pOff + 3] = s.x + r; pos[pOff + 4]  = y; pos[pOff + 5]  = s.z - r;
+          pos[pOff + 6] = s.x + r; pos[pOff + 7]  = y; pos[pOff + 8]  = s.z + r;
+          pos[pOff + 9] = s.x - r; pos[pOff + 10] = y; pos[pOff + 11] = s.z + r;
+          for (let k = 0; k < 4; k++) {
+            prog[vOff + k] = t;
+            alpha[vOff + k] = fade;
+          }
+        }
+        this._rippleBatch.visible = anyActive;
+        if (anyActive) {
+          geo.attributes.position.needsUpdate = true;
+          geo.attributes.aProg.needsUpdate = true;
+          geo.attributes.aAlpha.needsUpdate = true;
+        }
+      }
+
+      const hw = typeof document !== "undefined" ? document.getElementById("hudWetnessVal") : null;
+      if (hw) {
+        if (mode === "snow" || (this.snowAmount || 0) > (this.wetness || 0)) {
+          hw.textContent = `❄️ ${Math.round((this.snowAmount || 0) * 100)}%`;
+        } else {
+          hw.textContent = `💧 ${Math.round((this.wetness || 0) * 100)}%`;
+        }
+      }
+    },
+
+    _applyWetGroundShader(mat, opts) {
+      if (!mat || mat._wetGroundShaded) return mat;
+      mat._wetGroundShaded = true;
+      const curved = !!(opts && opts.curved);
       if (!this._acUniforms) {
         this._acUniforms = { uPlayerZ: { value: 0 }, uAcCurve: { value: 0.011 } };
       }
       const acU = this._acUniforms;
+      const wU = this._ensureWeatherUniforms();
       mat.onBeforeCompile = (shader) => {
         shader.uniforms.uAcPlayerZ = acU.uPlayerZ;
         shader.uniforms.uAcCurve = acU.uAcCurve;
-        shader.vertexShader =
-          "uniform float uAcPlayerZ;\nuniform float uAcCurve;\n" +
-          shader.vertexShader.replace(
+        shader.uniforms.uWetness = wU.uWetness;
+        shader.uniforms.uSnowAmount = wU.uSnowAmount;
+        shader.uniforms.uWeatherTime = wU.uWeatherTime;
+        shader.uniforms.uNightFactor = wU.uNightFactor;
+        shader.uniforms.uSunsetFactor = wU.uSunsetFactor;
+        shader.uniforms.uLightning = wU.uLightning;
+        shader.uniforms.uSeed = wU.uSeed;
+        shader.uniforms.uHouseRect = wU.uHouseRect;
+        shader.uniforms.uLakeRect = wU.uLakeRect;
+        shader.uniforms.uBridgeRect = wU.uBridgeRect;
+        shader.uniforms.uLamp0 = wU.uLamp0;
+        shader.uniforms.uLamp1 = wU.uLamp1;
+        shader.uniforms.uLamp2 = wU.uLamp2;
+        shader.uniforms.uLamp3 = wU.uLamp3;
+        shader.uniforms.uLamp4 = wU.uLamp4;
+
+        let vs = "varying vec3 vWetWorld;\n";
+        if (curved) vs = "uniform float uAcPlayerZ;\nuniform float uAcCurve;\n" + vs;
+        vs += shader.vertexShader;
+        if (curved) {
+          vs = vs.replace(
             "#include <project_vertex>",
             `vec4 acWorldPos = modelMatrix * vec4( transformed, 1.0 );
+            vWetWorld = acWorldPos.xyz;
             float acDz = acWorldPos.z - uAcPlayerZ;
             acWorldPos.y -= uAcCurve * acDz * acDz;
             vec4 mvPosition = viewMatrix * acWorldPos;
             gl_Position = projectionMatrix * mvPosition;`
           );
+        } else {
+          vs = vs.replace(
+            "#include <worldpos_vertex>",
+            "#include <worldpos_vertex>\nvWetWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;"
+          );
+        }
+        shader.vertexShader = vs;
+
+        const wetHelpers = `
+          varying vec3 vWetWorld;
+          uniform float uWetness;
+          uniform float uSnowAmount;
+          uniform float uWeatherTime;
+          uniform float uNightFactor;
+          uniform float uSunsetFactor;
+          uniform float uLightning;
+          uniform float uSeed;
+          uniform vec4 uHouseRect;
+          uniform vec4 uLakeRect;
+          uniform vec4 uBridgeRect;
+          uniform vec2 uLamp0;
+          uniform vec2 uLamp1;
+          uniform vec2 uLamp2;
+          uniform vec2 uLamp3;
+          uniform vec2 uLamp4;
+
+          float wHash2(vec2 p, float seed) {
+            return fract(sin(dot(p, vec2(127.1, 311.7)) + seed * 74.7) * 43758.5453123);
+          }
+          float wValueNoise(vec2 p, float seed) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            float a = wHash2(i, seed);
+            float b = wHash2(i + vec2(1.0, 0.0), seed);
+            float c = wHash2(i + vec2(0.0, 1.0), seed);
+            float d = wHash2(i + vec2(1.0, 1.0), seed);
+            return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+          }
+          float puddleNoise(vec2 p, float seed) {
+            return 0.72 * wValueNoise(p * 0.32, seed)
+                 + 0.28 * wValueNoise(p * 0.79, seed + 17.0);
+          }
+        `;
+
+        shader.fragmentShader = wetHelpers + shader.fragmentShader.replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+          vec2 wp = vWetWorld.xz;
+          float inHouse = step(uHouseRect.x, wp.x) * step(wp.x, uHouseRect.y) * step(uHouseRect.z, wp.y) * step(wp.y, uHouseRect.w);
+          float inLake = step(uLakeRect.x, wp.x) * step(wp.x, uLakeRect.y) * step(uLakeRect.z, wp.y) * step(wp.y, uLakeRect.w);
+          float inBridge = step(uBridgeRect.x, wp.x) * step(wp.x, uBridgeRect.y) * step(uBridgeRect.z, wp.y) * step(wp.y, uBridgeRect.w);
+          float allowPuddle = 1.0 - clamp(inHouse + inLake + inBridge, 0.0, 1.0);
+
+          if (uWetness > 0.005) {
+            // Layer 1: Cool damp darkening
+            vec3 damp = diffuseColor.rgb * mix(vec3(1.0), vec3(0.90, 0.87, 0.91), uWetness);
+
+            // Layer 2: Homologous puddle noise
+            float level = mix(0.26, 0.51, clamp(uWetness, 0.0, 1.0));
+            float n = 1.0 - puddleNoise(wp, uSeed);
+            float puddle = smoothstep(1.0 - level - 0.06, 1.0 - level + 0.08, n) * allowPuddle * smoothstep(0.04, 0.24, uWetness);
+
+            // Layer 3: Rim highlight (0.12) + horizontal wave reflection + warm lamp glow
+            float edge = clamp((0.12 - puddle) * 8.0, 0.0, 1.0) * step(0.005, puddle);
+            vec2 qp = floor(wp * 16.0) / 16.0;
+            float wave = floor(sin(qp.y * 13.0 + uWeatherTime * 2.2) * 0.7 + sin(qp.x * 6.0 - uWeatherTime * 1.4) * 0.45 + 0.5);
+            vec3 skyRefl = mix(vec3(0.18, 0.34, 0.46), vec3(0.10, 0.16, 0.28), uNightFactor);
+            skyRefl = mix(skyRefl, vec3(0.36, 0.30, 0.42), uSunsetFactor * 0.5);
+            skyRefl += vec3(0.04, 0.06, 0.09) * max(0.0, wave);
+            skyRefl += vec3(0.24, 0.30, 0.38) * uLightning;
+
+            float lampAlpha = max(0.25, uNightFactor * 0.95 + uSunsetFactor * 0.55);
+            float dL = min(min(length(wp - uLamp0), length(wp - uLamp1)), min(min(length(wp - uLamp2), length(wp - uLamp3)), length(wp - uLamp4)));
+            float lampGlow = smoothstep(3.4, 0.35, dL) * lampAlpha;
+            vec3 poolCol = mix(skyRefl, vec3(0.95, 0.72, 0.36) * 0.9, lampGlow * 0.72);
+
+            diffuseColor.rgb = mix(damp, poolCol + edge * 0.08, puddle * 0.82);
+          }
+
+          if (uSnowAmount > 0.005) {
+            float sn = puddleNoise(wp, uSeed + 33.0);
+            float snowThreshold = mix(0.92, 0.04, clamp(uSnowAmount, 0.0, 1.0));
+            float snowCov = smoothstep(snowThreshold - 0.14, snowThreshold + 0.10, sn) * allowPuddle;
+            vec3 snowWhite = mix(vec3(0.92, 0.96, 1.0), vec3(1.0, 1.0, 1.0), smoothstep(0.35, 0.75, sn));
+            diffuseColor.rgb = mix(diffuseColor.rgb, snowWhite, snowCov * 0.94);
+          }`
+        );
       };
-      mat.customProgramCacheKey = () => "ac_curve_v1";
+      mat.customProgramCacheKey = () => curved ? "ac_wet_ground_v1" : "wet_ground_v1";
+      mat.needsUpdate = true;
+      return mat;
+    },
+
+    _applyAnimalCrossingCurve(mat) {
+      return this._applyWetGroundShader(mat, { curved: true });
+    },
+
+    _applyLakeWaterShader(mat, maskTex) {
+      if (!mat || mat._lakeWaterShaded) return mat;
+      mat._lakeWaterShaded = true;
+      if (!this._acUniforms) {
+        this._acUniforms = { uPlayerZ: { value: 0 }, uAcCurve: { value: 0.011 } };
+      }
+      if (!this._northLakeWaterUniforms) {
+        this._northLakeWaterUniforms = { uWaterTime: { value: 0 }, uLakeMask: { value: null }, uHasMask: { value: 0 } };
+      }
+      this._northLakeWaterUniforms.uLakeMask.value = maskTex || null;
+      this._northLakeWaterUniforms.uHasMask.value = maskTex ? 1.0 : 0.0;
+      const acU = this._acUniforms;
+      const wU = this._northLakeWaterUniforms;
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uAcPlayerZ = acU.uPlayerZ;
+        shader.uniforms.uAcCurve = acU.uAcCurve;
+        shader.uniforms.uWaterTime = wU.uWaterTime;
+        shader.uniforms.uLakeMask = wU.uLakeMask;
+        shader.uniforms.uHasMask = wU.uHasMask;
+        shader.vertexShader =
+          "uniform float uAcPlayerZ;\nuniform float uAcCurve;\nvarying vec2 vLakeUv;\n" +
+          shader.vertexShader
+            .replace(
+              "#include <uv_vertex>",
+              "#include <uv_vertex>\nvLakeUv = uv;"
+            )
+            .replace(
+              "#include <project_vertex>",
+              `vec4 acWorldPos = modelMatrix * vec4( transformed, 1.0 );
+              float acDz = acWorldPos.z - uAcPlayerZ;
+              acWorldPos.y -= uAcCurve * acDz * acDz;
+              vec4 mvPosition = viewMatrix * acWorldPos;
+              gl_Position = projectionMatrix * mvPosition;`
+            );
+        shader.fragmentShader =
+          "uniform float uWaterTime;\nuniform sampler2D uLakeMask;\nuniform float uHasMask;\nvarying vec2 vLakeUv;\n" +
+          shader.fragmentShader.replace(
+            "#include <map_fragment>",
+            `#include <map_fragment>
+            float lwMask = (uHasMask > 0.5) ? texture2D(uLakeMask, vLakeUv).r : 1.0;
+            if (lwMask < 0.02) discard;
+            vec2 lwRes = vec2(360.0, 340.0);
+            vec2 lwCell = floor(vLakeUv * lwRes);
+            vec2 lwP = lwCell / lwRes;
+            vec3 lwDeep = vec3(0.227, 0.490, 0.549);
+            vec3 lwMid = vec3(0.294, 0.588, 0.651);
+            vec3 lwShallow = vec3(0.408, 0.690, 0.671);
+            vec3 lwFoam = vec3(0.840, 0.975, 0.985);
+            vec3 lwCol = mix(lwShallow, lwMid, smoothstep(0.05, 0.34, lwP.y));
+            lwCol = mix(lwCol, lwDeep, smoothstep(0.34, 0.56, lwP.y));
+            float lwT = floor(uWaterTime * 12.0) / 12.0;
+            float lwW1 = sin(lwP.x * 68.0 + lwT * 1.9 + cos(lwP.y * 46.0 - lwT * 1.4) * 1.6);
+            float lwW2 = sin(lwP.x * 36.0 - lwT * 1.3 + sin(lwP.y * 58.0 + lwT * 1.7) * 1.8);
+            float lwCaustic = (lwW1 + lwW2) * 0.5;
+            if (lwCaustic < -0.45) lwCol *= 0.89;
+            if (lwCaustic > 0.52) lwCol = mix(lwCol, lwShallow * 1.15, 0.52);
+            if (lwCaustic > 0.83) lwCol = mix(lwCol, lwFoam, 0.70);
+
+            float lwHash = fract(sin(dot(lwCell, vec2(127.1, 311.7))) * 43758.5453);
+            float lwTwinkle = step(0.988, lwHash) * step(0.45, sin(lwT * 3.2 + lwHash * 62.83));
+            lwCol = mix(lwCol, lwFoam, lwTwinkle * 0.80);
+            diffuseColor.rgb = lwCol;
+            diffuseColor.a = lwMask;`
+          );
+      };
+      mat.customProgramCacheKey = () => "ac_lake_water_v2";
       mat.needsUpdate = true;
       return mat;
     },
@@ -1697,6 +2596,135 @@
             : "px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-semibold transition-colors";
         }
       }
+    },
+
+    _applyBattleAAShader(mat) {
+      if (!mat || mat.userData._hasBattleAAShader) return mat;
+      mat.userData._hasBattleAAShader = true;
+      mat.userData.uBattleAA = { value: 0.0 };
+      mat.userData.uTexSize = { value: new THREE.Vector2(96, 96) };
+      mat.extensions = Object.assign({}, mat.extensions || {}, { derivatives: true });
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uBattleAA = mat.userData.uBattleAA;
+        shader.uniforms.uTexSize = mat.userData.uTexSize;
+        shader.fragmentShader =
+          "uniform float uBattleAA;\nuniform vec2 uTexSize;\n" +
+          shader.fragmentShader.replace(
+            "#include <map_fragment>",
+            `#ifdef USE_MAP
+              vec2 aaSampleUv = vUv;
+              if (uBattleAA > 0.5 && uTexSize.x > 1.0 && uTexSize.y > 1.0) {
+                vec2 uvTex = vUv * uTexSize;
+                vec2 seam = floor(uvTex + 0.5);
+                vec2 dudv = max(abs(dFdx(uvTex)) + abs(dFdy(uvTex)), vec2(0.0001));
+                vec2 offset = clamp((uvTex - seam) / dudv, -0.5, 0.5);
+                aaSampleUv = (seam + offset) / uTexSize;
+              }
+              vec4 texelColor = texture2D( map, aaSampleUv );
+              texelColor = mapTexelToLinear( texelColor );
+              diffuseColor *= texelColor;
+            #endif`
+          );
+      };
+      mat.customProgramCacheKey = () => "battle_pixel_aa_v1";
+      mat.needsUpdate = true;
+      return mat;
+    },
+
+    _syncBattleAAVisuals() {
+      if (typeof THREE === "undefined") return;
+      const inBattle = !!(this.battleState && this.battleState.active);
+      const active = !!(this.battleAntiAliasMode && inBattle);
+      const applyTo = (mesh, mat, origAlpha, origTilt) => {
+        if (!mat) return;
+        if (active) this._applyBattleAAShader(mat);
+        const tex = mat.map;
+        const wantFilter = active ? THREE.LinearFilter : THREE.NearestFilter;
+        if (tex && (tex.magFilter !== wantFilter || tex.minFilter !== wantFilter)) {
+          tex.magFilter = wantFilter;
+          tex.minFilter = wantFilter;
+          tex.needsUpdate = true;
+        }
+        if (mat.userData && mat.userData.uBattleAA) {
+          mat.userData.uBattleAA.value = active ? 1.0 : 0.0;
+          if (tex && tex.image && mat.userData.uTexSize) {
+            const tw = tex.image.naturalWidth || tex.image.width || 96;
+            const th = tex.image.naturalHeight || tex.image.height || 96;
+            mat.userData.uTexSize.value.set(tw, th);
+          }
+        }
+        const wantAlpha = active ? 0.06 : origAlpha;
+        if (Math.abs(mat.alphaTest - wantAlpha) > 0.001) {
+          mat.alphaTest = wantAlpha;
+          mat.needsUpdate = true;
+        }
+        if (mesh && !inBattle) {
+          mesh.rotation.x = origTilt;
+        }
+      };
+
+      if (this.playerMesh) {
+        applyTo(this.playerMesh, this.playerMesh.material, 0.42, -0.18);
+      }
+      if (inBattle && this.battleState) {
+        const bs = this.battleState;
+        if (bs.allyObj && bs.allyObj.mesh && bs.allyObj.mat) {
+          applyTo(bs.allyObj.mesh, bs.allyObj.mat, 0.42, -0.28);
+        }
+        if (bs.enemyObj && bs.enemyObj.mesh && bs.enemyObj.mat) {
+          applyTo(bs.enemyObj.mesh, bs.enemyObj.mat, 0.42, -0.28);
+        }
+      }
+    },
+
+    setLakeWaterBackground(source) {
+      if (!this._northLakeWaterBg || !this._northLakeWaterBg.material || typeof THREE === "undefined") return false;
+      const mat = this._northLakeWaterBg.material;
+      const applyTex = (tex) => {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        if ("encoding" in tex && THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+        tex.needsUpdate = true;
+        mat.map = tex;
+        mat.color.setHex(0xffffff);
+        mat.needsUpdate = true;
+        this._northLakeWaterBgTex = tex;
+      };
+      if (typeof source === "string" && typeof Image !== "undefined") {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          const tex = new THREE.Texture(img);
+          applyTex(tex);
+        };
+        img.src = source;
+        return true;
+      } else if (source && (source.tagName === "CANVAS" || source.tagName === "IMG" || (typeof HTMLCanvasElement !== "undefined" && source instanceof HTMLCanvasElement) || (typeof HTMLImageElement !== "undefined" && source instanceof HTMLImageElement))) {
+        const tex = new THREE.Texture(source);
+        applyTex(tex);
+        return true;
+      }
+      return false;
+    },
+
+    setBattleAntiAlias(on) {
+      this.battleAntiAliasMode = !!on;
+      if (typeof document !== "undefined") {
+        const b = document.getElementById("btnBattleAA");
+        if (b) {
+          b.className = this.battleAntiAliasMode
+            ? "px-1.5 py-0.5 rounded bg-violet-600 text-white border border-violet-300/50 font-semibold transition-colors"
+            : "px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-semibold transition-colors";
+        }
+        const bo = document.getElementById("btnBattleAAOpt");
+        if (bo) {
+          bo.textContent = this.battleAntiAliasMode ? "✨ AA Batalla: ON" : "✨ AA Batalla: OFF";
+          bo.className = this.battleAntiAliasMode
+            ? "px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white border border-violet-300/50 text-xs font-bold cursor-pointer col-span-2"
+            : "px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold cursor-pointer col-span-2";
+        }
+      }
+      this._syncBattleAAVisuals();
     },
 
     _bindCameraDrag(domEl) {
@@ -2340,61 +3368,98 @@
 
 
 
-      // Detailed yellow-sandy pebble path from southern entrance (z=11.4) up toward the lake
+      // Organic blended dirt/sandstone path with mossy grass edges matching Lago Cristal's painted terrain
       let pathTex = null;
       if (typeof document !== "undefined" && typeof THREE !== "undefined") {
+        const W = 128, H = 256;
         const pc = document.createElement("canvas");
-        pc.width = 64; pc.height = 128;
+        pc.width = W; pc.height = H;
         const pctx = pc.getContext("2d");
-        pctx.fillStyle = "#d8c38c"; pctx.fillRect(0, 0, 64, 128);
-        for (let i = 0; i < 65; i++) {
-          pctx.fillStyle = i % 2 === 0 ? "#cbb277" : "#e3d09e";
-          pctx.fillRect((i * 17) % 58, (i * 29) % 120, 5 + (i % 4), 4 + (i % 4));
-        }
-        for (let i = 0; i < 150; i++) {
-          const px = 4 + (i * 19 + (i % 7) * 3) % 54;
-          const py = (i * 23 + (i % 5) * 7) % 124;
-          pctx.fillStyle = i % 3 === 0 ? "#8c7b5c" : (i % 3 === 1 ? "#a6926f" : "#6f6149");
-          pctx.fillRect(px, py, (i % 2) + 1, (i % 3 === 0) ? 2 : 1);
-        }
-        // How To Grass 4-layer border: jagged grass overhang -> dark Hue-shifted overhang -> pebbles & cast shadow on dirt
-        for (let y = 0; y < 128; y += 2) {
-          const jL = 4 + ((y * 5) % 4);
-          const jR = 4 + ((y * 7) % 4);
-          // Cast shadow + small pebbles under grass overhang
-          pctx.fillStyle = "#5c4e38";
-          pctx.fillRect(jL, y + 1, 2, 2);
-          pctx.fillRect(64 - jR - 2, y + 1, 2, 2);
-          if (y % 6 === 0) {
-            pctx.fillStyle = "#7a6b52";
-            pctx.fillRect(jL + 1, y, 2, 2);
-            pctx.fillRect(64 - jR - 3, y, 2, 2);
+        pctx.clearRect(0, 0, W, H);
+
+        // Deterministic pseudo-random helper
+        const hash = (a, b) => {
+          const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+          return n - Math.floor(n);
+        };
+
+        const imgData = pctx.createImageData(W, H);
+        const d = imgData.data;
+        for (let y = 0; y < H; y++) {
+          const vNorm = y / (H - 1);
+          // Organic gentle S-curve + natural width variation
+          const centerX = W * 0.5 + Math.sin(vNorm * Math.PI * 2.2) * 5.5 + Math.cos(vNorm * Math.PI * 4.5) * 2.5;
+          const halfW = 36 + Math.sin(vNorm * Math.PI * 3.1) * 4.5 + Math.cos(vNorm * Math.PI * 5.7) * 2.5;
+          // Smooth fade at northern tip (near signpost/lake) and southern edge
+          const endFade = Math.min(1, Math.min(y / 22, (H - 1 - y) / 14));
+          for (let x = 0; x < W; x++) {
+            const dx = Math.abs(x - centerX);
+            const wobble = (hash(Math.floor(x / 3), Math.floor(y / 3)) - 0.5) * 7.5;
+            const distNorm = (dx + wobble) / halfW;
+            if (distNorm >= 1.18 || endFade <= 0.02) continue;
+
+            let r, gC, b, a;
+            const n1 = hash(Math.floor(x / 2), Math.floor(y / 2));
+            const n2 = hash(x, y);
+
+            if (distNorm < 0.82) {
+              // Warm muted sandy dirt harmonized with Lago Cristal terrain
+              r = 178 + Math.round((n1 - 0.5) * 22);
+              gC = 160 + Math.round((n1 - 0.5) * 20);
+              b = 114 + Math.round((n1 - 0.5) * 16);
+              // Scattered organic pebbles & darker dirt patches
+              if (n2 > 0.945) { r = 108; gC = 94; b = 66; }
+              else if (n2 < 0.05) { r = 138; gC = 122; b = 84; }
+              else if (n1 > 0.82) { r -= 14; gC -= 14; b -= 12; }
+              a = Math.round(245 * endFade);
+            } else if (distNorm < 1.02) {
+              // Mossy grass & pebble transition rim
+              const edgeT = (distNorm - 0.82) / 0.20;
+              if (n1 > 0.35) {
+                r = 88 + Math.round(n2 * 18);
+                gC = 108 + Math.round(n2 * 22);
+                b = 64 + Math.round(n2 * 12);
+              } else {
+                r = 122; gC = 109; b = 77;
+              }
+              a = Math.round((1 - edgeT * 0.55) * 230 * endFade);
+            } else {
+              // Soft outer grass tufts fading into meadow
+              const outerT = (distNorm - 1.02) / 0.16;
+              r = 78 + Math.round(n2 * 16);
+              gC = 98 + Math.round(n2 * 18);
+              b = 58 + Math.round(n2 * 10);
+              a = Math.round(Math.max(0, 1 - outerT) * 145 * endFade);
+            }
+            const idx = (y * W + x) * 4;
+            d[idx] = Math.max(0, Math.min(255, r));
+            d[idx + 1] = Math.max(0, Math.min(255, gC));
+            d[idx + 2] = Math.max(0, Math.min(255, b));
+            d[idx + 3] = Math.max(0, Math.min(255, a));
           }
-          // Layer 2: Dark blue-shifted green overhang thickness
-          pctx.fillStyle = "#3f6930";
-          pctx.fillRect(0, y + 1, jL, 2);
-          pctx.fillRect(64 - jR, y + 1, jR, 2);
-          // Layer 1: Bright yellow-shifted grass blades on top
-          pctx.fillStyle = y % 4 === 0 ? "#8ec44d" : "#76ad3e";
-          pctx.fillRect(0, y, jL - 1, 2);
-          pctx.fillRect(64 - jR + 1, y, jR - 1, 2);
         }
+        pctx.putImageData(imgData, 0, 0);
+
         pathTex = new THREE.CanvasTexture(pc);
         pathTex.magFilter = THREE.NearestFilter;
-        pathTex.minFilter = THREE.NearestFilter;
-        pathTex.wrapS = THREE.RepeatWrapping;
-        pathTex.wrapT = THREE.RepeatWrapping;
-        if (pathTex.repeat) pathTex.repeat.set(1, 2);
+        pathTex.minFilter = THREE.LinearFilter;
+        pathTex.wrapS = THREE.ClampToEdgeWrapping;
+        pathTex.wrapT = THREE.ClampToEdgeWrapping;
         pathTex.needsUpdate = true;
       }
       const pathMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
         map: pathTex || null,
-        color: pathTex ? 0xffffff : 0xc2b280,
-        roughness: 0.95, metalness: 0.0
+        color: pathTex ? 0xffffff : 0xb2a072,
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        roughness: 0.96,
+        metalness: 0.0
       }));
-      const pathMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 7.6, 6, 18), pathMat);
+      const pathMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 8.2, 8, 20), pathMat);
       pathMesh.rotation.x = -Math.PI / 2;
-      pathMesh.position.set(0, 0.008, 7.8);
+      pathMesh.position.set(0, 0.008, 7.9);
       g.add(pathMesh);
 
       // Helper to add prop + hitbox specifically to Lago Cristal zone
@@ -2427,79 +3492,116 @@
         x: -2.4, z: 6.4, r: 2.1
       });
 
-      // 2. Nano Banana Circular Mini Lake + River stream on ground + Elevated 2.5D Animated Waterfall above!
+      // 2a. Shader GLSL de agua pixel-art enmascarado exactamente al recorte del lago y río (y=0.010)
+      this._northLakeWaterBg = null;
+      this._northLakeWaterBgTex = null;
+      {
+        const lakeMaskTex = assets.lake_water_mask ? this._loadB64Tex("north_lake_water_mask", assets.lake_water_mask, true) : null;
+        if (lakeMaskTex) {
+          lakeMaskTex.wrapS = THREE.ClampToEdgeWrapping;
+          lakeMaskTex.wrapT = THREE.ClampToEdgeWrapping;
+          lakeMaskTex.minFilter = THREE.LinearFilter;
+          lakeMaskTex.magFilter = THREE.LinearFilter;
+          lakeMaskTex.needsUpdate = true;
+        }
+        let waterBgMat = null;
+        if (assets.lake_water_bg) {
+          const waterBgTex = this._loadB64Tex("north_lake_water_bg", assets.lake_water_bg, true);
+          if (waterBgTex) {
+            waterBgTex.wrapS = THREE.RepeatWrapping;
+            waterBgTex.wrapT = THREE.RepeatWrapping;
+            if (waterBgTex.repeat) waterBgTex.repeat.set(3, 2.5);
+            waterBgTex.needsUpdate = true;
+          }
+          waterBgMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
+            map: waterBgTex || null,
+            alphaMap: lakeMaskTex || null,
+            transparent: true,
+            alphaTest: 0.02,
+            depthWrite: false,
+            color: 0xffffff,
+            roughness: 0.28,
+            metalness: 0.06,
+            polygonOffset: true,
+            polygonOffsetFactor: 1,
+            polygonOffsetUnits: 1,
+            side: THREE.DoubleSide
+          }));
+          this._northLakeWaterBgTex = waterBgTex;
+        } else {
+          waterBgMat = this._applyLakeWaterShader(new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            transparent: true,
+            alphaTest: 0.02,
+            depthWrite: false,
+            roughness: 0.24,
+            metalness: 0.08,
+            polygonOffset: true,
+            polygonOffsetFactor: 1,
+            polygonOffsetUnits: 1,
+            side: THREE.DoubleSide
+          }), lakeMaskTex);
+        }
+        const waterBgMesh = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 15.0, 24, 24), waterBgMat);
+        waterBgMesh.rotation.x = -Math.PI / 2;
+        waterBgMesh.position.set(0.2, 0.010, -1.2);
+        waterBgMesh.receiveShadow = true;
+        waterBgMesh.renderOrder = 1;
+        waterBgMesh.frustumCulled = false;
+        g.add(waterBgMesh);
+        this._northLakeWaterBg = waterBgMesh;
+      }
+
+      // 2b. Nano Banana Circular Mini Lake + River stream cutout overlay (transparent hole over the lake, feathered outer grass)
       if (assets.lake_waterfall_river) {
         const lwTex = this._loadB64Tex("north_lake_waterfall_river", assets.lake_waterfall_river, true);
         const lwMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
-          map: lwTex, transparent: true, alphaTest: 0.08, roughness: 0.88, metalness: 0.0, side: THREE.DoubleSide
+          map: lwTex, transparent: true, alphaTest: 0.01, depthWrite: false, roughness: 0.88, metalness: 0.0, side: THREE.DoubleSide
         }));
         const lwMesh = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 15.0, 24, 24), lwMat);
         lwMesh.rotation.x = -Math.PI / 2;
         lwMesh.position.set(0.2, 0.025, -1.2);
         lwMesh.receiveShadow = true;
+        lwMesh.renderOrder = 2;
+        lwMesh.frustumCulled = false;
         g.add(lwMesh);
       }
-      // Ground-locked 2.5D Waterfall anchored directly onto the cliff alcove (shares Animal Crossing curve with lwMesh)
-      this._northWaterfallLayers = [];
-      if (assets.waterfall_anim) {
-        const wfTex = this._loadB64Tex("north_waterfall_anim", assets.waterfall_anim, false);
-        wfTex.repeat.set(1 / 16, 1);
-        wfTex.offset.set(0, 0);
-        const wfMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
-          map: wfTex, emissive: new THREE.Color(0x38bdf8), emissiveMap: wfTex, emissiveIntensity: 0.38,
-          transparent: true, alphaTest: 0.05, depthWrite: false, roughness: 0.78, metalness: 0.0, side: THREE.DoubleSide
-        }));
-        const wfMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.2, 16, 16), wfMat);
-        wfMesh.rotation.x = -Math.PI / 2;
-        wfMesh.position.set(0.35, 0.055, -3.55);
-        g.add(wfMesh);
-        this._northWaterfallMesh = wfMesh;
-        this._northWaterfallLayers.push(wfMesh);
-
-        const mistTex = wfTex.clone ? wfTex.clone() : wfTex;
-        if (mistTex && mistTex !== wfTex) {
-          mistTex.needsUpdate = true;
-          if (wfTex.image) mistTex.image = wfTex.image;
-        }
-        const mistMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
-          map: mistTex, emissive: new THREE.Color(0x7dd3fc), emissiveMap: mistTex, emissiveIntensity: 0.32,
-          transparent: true, opacity: 0.28, alphaTest: 0.02, depthWrite: false, roughness: 0.65, side: THREE.DoubleSide
-        }));
-        const mistMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 2.8, 12, 12), mistMat);
-        mistMesh.rotation.x = -Math.PI / 2;
-        mistMesh.position.set(0.35, 0.062, -2.90);
-        g.add(mistMesh);
-        this._northWaterfallLayers.push(mistMesh);
-
-        let splashTex = null;
-        if (typeof document !== "undefined") {
-          const sc = document.createElement("canvas");
-          sc.width = 128; sc.height = 64;
-          const sg = sc.getContext("2d");
-          const gr = sg.createRadialGradient(64, 32, 4, 64, 32, 60);
-          gr.addColorStop(0, "rgba(240, 249, 255, 0.72)");
-          gr.addColorStop(0.45, "rgba(186, 230, 253, 0.35)");
-          gr.addColorStop(1, "rgba(186, 230, 253, 0)");
-          sg.fillStyle = gr;
-          sg.fillRect(0, 0, 128, 64);
-          splashTex = new THREE.CanvasTexture(sc);
-        }
-        const splashMat = this._applyAnimalCrossingCurve(new THREE.MeshBasicMaterial({
-          map: splashTex, color: 0xe0f2fe, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide
-        }));
-        const splashMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 1.8, 8, 8), splashMat);
-        splashMesh.rotation.x = -Math.PI / 2;
-        splashMesh.position.set(0.35, 0.068, -1.65);
-        g.add(splashMesh);
-        this._northSplashMesh = splashMesh;
-        this._northWaterfallAnim = { tex: wfTex, mistTex, frames: 16, lastFrame: -1 };
+      // Cordillera rocosa 2.5D expandida horizontalmente (reemplaza el peñasco anterior)
+      if (assets.lake_cliff_ridge_wide) {
+        const ridgeTex = this._loadB64Tex("north_lake_cliff_ridge_wide", assets.lake_cliff_ridge_wide, false);
+        const ridgeMat = new THREE.MeshStandardMaterial({
+          map: ridgeTex, transparent: true, alphaTest: 0.30, roughness: 0.90, metalness: 0.0, side: THREE.DoubleSide
+        });
+        this._applyPropSnowShader(ridgeMat, { texelY: 1.0 / 32.0, minV: 0.18, isGroundProp: true });
+        const ridgeW = 21.5, ridgeH = 4.8;
+        const rPivot = new THREE.Group();
+        rPivot.position.set(0.32, 0, -2.45);
+        rPivot.rotation.x = -Math.PI * 0.48;
+        const rMesh = new THREE.Mesh(new THREE.PlaneGeometry(ridgeW, ridgeH), ridgeMat);
+        rMesh.rotation.x = -0.22;
+        rMesh.position.set(0, ridgeH * 0.44, 0);
+        rMesh.castShadow = true;
+        rMesh.receiveShadow = true;
+        rMesh.renderOrder = 6;
+        rPivot.add(rMesh);
+        g.add(rPivot);
+        this.envProps.push({
+          mesh: rMesh, popPivot: rPivot, baseY: 0, curPopRot: -Math.PI * 0.48,
+          isPopped: false, mat: ridgeMat, x: 0.32, z: -2.45, w: ridgeW, h: ridgeH,
+          inNorthLake: true, noFade: true
+        });
       }
+
+      // Cascada 2.5D retirada a petición del usuario; se conserva únicamente el lago
+      this._northWaterfallLayers = [];
+      this._northWaterfallMesh = null;
+      this._northSplashMesh = null;
+      this._northWaterfallAnim = null;
 
       // Rocks inside & along the circular mini lake shoreline
       const lakeRockSpecs = [
         [0, -2.4, -1.6, 1.65, 1.45, 0.65],
         [2,  2.5, -1.2, 1.75, 1.55, 0.68],
-        [1, -2.1,  0.9, 1.55, 1.40, 0.60],
         [3,  2.2,  1.1, 1.70, 1.50, 0.65],
         [0, -3.4,  0.1, 1.50, 1.35, 0.55],
         [2,  3.4,  0.0, 1.50, 1.35, 0.55]
@@ -2511,6 +3613,7 @@
           const rMat = new THREE.MeshStandardMaterial({
             map: rTex, transparent: true, alphaTest: 0.30, roughness: 0.90, metalness: 0.0, side: THREE.DoubleSide
           });
+          this._applyPropSnowShader(rMat, { texelY: 1.0 / 32.0, minV: 0.08, isGroundProp: true });
           const rPivot = new THREE.Group();
           rPivot.position.set(rx, 0, rz);
           rPivot.rotation.x = -Math.PI * 0.48;
@@ -2562,6 +3665,7 @@
           const bMat = new THREE.MeshStandardMaterial({
             map: bTex, transparent: true, alphaTest: 0.30, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
           });
+          this._applyPropSnowShader(bMat, { texelY: 1.0 / 32.0, minV: 0.10, isGroundProp: true });
           const bPivot = new THREE.Group();
           bPivot.position.set(bx, 0, bz);
           bPivot.rotation.x = -Math.PI * 0.48;
@@ -2587,6 +3691,7 @@
         const pebMat = new THREE.MeshStandardMaterial({
           map: pebTex, transparent: true, alphaTest: 0.28, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
         });
+        this._applyPropSnowShader(pebMat, { texelY: 1.0 / 28.0, minV: 0.05, isGroundProp: true });
         [
           [-6.2, 3.6, 1.35, 1.05, 0.42], [6.4, 3.2, 1.45, 1.15, 0.45],
           [-8.4, 6.2, 1.40, 1.10, 0.44], [8.2, 6.8, 1.50, 1.15, 0.46],
@@ -2620,6 +3725,7 @@
         const logMat = new THREE.MeshStandardMaterial({
           map: logTex, transparent: true, alphaTest: 0.28, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
         });
+        this._applyPropSnowShader(logMat, { texelY: 1.0 / 28.0, minV: 0.05, isGroundProp: true });
         [
           [-8.6, 1.6, 3.1, 1.75, 1.15, 0.65],
           [ 8.4, 1.8, 3.1, 1.75, 1.15, 0.65],
@@ -2645,22 +3751,28 @@
         });
       }
 
-      // Hitbox: Circular Mini Lake border matching painted shoreline of lake_waterfall_river (x=[-4.7, 5.5], z=[-1.6, 3.0])
-      const lakeCx = 0.41, lakeCz = 0.68, lakeRx = 4.75, lakeRz = 2.25;
+      // Hitbox: Circular Mini Lake + river outlet matching painted shoreline (x=[-4.0, 5.4], z=[-1.6, 4.6])
+      const lakeCx = 0.70, lakeCz = 1.45, lakeRx = 4.65, lakeRz = 3.05;
       const lakePts = [];
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * Math.PI * 2;
         lakePts.push([lakeCx + Math.cos(a) * lakeRx, lakeCz + Math.sin(a) * lakeRz]);
       }
       zoneColliders.push({ assetId: "mini_lago_circular", template: "ELLIPSE", omegaMove: [lakePts] });
-      zoneObstacles.push({ kind: "mini_lago_circular", x: lakeCx, z: lakeCz, r: 3.0 });
-      zoneObstacles.push({ kind: "mini_lago_orilla_izq", x: -2.6, z: 0.7, r: 2.0 });
-      zoneObstacles.push({ kind: "mini_lago_orilla_der", x:  3.3, z: 0.7, r: 2.0 });
+      zoneColliders.push({
+        assetId: "mini_lago_rio",
+        template: "PRISM",
+        omegaMove: [boxPoly(-4.85, -2.05, 4.10, 5.85)]
+      });
+      zoneObstacles.push({ kind: "mini_lago_circular", x: lakeCx, z: lakeCz, r: 3.1 });
+      zoneObstacles.push({ kind: "mini_lago_orilla_izq", x: -2.5, z: 1.3, r: 2.0 });
+      zoneObstacles.push({ kind: "mini_lago_orilla_der", x:  3.6, z: 1.3, r: 2.0 });
+      zoneObstacles.push({ kind: "mini_lago_rio", x: -3.4, z: 4.9, r: 1.35 });
       this.northInteractables.push({
         id: "mini_lago_circular",
         name: "Mini Lago Circular",
         desc: "Orilla del Mini Lago Circular — El agua refleja la cascada.",
-        x: lakeCx, z: lakeCz, r: 5.45
+        x: lakeCx, z: lakeCz, r: 5.85
       });
 
       // Hitbox: Invisible wall across entire northern rocky cliff & waterfall alcove (prevents walking onto cliff rocks)
@@ -2997,6 +4109,8 @@
       if (!this._acUniforms) this._acUniforms = { uPlayerZ: { value: 0 }, uAcCurve: { value: 0.011 } };
       this._acUniforms.uPlayerZ.value = 0;
       this._northWaterfallAnim = null;
+      this._northLakeWaterBg = null;
+      this._northLakeWaterBgTex = null;
       this.northLakeActive = false;
       this.setCameraFreeLook(false);
       this._zoneTransitionCd = 0;
@@ -3020,6 +4134,7 @@
       }
       this.lanternLights = [];
       this.battleState = null;
+      this._syncBattleAAVisuals();
       if (!this.playerPos) this.playerPos = new THREE.Vector3(0, 0, 2.5);
       else this.playerPos.set(0, 0, 2.5);
       this.playerDir = 0;
@@ -3073,23 +4188,21 @@
         outerTex.wrapT = THREE.RepeatWrapping;
         if (outerTex.repeat) outerTex.repeat.set(16, 16);
       }
-      const outerFloor = new THREE.Mesh(
-        new THREE.PlaneGeometry(110, 110),
-        new THREE.MeshStandardMaterial({
-          map: outerTex || null,
-          color: outerTex ? 0x98c47a : (zone.isDistortion ? 0x2e1065 : (zone.id === "mtmoon" ? 0x4b5563 : 0x6ab547)),
-          roughness: 0.98, metalness: 0.0
-        })
-      );
+      const outerFloorMat = new THREE.MeshStandardMaterial({
+        map: outerTex || null,
+        color: outerTex ? 0x98c47a : (zone.isDistortion ? 0x2e1065 : (zone.id === "mtmoon" ? 0x4b5563 : 0x6ab547)),
+        roughness: 0.98, metalness: 0.0
+      });
+      if (!zone.isDistortion) this._applyWetGroundShader(outerFloorMat, { curved: false });
+      const outerFloor = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), outerFloorMat);
       outerFloor.rotation.x = -Math.PI / 2;
       outerFloor.position.y = -0.02;
       this.exteriorGroup.add(outerFloor);
 
       const groundTex = this.createFarmGroundTexture(zone, pal, rand);
-      const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(76, 76),
-        new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.96, metalness: 0.0 })
-      );
+      const floorMat = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.96, metalness: 0.0 });
+      if (!zone.isDistortion) this._applyWetGroundShader(floorMat, { curved: false });
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(76, 76), floorMat);
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       this.exteriorGroup.add(floor);
@@ -3100,14 +4213,16 @@
         palletMapTex.generateMipmaps = false;
         palletMapTex.minFilter = THREE.LinearFilter;
         palletMapTex.magFilter = THREE.NearestFilter;
+        const palletMat = new THREE.MeshStandardMaterial({
+          map: palletMapTex,
+          transparent: true,
+          roughness: 0.96,
+          metalness: 0.0
+        });
+        this._applyWetGroundShader(palletMat, { curved: false });
         const palletFloor = new THREE.Mesh(
           new THREE.PlaneGeometry(44, 44),
-          new THREE.MeshStandardMaterial({
-            map: palletMapTex,
-            transparent: true,
-            roughness: 0.96,
-            metalness: 0.0
-          })
+          palletMat
         );
         palletFloor.rotation.x = -Math.PI / 2;
         palletFloor.position.set(2.0, 0.005, 1.5);
@@ -3202,6 +4317,7 @@
         const bMat = new THREE.MeshStandardMaterial({
           transparent: true, alphaTest: 0.35, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
         });
+        this._applyPropSnowShader(bMat, { texelY: 1.0 / 64.0, minV: 0.28 });
         const gGroup = new THREE.Group();
         const bMesh1 = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 2.2), bMat);
         bMesh1.position.y = 1.0;
@@ -3279,6 +4395,8 @@
       this.playerShadow.position.set(this.playerPos.x, 0.03, this.playerPos.z);
       worldGroup.add(this.playerShadow);
 
+      this._buildWeatherBatches(worldGroup);
+      this._syncWeatherUI();
       this._applySunLighting();
 
       this._camCurPos = new THREE.Vector3(this.playerPos.x, 12.2, this.playerPos.z + 11.2);
@@ -3383,16 +4501,30 @@
           c.width = fw; c.height = fh;
           const ctx = c.getContext("2d");
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(img, 0, 0, fw, fh, 0, 0, fw, fh);
-          const idata = ctx.getImageData(0, 0, fw, fh).data;
-          let maxY = fh - 1, found = false;
-          for (let y = fh - 1; y >= 0 && !found; y--) {
-            for (let x = 0; x < fw; x++) {
-              if (idata[(y * fw + x) * 4 + 3] > 20) { maxY = y; found = true; break; }
+          let globalMaxY = 0;
+          let foundAny = false;
+          const stepF = frames > 16 ? 2 : 1;
+          for (let fi = 0; fi < frames; fi += stepF) {
+            ctx.clearRect(0, 0, fw, fh);
+            ctx.drawImage(img, fi * fw, 0, fw, fh, 0, 0, fw, fh);
+            const idata = ctx.getImageData(0, 0, fw, fh).data;
+            for (let y = fh - 1; y >= 0; y--) {
+              let rowHit = false;
+              for (let x = 0; x < fw; x++) {
+                if (idata[(y * fw + x) * 4 + 3] > 20) { rowHit = true; break; }
+              }
+              if (rowHit) {
+                if (!foundAny || y > globalMaxY) globalMaxY = y;
+                foundAny = true;
+                break;
+              }
             }
           }
-          const emptyBottom = (fh - 1 - maxY) / fh;
-          mesh.position.y = 0.875 - emptyBottom * 1.75 + 0.04;
+          if (foundAny) {
+            const emptyBottom = (fh - 1 - globalMaxY) / fh;
+            const tiltCos = Math.cos(0.28);
+            mesh.position.y = Math.max(0.32, (0.875 - emptyBottom * 1.75) * tiltCos + 0.08);
+          }
         } catch (_) {}
 
         const tex = new THREE.Texture(img);
@@ -3406,6 +4538,7 @@
         anim.frames = frames;
         mat.map = tex;
         mat.needsUpdate = true;
+        if (this.battleState && this.battleState.active) this._syncBattleAAVisuals();
       };
 
       if (animImg) {
@@ -3489,22 +4622,26 @@
 
       // Biome ground circles added SEPARATELY on stageGroup so they stay fixed on the ground during attacks!
       const allyCircle = this._makeBiomeCircle(biomeInfo);
-      allyCircle.position.set(-2.05, 0.018, 0.78);
-      allyCircle.scale.set(1.28, 1.28, 1);
+      allyCircle.position.set(-2.50, 0.018, 0.15);
+      allyCircle.scale.set(1.42, 1.42, 1);
       stageGroup.add(allyCircle);
 
       const enemyCircle = this._makeBiomeCircle(biomeInfo);
-      enemyCircle.position.set(3.95, 0.018, -2.55);
+      enemyCircle.position.set(4.75, 0.018, -1.45);
+      enemyCircle.scale.set(1.22, 1.22, 1);
       stageGroup.add(enemyCircle);
 
       const allyId = allyMember ? allyMember.id : 1;
       const allyObj = this._makePokemonPlane(allyId, true, biomeInfo);
-      allyObj.group.position.set(-2.05, 0, 0.78);
-      allyObj.group.scale.set(1.45, 1.45, 1.45);
+      allyObj.baseScale = 1.65;
+      allyObj.group.position.set(-2.50, 0, 0.15);
+      allyObj.group.scale.set(1.65, 1.65, 1.65);
       stageGroup.add(allyObj.group);
 
       const enemyObj = this._makePokemonPlane(enemyPoke ? enemyPoke.id : 16, false, biomeInfo);
-      enemyObj.group.position.set(3.95, 0, -2.55);
+      enemyObj.baseScale = 1.32;
+      enemyObj.group.position.set(4.75, 0, -1.45);
+      enemyObj.group.scale.set(1.32, 1.32, 1.32);
       stageGroup.add(enemyObj.group);
 
       worldGroup.add(stageGroup);
@@ -3518,11 +4655,18 @@
       const fistCols = assets.dawn_battle_fist_cols || 5;
       const fistRows = assets.dawn_battle_fist_rows || 4;
       if (this.playerMesh) {
-        this.playerMesh.position.set(cx - 4.15, 1.12, cz + 1.15);
         this.playerMesh.scale.set(1, 1, 1);
+        this.playerMesh.rotation.set(-0.18, 0, 0);
+        this.playerMesh.position.set(cx - 4.75, 1.18, cz + 0.55);
+        this.playerMesh.scale.set(1.16, 1.16, 1.16);
         this.playerMesh.rotation.z = 0;
-        if (this.playerShadow) this.playerShadow.position.set(cx - 4.15, 0.03, cz + 1.15);
-        if (this._dawnCheerTex) {
+        if (this.playerShadow) this.playerShadow.position.set(cx - 4.75, 0.03, cz + 0.55);
+        const isLucasChar = this._latestCtx && this._latestCtx.state && this._latestCtx.state.characterId === "lucas";
+        if (isLucasChar && this._lucasBattleTex) {
+          this.playerMesh.material.map = this._lucasBattleTex;
+          this._lucasBattleTex.offset.set(0, 3 / 4);
+          this.playerMesh.material.needsUpdate = true;
+        } else if (this._dawnCheerTex) {
           this.playerMesh.material.map = this._dawnCheerTex;
           this._dawnCheerTex.offset.set(0, 1 - 1 / cheerRows);
           this.playerMesh.material.needsUpdate = true;
@@ -3535,13 +4679,13 @@
 
       // Hide any bushes/props blocking the ally/enemy Pokémon or camera corridor during battle
       const hiddenItems = [];
-      const axW = cx - 1.75, azW = cz + 0.65;
-      const exW = cx + 3.95, ezW = cz - 2.55;
+      const axW = cx - 2.50, azW = cz + 0.15;
+      const exW = cx + 4.75, ezW = cz - 1.45;
       const isBlocking = (px, pz, r = 0) => {
         if (Math.hypot(px - axW, pz - azW) < 2.8 + r) return true;
         if (Math.hypot(px - exW, pz - ezW) < 3.2 + r) return true;
         // Corridor between camera (cx - 2.6, cz + 9.2) and enemy (exW, ezW)
-        if (px > cx - 5.6 && px < exW + 2.2 && pz > ezW - 1.2 && pz < cz + 4.8) return true;
+        if (px > cx - 7.2 && px < exW + 2.2 && pz > ezW - 1.2 && pz < cz + 4.8) return true;
         return false;
       };
       if (Array.isArray(this.envProps)) {
@@ -3566,6 +4710,14 @@
 
       this.battleState = {
         active: true, stageGroup, cx, cz, allyObj, enemyObj, allyAnim: null, enemyAnim: null, hiddenItems,
+        lucasBattleAnim: {
+          phase: "idle",
+          idleFrames: [0, 1, 2, 3, 4, 3, 2, 1],
+          idleIdx: 0,
+          idleTimer: 0,
+          frame: 0,
+          timer: 0
+        },
         dawnAnim: {
           phase: "idle",
           idleFrames: [0, 1, 17, 18, 19, 20],
@@ -3625,6 +4777,15 @@
     playBattleAction(side, kind) {
       if (!this.battleState || !this.battleState.active) return;
       if (side === "player" && kind === "fist") {
+        const isLucasChar = this._latestCtx && this._latestCtx.state && this._latestCtx.state.characterId === "lucas";
+        if (isLucasChar && this.battleState.lucasBattleAnim) {
+          const la = this.battleState.lucasBattleAnim;
+          la.phase = "cap";
+          la.frame = 0;
+          la.timer = 0;
+          la.idleTimer = 0;
+          return;
+        }
         const da = this.battleState.dawnAnim;
         if (da) {
           da.phase = "fist";
@@ -3893,23 +5054,26 @@
           }
         }
 
-        const activeTex = moved
-          ? ((this.isRunning && this._dawnRunTex) ? this._dawnRunTex : this._dawnWalkTex)
-          : (this._dawnIdleTex || this._dawnWalkTex);
+        const isLucas = state && state.characterId === "lucas" && (this._lucasWalkTex || this._lucasIdleTex);
+        const activeTex = isLucas
+          ? (moved ? (this._lucasWalkTex || this._lucasIdleTex) : (this._lucasIdleTex || this._lucasWalkTex))
+          : (moved
+            ? ((this.isRunning && this._dawnRunTex) ? this._dawnRunTex : this._dawnWalkTex)
+            : (this._dawnIdleTex || this._dawnWalkTex));
         if (activeTex && this.playerMesh.material.map !== activeTex) {
           this.playerMesh.material.map = activeTex;
           this.playerMesh.material.needsUpdate = true;
           this._lastKey = "";
         }
 
-        const isIdleTex = !moved && activeTex === this._dawnIdleTex;
+        const isIdleTex = !moved && ((isLucas && activeTex === this._lucasIdleTex) || (!isLucas && activeTex === this._dawnIdleTex));
         const walkSeq = [0, 1, 2, 3];
         const runSeq = [0, 1, 2, 3];
-        const isRunFrame = moved && this.isRunning && this._dawnRunTex;
+        const isRunFrame = moved && this.isRunning && (isLucas || this._dawnRunTex);
         const totalCols = isIdleTex ? 1 : 4;
         const col = moved ? (isRunFrame ? runSeq[Math.floor(this.walkTime) % 4] : walkSeq[Math.floor(this.walkTime) % 4]) : 0;
         const row = this.playerDir;
-        const fKey = isIdleTex ? `I:${row}` : `${this.isRunning ? "R" : "W"}:${row}:${col}`;
+        const fKey = isIdleTex ? `${isLucas ? "LI" : "I"}:${row}` : `${isLucas ? "L" : (this.isRunning ? "R" : "W")}:${row}:${col}`;
         if (activeTex && fKey !== this._lastKey) {
           this._lastKey = fKey;
           activeTex.offset.set(col / totalCols, 1 - (row + 1) / 4);
@@ -3975,6 +5139,7 @@
         }
       }
 
+      this._updateWeatherSystem(dt, now, ctx);
       this._applySunLighting();
       this._syncHouseInteriorState(dt);
       if ((!this.houseState || this.houseState.floor === 0) && this._lakeBridgeBounds && this.playerPos) {
@@ -4013,6 +5178,12 @@
 
       // 10 FPS quantized foliage time (DrunkyFrogGames technique)
       const now10 = Math.floor(now / 100) * 100;
+      if (this.northLakeActive && this._northLakeWaterUniforms && this._northLakeWaterUniforms.uWaterTime) {
+        this._northLakeWaterUniforms.uWaterTime.value = now * 0.001;
+      }
+      if (this.northLakeActive && this._northLakeWaterBgTex && this._northLakeWaterBgTex.offset) {
+        this._northLakeWaterBgTex.offset.set((now * 0.000018) % 1, (now * 0.000012) % 1);
+      }
       if (this.northLakeActive && this._northWaterfallAnim && this._northWaterfallAnim.tex) {
         const wf = this._northWaterfallAnim;
         const wfIdx = Math.floor(now * 0.014) % wf.frames;
@@ -4063,7 +5234,7 @@
           gt.curLeanX = (gt.curLeanX || 0) + (wantLeanX - (gt.curLeanX || 0)) * grassLerp;
           gt.curScaleY = (gt.curScaleY || 1) + (wantScaleY - (gt.curScaleY || 1)) * grassLerp;
           if (gt.curPopRot === undefined) gt.curPopRot = -Math.PI * 0.48;
-          if (dP <= 8.6) {
+          if ((this.battleState && this.battleState.active) || dP <= 8.6) {
             gt.isPopped = true;
             gt.popHoldUntil = now + 10000;
           } else if (gt.isPopped && dP > 9.8 && now >= (gt.popHoldUntil || 0)) {
@@ -4130,7 +5301,7 @@
           gp.curLX = (gp.curLX || 0) + (wantLX - (gp.curLX || 0)) * gpLerp;
           gp.curSY = (gp.curSY || 1) + (wantSY - (gp.curSY || 1)) * gpLerp;
           if (gp.curPopRot === undefined) gp.curPopRot = -Math.PI * 0.48;
-          if (dG <= 8.6) {
+          if ((this.battleState && this.battleState.active) || dG <= 8.6) {
             gp.isPopped = true;
             gp.popHoldUntil = now + 10000;
           } else if (gp.isPopped && dG > 9.8 && now >= (gp.popHoldUntil || 0)) {
@@ -4184,8 +5355,8 @@
       }
       this._wasInBattlePop = inBatNow;
 
-      // Papercraft pop-up world objects (flat on ground until Dawn approaches; 10s cooldown before folding back down)
-      if (!inBatNow && (!this.houseState || this.houseState.floor === 0) && Array.isArray(this.envProps)) {
+      // Papercraft pop-up world objects (stand up during battle & near player; 10s cooldown before folding back down)
+      if ((!this.houseState || this.houseState.floor === 0) && Array.isArray(this.envProps)) {
         const popLerp = 1 - Math.exp(-9.0 * dt);
         const flatRot = -Math.PI * 0.48;
         for (let i = 0; i < this.envProps.length; i++) {
@@ -4193,7 +5364,7 @@
           if (!ep || ep.isHouse || !ep.popPivot) continue;
           if (!!ep.inNorthLake !== !!this.northLakeActive) continue;
           const dPop = Math.hypot(pxG - ep.x, pzG - ep.z);
-          if (dPop <= 8.6) {
+          if (inBatNow || dPop <= 8.6) {
             ep.isPopped = true;
             ep.popHoldUntil = now + 10000;
           } else if (ep.isPopped && dPop > 9.8 && now >= (ep.popHoldUntil || 0)) {
@@ -4246,14 +5417,67 @@
         }
         if (this.companion && this.companion.mesh && this.companion.pos) {
           const dzC = this.companion.pos.z - acPz;
-          this.companion.mesh.position.y -= acK * dzC * dzC;
+          this.companion.mesh.position.y = 0.72 - acK * dzC * dzC;
         }
+      } else if (this.companion && this.companion.mesh) {
+        this.companion.mesh.position.y = 0.72;
       }
 
       if (this.battleState && this.battleState.active) {
         const bs = this.battleState;
-        // Battle-only Dawn animation: 8s idle loop (blue-circled frames) -> Cheer Up jump -> repeat; Fist Clench on defeat/capture
-        if (this.playerMesh && bs.dawnAnim && (this._dawnCheerTex || this._dawnFistTex)) {
+        // Battle-only Lucas idle loop + periodic cap-adjust animation (5x4 = 20 frames) or Dawn animation
+        const isLucasBattle = this._latestCtx && this._latestCtx.state && this._latestCtx.state.characterId === "lucas";
+        if (this.playerMesh && isLucasBattle && this._lucasBattleTex) {
+          if (!bs.lucasBattleAnim) {
+            bs.lucasBattleAnim = { phase: "idle", idleFrames: [0, 1, 2, 3, 4, 3, 2, 1], idleIdx: 0, idleTimer: 0, frame: 0, timer: 0 };
+          }
+          const la = bs.lucasBattleAnim;
+          if (!Array.isArray(la.idleFrames) || !la.idleFrames.length) la.idleFrames = [0, 1, 2, 1];
+          const stepDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+          let sheetFrame = 0;
+          if (la.phase === "cap") {
+            la.timer += stepDt;
+            const capDur = 1 / 12;
+            while (la.timer >= capDur) {
+              la.timer -= capDur;
+              la.frame += 1;
+              if (la.frame >= 20) {
+                la.phase = "idle";
+                la.idleTimer = 0;
+                la.idleIdx = 0;
+                la.timer = 0;
+                la.frame = 0;
+                break;
+              }
+            }
+            sheetFrame = la.phase === "cap" ? la.frame : la.idleFrames[0];
+          } else {
+            la.idleTimer += stepDt;
+            la.timer += stepDt;
+            const idleDur = 1 / 6;
+            while (la.timer >= idleDur) {
+              la.timer -= idleDur;
+              la.idleIdx = (la.idleIdx + 1) % la.idleFrames.length;
+            }
+            if (la.idleTimer >= 7.0) {
+              la.phase = "cap";
+              la.frame = 0;
+              la.timer = 0;
+              la.idleTimer = 0;
+              sheetFrame = 0;
+            } else {
+              sheetFrame = la.idleFrames[la.idleIdx];
+            }
+          }
+          const colIdx = sheetFrame % 5;
+          const rowIdx = Math.floor(sheetFrame / 5);
+          if (this.playerMesh.material.map !== this._lucasBattleTex) {
+            this.playerMesh.material.map = this._lucasBattleTex;
+            this.playerMesh.material.needsUpdate = true;
+            this._syncBattleAAVisuals();
+          }
+          this._lucasBattleTex.offset.set(colIdx / 5, 1 - (rowIdx + 1) / 4);
+        } else if (this.playerMesh && bs.dawnAnim && (this._dawnCheerTex || this._dawnFistTex)) {
           const da = bs.dawnAnim;
           const stepDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
           let sheetFrame = 0;
@@ -4309,6 +5533,7 @@
             if (this.playerMesh.material.map !== targetTex) {
               this.playerMesh.material.map = targetTex;
               this.playerMesh.material.needsUpdate = true;
+              this._syncBattleAAVisuals();
             }
             targetTex.offset.set(colIdx / cols, 1 - (rowIdx + 1) / rows);
           }
@@ -4325,7 +5550,7 @@
           if (obj && obj.shadow) obj.shadow.position.y = 0.032 - obj.group.position.y;
         });
 
-        let ax = -1.75 + (bs.aUx || 0) * 0.025, az = 0.65, ay = -(bs.aUy || 0) * 0.015;
+        let ax = -2.50 + (bs.aUx || 0) * 0.025, az = 0.15, ay = -(bs.aUy || 0) * 0.015;
         if (bs.allyAnim) {
           const p = (now - bs.allyAnim.start) / bs.allyAnim.dur;
           if (p >= 1) {
@@ -4337,7 +5562,7 @@
               bs.allyObj.mat.opacity = 1;
               if (bs.allyObj.mat.emissive) bs.allyObj.mat.emissive.setHex(0x000000);
               bs.allyObj.mat.emissiveIntensity = 0;
-              bs.allyObj.group.scale.set(1, 1, 1);
+              const aS = bs.allyObj.baseScale || 1.65; bs.allyObj.group.scale.set(aS, aS, aS);
             }
             bs.allyAnim = null;
           } else if (bs.allyAnim.kind === "attack") {
@@ -4345,7 +5570,7 @@
             ax += k * 1.15; az -= k * 0.65; ay += k * 0.35;
           } else if (bs.allyAnim.kind === "faint") {
             ay -= p * 1.35;
-            bs.allyObj.group.scale.set(1 + p * 0.12, Math.max(0.15, 1 - p * 0.85), 1);
+            const aS = bs.allyObj.baseScale || 1.65; bs.allyObj.group.scale.set(aS * (1 + p * 0.12), aS * Math.max(0.15, 1 - p * 0.85), aS);
             bs.allyObj.mat.opacity = Math.max(0, 1 - p);
           } else {
             ax -= Math.sin(p * Math.PI * 4) * 0.26;
@@ -4357,7 +5582,7 @@
         }
         bs.allyObj.group.position.set(ax, ay, az);
 
-        let ex = 3.95 + (bs.eUx || 0) * 0.025, ez = -2.55, ey = -(bs.eUy || 0) * 0.015;
+        let ex = 4.75 + (bs.eUx || 0) * 0.025, ez = -1.45, ey = -(bs.eUy || 0) * 0.015;
         if (bs.enemyAnim) {
           const p = (now - bs.enemyAnim.start) / bs.enemyAnim.dur;
           if (p >= 1) {
@@ -4369,7 +5594,7 @@
               bs.enemyObj.mat.opacity = 1;
               if (bs.enemyObj.mat.emissive) bs.enemyObj.mat.emissive.setHex(0x000000);
               bs.enemyObj.mat.emissiveIntensity = 0;
-              bs.enemyObj.group.scale.set(1, 1, 1);
+              const eS = bs.enemyObj.baseScale || 1.32; bs.enemyObj.group.scale.set(eS, eS, eS);
             }
             bs.enemyAnim = null;
           } else if (bs.enemyAnim.kind === "attack") {
@@ -4377,7 +5602,7 @@
             ex -= k * 1.15; ez += k * 0.65; ey += k * 0.35;
           } else if (bs.enemyAnim.kind === "faint") {
             ey -= p * 1.35;
-            bs.enemyObj.group.scale.set(1 + p * 0.12, Math.max(0.15, 1 - p * 0.85), 1);
+            const eS = bs.enemyObj.baseScale || 1.32; bs.enemyObj.group.scale.set(eS * (1 + p * 0.12), eS * Math.max(0.15, 1 - p * 0.85), eS);
             bs.enemyObj.mat.opacity = Math.max(0, 1 - p);
           } else {
             ex += Math.sin(p * Math.PI * 4) * 0.26;
@@ -4395,8 +5620,8 @@
         let wantPos, wantLook;
         if (this.battleState && this.battleState.active) {
           const bs = this.battleState;
-          wantPos = new THREE.Vector3(bs.cx - 2.6, 5.9, bs.cz + 10.8);
-          wantLook = new THREE.Vector3(bs.cx + 0.65, 0.4, bs.cz - 0.8);
+          wantPos = new THREE.Vector3(bs.cx - 3.6, 7.6, bs.cz + 14.2);
+          wantLook = new THREE.Vector3(bs.cx + 0.45, 0.55, bs.cz - 0.7);
         } else if (this.houseState && this.houseState.floor === 2) {
           wantPos = new THREE.Vector3(this.playerPos.x, 12.2 + 2.8, this.playerPos.z + 11.2);
           wantLook = new THREE.Vector3(this.playerPos.x, 0.6 + 2.8, this.playerPos.z - 0.5);
@@ -4445,6 +5670,15 @@
         this._camCurLook.lerp(wantLook, k);
         camera.position.copy(this._camCurPos);
         camera.lookAt(this._camCurLook);
+        if (this.battleState && this.battleState.active) {
+          if (this.playerMesh) this.playerMesh.quaternion.copy(camera.quaternion);
+          if (this.battleState.allyObj && this.battleState.allyObj.mesh) {
+            this.battleState.allyObj.mesh.quaternion.copy(camera.quaternion);
+          }
+          if (this.battleState.enemyObj && this.battleState.enemyObj.mesh) {
+            this.battleState.enemyObj.mesh.quaternion.copy(camera.quaternion);
+          }
+        }
 
         if (this.parallaxHorizon && this.parallaxHorizon.tex) {
           this.parallaxHorizon.tex.offset.x = (-camera.position.x * 0.0045) + (camera.position.z * 0.0012);
@@ -4461,7 +5695,7 @@
         } else if (this.houseState && this.houseState.floor > 0) {
           compEl.textContent = `CASA P${this.houseState.floor} · ${dirLabels[this.playerDir] || "SUR"}`;
         } else {
-          compEl.textContent = `MUNDO 2.5D v81 · ${dirLabels[this.playerDir] || "SUR"}`;
+          compEl.textContent = `MUNDO 2.5D v111 · ${dirLabels[this.playerDir] || "SUR"}`;
         }
       }
     }

@@ -138,109 +138,135 @@
   </style>
 </head>
 <body class="min-h-screen antialiased select-none">
-  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3">
+  <div class="max-w-[1600px] mx-auto px-2.5 sm:px-4 py-2 sm:py-2.5 space-y-2.5">
 
-    <!-- Top Header -->
-    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-2.5">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 via-amber-400 to-sky-400 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-lg">
+    <!-- Compact Top Header (Options consolidated into Top-Right Button) -->
+    <header class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-rose-500 via-amber-400 to-sky-400 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg">
           G1
         </div>
-        <div>
-          <h1 class="text-sm sm:text-base font-bold text-white tracking-tight flex flex-wrap items-center gap-2">
-            Pokémon Gen 1 · Testeo por Piezas y Mundo 3D
-            <span id="hdrTrainerBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">Entrenador: Rojo</span>
+        <div class="min-w-0">
+          <h1 class="text-xs sm:text-sm font-bold text-white tracking-tight flex flex-wrap items-center gap-1.5 truncate">
+            <span class="truncate">Pokémon Gen 1 · Mundo 2.5D</span>
+            <span id="hdrTrainerBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 shrink-0">Entrenador: Rojo</span>
           </h1>
-          <p class="text-[11px] text-slate-400">151 Pokémon de Gen 1 · Animación en vivo con piezas recortadas · Inspector de construcción y combate por turnos</p>
+          <div class="text-[10px] sm:text-[11px] text-slate-400 flex flex-wrap items-center gap-1.5">
+            <span>Capturados: <strong id="hdrTotalCaptured" class="text-emerald-300">0</strong></span>
+            <span class="text-slate-600">·</span>
+            <span>Distorsión: <strong id="hdrNextLegend" class="text-amber-300">0/50</strong></span>
+            <span class="text-slate-600">·</span>
+            <span class="text-pink-300 font-semibold">Escamas: <strong id="hdrHeartScales">2</strong></span>
+          </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold flex items-center gap-2">
-          <span class="text-slate-400">Capturados:</span>
-          <span id="hdrTotalCaptured" class="text-emerald-300 font-bold">0</span>
-          <span class="text-slate-600">|</span>
-          <span class="text-slate-400">Distorsión:</span>
-          <span id="hdrNextLegend" class="text-amber-300 font-bold">0/50</span>
-          <span class="text-slate-600">|</span>
-          <span class="text-pink-300 font-bold">Escamas: <span id="hdrHeartScales">2</span></span>
-        </div>
-        <button id="btnOpenInspector" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold cursor-pointer">
-          Inspector de Piezas (151)
-        </button>
-        <button id="btnOpenInspector2" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold cursor-pointer">
-          ⚔️ Inspector 2 (Batalla)
-        </button>
-        <button id="btnOpenInspector3" type="button" class="px-3 py-1.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white text-xs font-bold cursor-pointer">
-          ✨ Inspector 3 (Efectos)
-        </button>
-        <button id="btnOpenEvoSim" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer">
-          🧬 Evolución
-        </button>
-        <button id="btnOpen360Modal" type="button" class="px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold cursor-pointer">
-          🔄 Visor 360°
-        </button>
-        <button id="btnEcoMode" type="button" title="Alternar modo ahorro de batería (30 FPS / 1x DPR) para iPad" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-semibold cursor-pointer">
-          ⚡ 60 FPS
-        </button>
-        <button id="btnOpenPmd25d" type="button" title="Visor y Seguidor 2.5D HD-2D con PMDCollab y anclaje por pies TamaPoke" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/50 text-xs font-bold cursor-pointer">
-          🐾 PMD 2.5D
-        </button>
-        <button id="btnOpenDevGlass" type="button" title="Feature Map, Control Glass y Guardrails para navegar y probar el código" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/50 text-xs font-bold cursor-pointer">
-          🧭 Dev Glass
-        </button>
-        <button id="btnOpenVoiceAnnot" type="button" title="Micrófono activo con transcript y anotación encima" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 text-xs font-bold cursor-pointer flex items-center gap-1.5">
-          <span>🎙️ Mic · Notas</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnToggleOptionsMenu" type="button" onclick="const m=document.getElementById('optionsMenuModal'); if(m) m.classList.toggle('hidden');" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600/80 text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-lg transition">
+          <span>⚙️</span>
+          <span>Opciones</span>
           <span id="hdrMicDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-        </button>
-        <button id="btnMuteAudio" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer">
-          Sonido: ON
-        </button>
-        <button id="btnExportSave" type="button" title="Guardar respaldo de partida en Archivo (.json)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold cursor-pointer">
-          💾 Respaldo
-        </button>
-        <button id="btnImportSave" type="button" title="Cargar respaldo de partida (.json)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 text-xs font-semibold cursor-pointer">
-          📂 Cargar
-        </button>
-        <button id="btnSaveCodeModal" type="button" title="Copiar o pegar código de partida para no perder tu progreso" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold cursor-pointer">
-          📋 Código
-        </button>
-        <input id="inputImportSave" type="file" accept=".json,application/json" class="hidden" style="display:none" />
-        <button id="btnResetGame" type="button" class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-800/50 text-xs font-semibold cursor-pointer">
-          Reiniciar
         </button>
       </div>
     </header>
 
-    <!-- Seed Manager & 4 Seasonal Maps + Distortion -->
-    <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 flex-wrap" id="zoneButtons"></div>
-        <div class="flex items-center gap-1.5">
-          <span class="text-[11px] font-bold text-slate-400">Estación:</span>
-          <div id="seasonButtons" class="flex gap-1"></div>
+    <!-- Options Drawer / Modal (Opened from Top-Right Button) -->
+    <div id="optionsMenuModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start justify-end p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
+      <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">⚙️ Opciones y Herramientas</h2>
+            <p class="text-[11px] text-slate-400">Mundo 2.5D · Inspectores · Partida</p>
+          </div>
+          <button type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
         </div>
-      </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2">
-        <div class="text-[11px] text-slate-400 font-medium">Mundo Único 2.5D · Pueblo Paleta y Lago Cristal</div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btnActivateLure" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-[11px] font-bold cursor-pointer">
-            Señuelo (<span id="hdrLures">3</span>)
-          </button>
-          <button id="btnForageSupplies" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-[11px] font-bold cursor-pointer">
-            Buscar Suministros
-          </button>
+        <!-- Mundo, Estación y Objetos -->
+        <div class="space-y-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Mapa y Mundo 2.5D</div>
+          <div class="flex items-center gap-1.5 flex-wrap" id="zoneButtons"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] font-bold text-slate-400">Estación:</span>
+            <div id="seasonButtons" class="flex flex-wrap gap-1"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-800/80">
+            <button id="btnActivateLure" type="button" class="px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-xs font-bold cursor-pointer">
+              Señuelo (<span id="hdrLures">3</span>)
+            </button>
+            <button id="btnForageSupplies" type="button" class="px-2.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-xs font-bold cursor-pointer">
+              Buscar Suministros
+            </button>
+          </div>
+        </div>
+
+        <!-- Inspectores y Visores -->
+        <div class="space-y-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Inspectores y Visores</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnOpenInspector" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold cursor-pointer">
+              Inspector de Piezas (151)
+            </button>
+            <button id="btnOpenInspector2" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold cursor-pointer">
+              ⚔️ Inspector 2 (Batalla)
+            </button>
+            <button id="btnOpenInspector3" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-white text-xs font-bold cursor-pointer">
+              ✨ Inspector 3 (Efectos)
+            </button>
+            <button id="btnOpenEvoSim" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer">
+              🧬 Evolución
+            </button>
+            <button id="btnOpen360Modal" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold cursor-pointer">
+              🔄 Visor 360°
+            </button>
+            <button id="btnOpenPmd25d" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" title="Visor y Seguidor 2.5D HD-2D con PMDCollab y anclaje por pies TamaPoke" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/50 text-xs font-bold cursor-pointer">
+              🐾 PMD 2.5D
+            </button>
+            <button id="btnOpenDevGlass" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" title="Feature Map, Control Glass y Guardrails para navegar y probar el código" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/50 text-xs font-bold cursor-pointer">
+              🧭 Dev Glass
+            </button>
+            <button id="btnOpenVoiceAnnot" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" title="Micrófono activo con transcript y anotación encima" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 text-xs font-bold cursor-pointer">
+              🎙️ Mic · Notas
+            </button>
+          </div>
+        </div>
+
+        <!-- Sistema y Partida -->
+        <div class="space-y-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rendimiento, Audio y Partida</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnEcoMode" type="button" title="Alternar modo ahorro de batería (30 FPS / 1x DPR) para iPad" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-semibold cursor-pointer">
+              ⚡ 60 FPS
+            </button>
+            <button id="btnBattleAAOpt" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setBattleAntiAlias(!PG1_WORLD_25D.battleAntiAliasMode)" title="Shader Pixel-Art Anti-Aliasing solo en batalla" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold cursor-pointer col-span-2">
+              ✨ AA Batalla: OFF
+            </button>
+            <button id="btnMuteAudio" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer">
+              Sonido: ON
+            </button>
+            <button id="btnExportSave" type="button" title="Guardar respaldo de partida en Archivo (.json)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold cursor-pointer">
+              💾 Respaldo
+            </button>
+            <button id="btnImportSave" type="button" title="Cargar respaldo de partida (.json)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 text-xs font-semibold cursor-pointer">
+              📂 Cargar
+            </button>
+            <button id="btnSaveCodeModal" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" title="Copiar o pegar código de partida para no perder tu progreso" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold cursor-pointer">
+              📋 Código
+            </button>
+            <button id="btnResetGame" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-800/50 text-xs font-semibold cursor-pointer">
+              Reiniciar
+            </button>
+          </div>
+          <input id="inputImportSave" type="file" accept=".json,application/json" class="hidden" style="display:none" />
         </div>
       </div>
     </div>
 
     <!-- Main Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
 
-      <!-- 3D Overworld + Turn-Based Battle -->
-      <section class="lg:col-span-8 space-y-3">
-        <div class="relative w-full h-[420px] sm:h-[490px] rounded-3xl overflow-hidden border border-slate-700/80 bg-black shadow-2xl">
+      <!-- 3D Overworld + Turn-Based Battle (Expanded Viewport) -->
+      <section class="lg:col-span-9 space-y-2.5">
+        <div class="relative w-full h-[64vh] sm:h-[72vh] lg:h-[calc(100vh-120px)] min-h-[520px] max-h-[820px] rounded-3xl overflow-hidden border border-slate-700/80 bg-black shadow-2xl">
           <canvas id="viewport3d" class="w-full h-full block"></canvas>
 
           <!-- Top-Left HUD -->
@@ -249,6 +275,8 @@
               <div class="font-bold text-white flex items-center gap-2">
                 <span id="hudZoneName">Pueblo Paleta</span>
                 <span id="hudModeBadge" class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/25 text-emerald-300 border border-emerald-400/30">SPRING</span>
+                <span id="hudWeatherBadge" class="px-1.5 py-0.5 rounded text-[10px] bg-sky-500/20 text-sky-200 border border-sky-400/30">☀️ DESPEJADO</span>
+                <span id="hudWetnessVal" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800/90 text-cyan-200 border border-cyan-400/25">💧 0%</span>
               </div>
               <div id="hudZoneDesc" class="text-[11px] text-slate-300">Camina hacia los 2–3 arbustos en movimiento para combatir</div>
               <div id="lureActiveBadge" class="hidden text-[10px] font-bold text-amber-300 mt-0.5">Señuelo Activo</div>
@@ -272,6 +300,15 @@
               <button id="btnCamLock" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setCameraFreeLook(false)" class="px-2 py-0.5 rounded bg-cyan-600 text-white border border-cyan-300/40 font-semibold transition-colors" title="Fijar cámara en ángulo clásico">📌 Fijar</button>
               <button id="btnPixel3D" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setPixel3DMode(!PG1_WORLD_25D.pixel3DMode)" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-semibold transition-colors" title="Renderizado 3D→2.5D a 360p con contorno">🎨 360p</button>
               <button id="btnDioramaMode" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setDioramaMode(!PG1_WORLD_25D.dioramaMode)" class="px-1.5 py-0.5 rounded bg-amber-600 text-white border border-amber-300/40 font-semibold transition-colors" title="Efecto maqueta Tilt-Shift y tono cálido">📸 Maqueta</button>
+              <button id="btnBattleAA" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setBattleAntiAlias(!PG1_WORLD_25D.battleAntiAliasMode)" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-semibold transition-colors" title="Shader Pixel-Art Anti-Aliasing solo en batalla">✨ AA</button>
+            </div>
+            <div class="pointer-events-auto flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-950/85 backdrop-blur-md border border-sky-400/25 text-[10px] shadow-lg">
+              <span class="text-slate-400 font-semibold mr-0.5">Clima:</span>
+              <button id="btnWeatherClear" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('clear')" class="px-1.5 py-0.5 rounded bg-cyan-600 text-white border border-cyan-300/60 font-semibold transition-colors cursor-pointer" title="Despejado (se seca en ~75s)">☀️ Despejado</button>
+              <button id="btnWeatherMist" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('mist')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Rocío / Niebla ligera">🌫️ Rocío</button>
+              <button id="btnWeatherRain" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('rain')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Lluvia en 2 DrawCalls + charcos">🌧️ Lluvia</button>
+              <button id="btnWeatherStorm" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('storm')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Tormenta (360 trazos + charcos al 100% en 22s + relámpagos)">⛈️ Tormenta</button>
+              <button id="btnWeatherSnow" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('snow')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Nieve blanca (360 copos blancos + acumulación en suelo)">❄️ Nieve</button>
             </div>
           </div>
 
@@ -428,7 +465,7 @@
       </section>
 
       <!-- Right Column: Items, Moves, Legends, Gen 1 Dex -->
-      <section class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 space-y-3">
+      <section class="lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 space-y-3">
         <div class="flex gap-1 border-b border-slate-800 pb-2.5">
           <button data-rtab="items" type="button" class="rtab-btn flex-1 py-2 rounded-xl text-[11px] font-bold bg-amber-400 text-slate-950 cursor-pointer">Ítems</button>
           <button data-rtab="moves" type="button" class="rtab-btn flex-1 py-2 rounded-xl text-[11px] font-bold bg-slate-800 text-slate-300 cursor-pointer">Movs</button>
@@ -727,12 +764,12 @@
 
       <div class="space-y-1.5">
         <label class="text-xs font-bold text-slate-300">Nombre del Entrenador</label>
-        <input id="trainerNameInput" type="text" value="Rojo" maxlength="16" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+        <input id="trainerNameInput" type="text" value="Lucas" placeholder="Escribe tu nombre..." maxlength="16" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
       </div>
 
       <div class="space-y-1.5">
         <label class="text-xs font-bold text-slate-300">Seleccionar Personaje</label>
-        <div id="characterGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <div id="characterGrid" class="grid grid-cols-2 gap-3"></div>
       </div>
 
       <button id="btnStartAdventure" type="button" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm cursor-pointer transition">
@@ -1519,9 +1556,9 @@
       </div>
     </div>
   </div>
-  <script src="./essentials_sprites.js"></script>
-  <script src="./essentials_anims.js"></script>
-  <script src="./essentials_renderer.js"></script>
+  <script src="./data/essentials_sprites.js"></script>
+  <script src="./data/essentials_anims.js"></script>
+  <script src="./js/essentials_renderer.js"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -2367,10 +2404,8 @@
     }
 
     const CHARACTERS = [
-      { id: "rojo", name: "Rojo", role: "Campeón Kanto", color: "from-rose-500 to-amber-500" },
-      { id: "verde", name: "Hoja", role: "Entrenadora", color: "from-emerald-500 to-teal-600" },
-      { id: "azul", name: "Azul", role: "Rival", color: "from-sky-500 to-indigo-600" },
-      { id: "cynthia", name: "Cynthia", role: "Maestra", color: "from-purple-500 to-slate-700" }
+      { id: "lucas", name: "Lucas", role: "Entrenador", color: "from-red-500 to-sky-600" },
+      { id: "dawn", name: "Dawn", role: "Coordinadora", color: "from-pink-500 to-indigo-600" }
     ];
 
     const SEASONS = ["Spring", "Summer", "Autumn", "Winter"];
@@ -2781,7 +2816,7 @@
     const PREV_SAVE_KEY = "pokemon_gen1_parts_v6";
     function defaultState() {
       return {
-        started: false, trainerName: "Rojo", characterId: "rojo",
+        started: false, trainerName: "Lucas", characterId: "lucas",
         starterChosen: false, rerollsLeft: 3,
         zoneId: "pallet", season: "Spring", seed: "KANTO-151",
         lastHourIdx: undefined,
@@ -2828,7 +2863,9 @@
     function openStartScreen() {
       const modal = document.getElementById("startScreenModal");
       const grid = document.getElementById("characterGrid");
-      document.getElementById("trainerNameInput").value = state.trainerName;
+      const nameInput = document.getElementById("trainerNameInput");
+      if (state.characterId !== "lucas" && state.characterId !== "dawn") state.characterId = "lucas";
+      if (nameInput) nameInput.value = state.trainerName || (state.characterId === "dawn" ? "Dawn" : "Lucas");
       modal.classList.remove("hidden");
       const renderChars = () => {
         grid.innerHTML = "";
@@ -2836,9 +2873,16 @@
           const sel = ch.id === state.characterId;
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = `p-2.5 rounded-2xl border flex flex-col items-center gap-1 cursor-pointer transition ${sel ? "bg-sky-500/20 border-sky-400" : "bg-slate-950 border-slate-800 hover:border-slate-600"}`;
-          btn.innerHTML = `<div class="w-10 h-10 rounded-full bg-gradient-to-br ${ch.color} flex items-center justify-center text-white font-extrabold text-sm">${ch.name[0]}</div><div class="text-xs font-bold text-white">${ch.name}</div><div class="text-[10px] text-slate-400">${ch.role}</div>`;
-          btn.addEventListener("click", () => { state.characterId = ch.id; renderChars(); });
+          btn.className = `p-3 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer transition ${sel ? "bg-sky-500/20 border-sky-400 ring-2 ring-sky-400/40" : "bg-slate-950 border-slate-800 hover:border-slate-600"}`;
+          btn.innerHTML = `<div class="w-11 h-11 rounded-full bg-gradient-to-br ${ch.color} flex items-center justify-center text-white font-extrabold text-base shadow">${ch.name[0]}</div><div class="text-sm font-bold text-white">${ch.name}</div><div class="text-[10px] text-slate-400">${ch.role}</div>`;
+          btn.addEventListener("click", () => {
+            const curName = nameInput ? nameInput.value.trim() : "";
+            state.characterId = ch.id;
+            if (nameInput && (!curName || curName === "Rojo" || curName === "Lucas" || curName === "Dawn")) {
+              nameInput.value = ch.name;
+            }
+            renderChars();
+          });
           grid.appendChild(btn);
         });
       };
@@ -2876,7 +2920,7 @@
         card.type = "button";
         card.className = "bg-slate-950/80 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 rounded-2xl p-3 flex flex-col items-center gap-1.5 cursor-pointer transition";
         card.innerHTML = `
-          <img src="${getCompleteDataUri(p.id)}" alt="${p.name}" class="w-16 h-16 pixelated" />
+          <img src="${getCompleteDataUri(p.id, "front")}" alt="${p.name}" class="w-16 h-16 pixelated" />
           <div class="text-xs font-bold text-white">${p.name}</div>
           <div class="text-[10px] text-amber-300 font-semibold">${p.types.join(" / ")}</div>
         `;
@@ -7095,9 +7139,14 @@
       tilesetImg = null;
       initThree();
       renderAllUI();
+      if (!state.started) {
+        if (typeof openStartScreen === "function") openStartScreen();
+      } else if (!state.starterChosen || !Array.isArray(state.party) || state.party.length === 0) {
+        if (typeof openStarterMenu === "function") openStarterMenu();
+      }
 
       document.getElementById("btnStartAdventure").addEventListener("click", () => {
-        state.trainerName = document.getElementById("trainerNameInput").value.trim() || "Rojo";
+        state.trainerName = document.getElementById("trainerNameInput").value.trim() || (state.characterId === "dawn" ? "Dawn" : "Lucas");
         state.started = true; saveState();
         document.getElementById("startScreenModal").classList.add("hidden");
         renderAllUI();
@@ -12241,7 +12290,7 @@
     </div>
   </div>
 
-  <script src="./pmdcollab_loader.js"></script>
+  <script src="./js/pmdcollab_loader.js"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -12599,7 +12648,7 @@
     })();
 
   </script>
-  <script src="./multi_sprite_gba.js"></script>
+  <script src="./js/multi_sprite_gba.js"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -12792,7 +12841,7 @@
     })();
 
   </script>
-  <script src="./nano_banana_anim.js"></script>
+  <script src="./js/nano_banana_anim.js"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -13012,10 +13061,10 @@
     })();
 
   </script>
-  <script src="./farm_assets_25d.js"></script>
-  <script src="./farm_shadows_25d.js"></script>
-  <script src="./gen1_overworld_sprites.js"></script>
-  <script src="./collision_pipeline.js"></script>
-  <script src="./world_25d_engine.js"></script>
+  <script src="data/farm_assets_25d.js"></script>
+  <script src="data/farm_shadows_25d.js"></script>
+  <script src="data/gen1_overworld_sprites.js"></script>
+  <script src="./js/collision_pipeline.js"></script>
+  <script src="js/world_25d_engine.js"></script>
 </body>
 </html>
