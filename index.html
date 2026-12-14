@@ -1588,10 +1588,10 @@
       </div>
     </div>
   </div>
-  <script src="./poke_rigs_data.js?v=111h"></script>
-  <script src="./essentials_sprites.js"></script>
-  <script src="./essentials_anims.js"></script>
-  <script src="./essentials_renderer.js"></script>
+  <script src="./data/poke_rigs_data.js?v=v112j"></script>
+  <script src="./data/essentials_sprites.js?v=v112j"></script>
+  <script src="./data/essentials_anims.js?v=v112j"></script>
+  <script src="./engine/essentials_renderer.js?v=v112j"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -5672,10 +5672,14 @@
         : null;
       const aPt25 = anchors25 ? (attackerElId === "batEnemyRig" ? anchors25.enemy : anchors25.ally) : null;
       const dPt25 = anchors25 ? (defenderElId === "batEnemyRig" ? anchors25.enemy : anchors25.ally) : null;
-      const sx = aPt25 ? aPt25.x : ((aR.left - ovR.left) + aR.width * 0.5);
-      const sy = aPt25 ? aPt25.y : ((aR.top - ovR.top) + aR.height * 0.5);
-      const tx = dPt25 ? dPt25.x : ((dR.left - ovR.left) + dR.width * 0.5);
-      const ty = dPt25 ? dPt25.y : ((dR.top - ovR.top) + dR.height * 0.5);
+      const aFallbackX = aR.width > 0 ? ((aR.left - ovR.left) + aR.width * 0.5) : (attackerElId === "batEnemyRig" ? w * 0.72 : w * 0.30);
+      const aFallbackY = aR.height > 0 ? ((aR.top - ovR.top) + aR.height * 0.5) : (attackerElId === "batEnemyRig" ? h * 0.42 : h * 0.62);
+      const dFallbackX = dR.width > 0 ? ((dR.left - ovR.left) + dR.width * 0.5) : (defenderElId === "batEnemyRig" ? w * 0.72 : w * 0.30);
+      const dFallbackY = dR.height > 0 ? ((dR.top - ovR.top) + dR.height * 0.5) : (defenderElId === "batEnemyRig" ? h * 0.42 : h * 0.62);
+      const sx = aPt25 ? aPt25.x : aFallbackX;
+      const sy = aPt25 ? aPt25.y : aFallbackY;
+      const tx = dPt25 ? dPt25.x : dFallbackX;
+      const ty = dPt25 ? dPt25.y : dFallbackY;
 
       const fps = (typeof ANIM_TIMING !== "undefined" && ANIM_TIMING.essFps) ? ANIM_TIMING.essFps : 20;
       const totalF = anim.frames || 24;
@@ -12467,7 +12471,7 @@
     </div>
   </div>
 
-  <script src="./pmdcollab_loader.js"></script>
+  <script src="./engine/pmdcollab_loader.js?v=v112j"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -12825,7 +12829,7 @@
     })();
 
   </script>
-  <script src="./multi_sprite_gba.js"></script>
+  <script src="./engine/multi_sprite_gba.js?v=v112j"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -13018,7 +13022,7 @@
     })();
 
   </script>
-  <script src="./nano_banana_anim.js"></script>
+  <script src="./engine/nano_banana_anim.js?v=v112j"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -13238,10 +13242,11 @@
     })();
 
   </script>
-  <script src="./farm_assets_25d.js?v=111h"></script>
-  <script src="./farm_shadows_25d.js?v=111h"></script>
-  <script src="./gen1_overworld_sprites.js?v=111h"></script>
-  <script src="./collision_pipeline.js?v=111h"></script>
-  <script src="./world_25d_engine.js?v=111h"></script>
+  <script src="./data/farm_assets_25d.js?v=v112j"></script>
+  <script src="./data/farm_shadows_25d.js?v=v112j"></script>
+  <script src="./data/gen1_overworld_sprites.js?v=v112j"></script>
+  <script src="./engine/collision_pipeline.js?v=v112j"></script>
+  <script src="./data/forest_asuris_assets.js?v=v112j"></script>
+  <script src="./engine/world_25d_engine.js?v=v112j"></script>
 </body>
 </html>

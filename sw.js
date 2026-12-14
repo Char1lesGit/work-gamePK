@@ -1,19 +1,20 @@
-const CACHE = "pg1-studio-v111h";
+const CACHE = "pg1-studio-v112j";
 const PRECACHE = [
   "./",
   "./index.html",
-  "./poke_rigs_data.js?v=111h",
-  "./essentials_sprites.js",
-  "./essentials_anims.js",
-  "./essentials_renderer.js",
-  "./pmdcollab_loader.js",
-  "./multi_sprite_gba.js",
-  "./nano_banana_anim.js",
-  "./farm_assets_25d.js?v=111h",
-  "./farm_shadows_25d.js?v=111h",
-  "./gen1_overworld_sprites.js?v=111h",
-  "./collision_pipeline.js?v=111h",
-  "./world_25d_engine.js?v=111h"
+  "./engine/world_25d_engine.js?v=v112j",
+  "./engine/collision_pipeline.js?v=v112j",
+  "./engine/essentials_renderer.js?v=v112j",
+  "./engine/pmdcollab_loader.js?v=v112j",
+  "./engine/multi_sprite_gba.js?v=v112j",
+  "./engine/nano_banana_anim.js?v=v112j",
+  "./data/farm_assets_25d.js?v=v112j",
+  "./data/farm_shadows_25d.js?v=v112j",
+  "./data/forest_asuris_assets.js?v=v112j",
+  "./data/gen1_overworld_sprites.js?v=v112j",
+  "./data/essentials_anims.js?v=v112j",
+  "./data/essentials_sprites.js?v=v112j",
+  "./data/poke_rigs_data.js?v=v112j"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).catch(() => {}));
