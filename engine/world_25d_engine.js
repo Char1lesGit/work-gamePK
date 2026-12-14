@@ -74,6 +74,7 @@
     palletSanctuaryHub: null,
     sanctuaryBall: null,
     battleState: null,
+    _buildingCamOverride: null,
     _camCurPos: null,
     _camCurLook: null,
     _lastKey: "",
@@ -7490,7 +7491,15 @@
       if (camera) {
         this._lastCamera = camera;
         let wantPos, wantLook;
-        if (this.battleState && this.battleState.active) {
+        if (this._buildingCamOverride) {
+          const bco = this._buildingCamOverride;
+          wantPos = new THREE.Vector3(bco.position.x, bco.position.y, bco.position.z);
+          wantLook = new THREE.Vector3(bco.lookAt.x, bco.lookAt.y, bco.lookAt.z);
+          if (typeof camera.fov === "number" && bco.fovDeg && camera.fov !== bco.fovDeg) {
+            camera.fov = bco.fovDeg;
+            if (typeof camera.updateProjectionMatrix === "function") camera.updateProjectionMatrix();
+          }
+        } else if (this.battleState && this.battleState.active) {
           const bs = this.battleState;
           wantPos = new THREE.Vector3(bs.cx - 3.6, 7.6, bs.cz + 14.2);
           wantLook = new THREE.Vector3(bs.cx + 0.45, 0.55, bs.cz - 0.7);
@@ -7589,10 +7598,32 @@
         } else if (this.houseState && this.houseState.floor > 0) {
           compEl.textContent = `CASA P${this.houseState.floor} · ${dirLabels[this.playerDir] || "SUR"}`;
         } else {
-          compEl.textContent = `MUNDO 2.5D v112j · ${dirLabels[this.playerDir] || "SUR"}`;
+          compEl.textContent = `MUNDO 2.5D v112k · ${dirLabels[this.playerDir] || "SUR"}`;
         }
       }
     }
+  };
+
+  PG1_WORLD_25D.getBuildingPerspectives = function () {
+    return global.PG1_BUILDING_PERSPECTIVES ? global.PG1_BUILDING_PERSPECTIVES.listPerspectives() : [];
+  };
+  PG1_WORLD_25D.setBuildingPerspective = function (presetId, target, radius) {
+    if (!global.PG1_BUILDING_PERSPECTIVES) return null;
+    const tgt = target || (this.houseState ? { x: this.houseState.x, y: 1.5, z: this.houseState.z } : { x: 0, y: 1.5, z: 0 });
+    const pose = global.PG1_BUILDING_PERSPECTIVES.computeCameraPose(presetId, tgt, radius || 13.5);
+    this._buildingCamOverride = pose;
+    return pose;
+  };
+  PG1_WORLD_25D.clearBuildingPerspective = function () {
+    this._buildingCamOverride = null;
+  };
+  PG1_WORLD_25D.createWhiteboxBuilding = function (opts) {
+    if (!global.PG1_BUILDING_PERSPECTIVES) return null;
+    const wb = global.PG1_BUILDING_PERSPECTIVES.makeWhiteboxBuildingGroup(THREE, opts);
+    if (wb && wb.group && (!opts || opts.addToWorld !== false) && this.worldGroupRef) {
+      this.worldGroupRef.add(wb.group);
+    }
+    return wb;
   };
 
   global.PG1_WORLD_25D = PG1_WORLD_25D;
