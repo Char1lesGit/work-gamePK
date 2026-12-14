@@ -278,17 +278,21 @@
                 <span id="hudWeatherBadge" class="px-1.5 py-0.5 rounded text-[10px] bg-sky-500/20 text-sky-200 border border-sky-400/30">☀️ DESPEJADO</span>
                 <span id="hudWetnessVal" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800/90 text-cyan-200 border border-cyan-400/25">💧 0%</span>
               </div>
-              <div id="hudZoneDesc" class="text-[11px] text-slate-300">Camina hacia los 2–3 arbustos en movimiento para combatir</div>
+              <div id="hudZoneDesc" class="text-[11px] text-slate-300">Objetivo: explora Pueblo Paleta, toca arbustos o camina al sur al Bosque Asuris</div>
               <div id="lureActiveBadge" class="hidden text-[10px] font-bold text-amber-300 mt-0.5">Señuelo Activo</div>
               <div id="distortionTrialBadge" class="hidden text-[10px] font-bold text-purple-300 mt-0.5">Prueba Distorsión: 0/3</div>
             </div>
           </div>
 
-          <!-- Top-Right Compass + Sol Artificial 360° -->
+          <!-- Top-Right Compass + Sol Artificial 360° (Plegable para primera impresión limpia) -->
           <div id="hudTopRightPanel" class="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5 transition-opacity duration-300">
-            <div class="pointer-events-none px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-amber-300">
-              HDG <span id="hudCompass">0° N</span> <span id="gpuModeBadge" class="ml-1 px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px]">WebGPU</span>
+            <div class="flex items-center gap-1.5">
+              <div class="pointer-events-none px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-amber-300">
+                HDG <span id="hudCompass">0° N</span> <span id="gpuModeBadge" class="ml-1 px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px]">WebGPU</span>
+              </div>
+              <button id="btnToggleHudControls" type="button" aria-expanded="false" aria-controls="hudTopRightControls" onclick="const p=document.getElementById('hudTopRightControls'); if(!p)return; const open=p.classList.toggle('hidden')===false; this.setAttribute('aria-expanded', String(open)); this.textContent = open ? '✕ Ocultar' : '⚙️ Ajustes 2.5D';" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 backdrop-blur-md border border-cyan-400/35 text-[10px] font-bold text-cyan-200 shadow-lg cursor-pointer transition-colors">⚙️ Ajustes 2.5D</button>
             </div>
+            <div id="hudTopRightControls" class="hidden flex flex-col items-end gap-1.5">
             <div class="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950/80 backdrop-blur-md border border-amber-400/25 text-[10px] text-amber-200 shadow-lg">
               <span title="Sol Artificial fuera de cámara">☀️</span>
               <input id="sunAzimuthSlider" type="range" min="0" max="360" value="38" class="w-16 sm:w-20 accent-amber-400 cursor-pointer" oninput="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setSunAzimuth(this.value)" />
@@ -309,6 +313,7 @@
               <button id="btnWeatherRain" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('rain')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Lluvia en 2 DrawCalls + charcos">🌧️ Lluvia</button>
               <button id="btnWeatherStorm" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('storm')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Tormenta (360 trazos + charcos al 100% en 22s + relámpagos)">⛈️ Tormenta</button>
               <button id="btnWeatherSnow" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('snow')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Nieve blanca (360 copos blancos + acumulación en suelo)">❄️ Nieve</button>
+            </div>
             </div>
           </div>
 
@@ -807,6 +812,7 @@
       <button id="btnStartAdventure" type="button" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm cursor-pointer transition">
         Comenzar Aventura
       </button>
+      <p class="text-[11px] text-center text-slate-400">Controles: <span class="text-slate-200 font-semibold">WASD / Flechas</span> o <span class="text-slate-200 font-semibold">D-pad táctil</span> · <span class="text-slate-200 font-semibold">E / A</span> para interactuar</p>
       <button id="btnStartToStudio" type="button" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-300 font-bold text-xs cursor-pointer">🛠️ Abrir Estudio de Sprites (Inspectores 1–3 y 360°)</button>
     </div>
   </div>
@@ -1588,10 +1594,9 @@
       </div>
     </div>
   </div>
-  <script src="./data/poke_rigs_data.js?v=v112k"></script>
-  <script src="./data/essentials_sprites.js?v=v112k"></script>
-  <script src="./data/essentials_anims.js?v=v112k"></script>
-  <script src="./engine/essentials_renderer.js?v=v112k"></script>
+  <script src="./data/essentials_sprites.js?v=v112n"></script>
+  <script src="./data/essentials_anims.js?v=v112n"></script>
+  <script src="./engine/essentials_renderer.js?v=v112n"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -1971,6 +1976,39 @@
       });
     }
     const POKE_ACTION_POSES = (typeof window !== "undefined" && window.PG1_POKE_ACTION_POSES) || {};
+    let _pokeRigsLoadPromise = null;
+    function ensurePokeRigsLoaded() {
+      if (typeof window !== "undefined" && window.PG1_POKE_ACTION_POSES && Object.keys(window.PG1_POKE_ACTION_POSES).length > 0) {
+        Object.assign(POKE_ACTION_POSES, window.PG1_POKE_ACTION_POSES);
+        return Promise.resolve(POKE_ACTION_POSES);
+      }
+      if (_pokeRigsLoadPromise) return _pokeRigsLoadPromise;
+      _pokeRigsLoadPromise = (async () => {
+        if (typeof document === "undefined") return POKE_ACTION_POSES;
+        const urls = [
+          "./data/poke_rigs_data.js?v=v112n",
+          "./poke_rigs_data.js?v=v112n",
+          "https://char1lesgit.github.io/work-gamePK/data/poke_rigs_data.js?v=v112n"
+        ];
+        for (const src of urls) {
+          const ok = await new Promise((resolve) => {
+            const sc = document.createElement("script");
+            sc.src = src;
+            sc.async = true;
+            sc.onload = () => resolve(true);
+            sc.onerror = () => { sc.remove(); resolve(false); };
+            document.head.appendChild(sc);
+          });
+          if (ok && window.PG1_POKE_ACTION_POSES) {
+            Object.assign(POKE_ACTION_POSES, window.PG1_POKE_ACTION_POSES);
+            if (typeof updateEssentialsKindBadge === "function") updateEssentialsKindBadge();
+            break;
+          }
+        }
+        return POKE_ACTION_POSES;
+      })();
+      return _pokeRigsLoadPromise;
+    }
     const VERIFIED_BULBAPEDIA_MOVES = new Set(["AIRSLASH", "BUGBITE", "BUGBUZZ", "PINMISSILE", "QUIVERDANCE", "STRUGGLEBUG", "TWINEEDLE", "ATTRACT", "BIND", "HAIL", "STRUGGLE", "BITE", "DARKPULSE", "HONECLAWS", "KNOCKOFF", "DRAGONCLAW", "DRAGONDANCE", "DRAGONRAGE", "CHARGE", "THUNDERPUNCH", "THUNDERSHOCK", "THUNDERWAVE", "DAZZLINGGLEAM", "FAIRYWIND", "MOONLIGHT", "AURASPHERE", "BULKUP", "DOUBLEKICK", "MACHPUNCH", "EMBER", "FIREPUNCH", "INCINERATE", "SUNNYDAY", "AIRCUTTER", "GUST", "ROOST", "WINGATTACK", "ASTONISH", "GRUDGE", "SHADOWBALL", "COTTONGUARD", "RAZORLEAF", "VINEWHIP", "MUDSPORT", "MUDSLAP", "SANDTOMB", "SPIKES", "ICEBEAM", "ICEPUNCH", "ICYWIND", "MIST", "DEFENSECURL", "FAKEOUT", "FOLLOWME", "FURYSWIPES", "GROWL", "GROWTH", "HARDEN", "LEER", "POUND", "PROTECT", "QUICKATTACK", "SCRATCH", "SONICBOOM", "SUBSTITUTE", "SWIFT", "TACKLE", "TAILWHIP", "WORKUP", "ACIDARMOR", "POISONSTING", "SLUDGE", "TOXICSPIKES", "VENOSHOCK", "CALMMIND", "CONFUSION", "HYPNOSIS", "PSYBEAM", "ZENHEADBUTT", "POWERGEM", "ROCKPOLISH", "ROCKSLIDE", "ROCKTHROW", "SANDSTORM", "IRONDEFENSE", "IRONHEAD", "MIRRORSHOT", "AQUARING", "BUBBLE", "CRABHAMMER", "RAINDANCE", "WATERGUN"]);
     const activeRigAnimations = new Map();
     const standImageCache = new Map();
@@ -3271,7 +3309,9 @@
       });
     })();
 
-    function openInspector(pokeId = state.inspSelectedId || 1) {
+    async function openInspector(pokeId = state.inspSelectedId || 1) {
+      if (typeof window !== "undefined" && !window.PG1_POKE_ACTION_POSES && typeof showToast === "function") showToast("⏳ Cargando datos de sprites...");
+      await ensurePokeRigsLoaded();
       state.inspSelectedId = pokeId;
       const modal = document.getElementById("inspectorModal");
       modal.classList.remove("hidden");
@@ -8672,7 +8712,9 @@
       selFx.appendChild(grp);
     }
 
-    function openInspector2(allyId = insp2State.allyId, enemyId = insp2State.enemyId) {
+    async function openInspector2(allyId = insp2State.allyId, enemyId = insp2State.enemyId) {
+      if (typeof window !== "undefined" && !window.PG1_POKE_ACTION_POSES && typeof showToast === "function") showToast("⏳ Cargando poses de combate...");
+      await ensurePokeRigsLoaded();
       populateInsp2SeqOptions();
       populateInsp2Essentials();
       insp2State.allyId = allyId;
@@ -9957,7 +9999,8 @@
       requestAnimationFrame(playEssStep);
     });
 
-    function openInspector3() {
+    async function openInspector3() {
+      await ensurePokeRigsLoaded();
       initInsp3EssentialsBar();
       document.getElementById("modalInspector3").classList.remove("hidden");
       if (typeof window._startInsp3Loop === "function") window._startInsp3Loop();
@@ -12471,7 +12514,7 @@
     </div>
   </div>
 
-  <script src="./engine/pmdcollab_loader.js?v=v112k"></script>
+  <script src="./engine/pmdcollab_loader.js?v=v112n"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -12829,7 +12872,7 @@
     })();
 
   </script>
-  <script src="./engine/multi_sprite_gba.js?v=v112k"></script>
+  <script src="./engine/multi_sprite_gba.js?v=v112n"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -13022,7 +13065,7 @@
     })();
 
   </script>
-  <script src="./engine/nano_banana_anim.js?v=v112k"></script>
+  <script src="./engine/nano_banana_anim.js?v=v112n"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -13242,12 +13285,12 @@
     })();
 
   </script>
-  <script src="./data/farm_assets_25d.js?v=v112k"></script>
-  <script src="./data/farm_shadows_25d.js?v=v112k"></script>
-  <script src="./data/gen1_overworld_sprites.js?v=v112k"></script>
-  <script src="./engine/collision_pipeline.js?v=v112k"></script>
-  <script src="./data/forest_asuris_assets.js?v=v112k"></script>
-  <script src="./engine/building_perspectives.js?v=v112k"></script>
-  <script src="./engine/world_25d_engine.js?v=v112k"></script>
+  <script src="./data/farm_assets_25d.js?v=v112n"></script>
+  <script src="./data/farm_shadows_25d.js?v=v112n"></script>
+  <script src="./data/gen1_overworld_sprites.js?v=v112n"></script>
+  <script src="./engine/collision_pipeline.js?v=v112n"></script>
+  <script src="./data/forest_asuris_assets.js?v=v112n"></script>
+  <script src="./engine/building_perspectives.js?v=v112n"></script>
+  <script src="./engine/world_25d_engine.js?v=v112n"></script>
 </body>
 </html>
