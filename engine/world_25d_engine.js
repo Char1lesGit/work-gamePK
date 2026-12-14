@@ -75,6 +75,9 @@
     sanctuaryBall: null,
     battleState: null,
     _buildingCamOverride: null,
+    _teleTrans: null,
+    _dioramaStickProps: [],
+    _zoneRadii: { exterior: 16.0, southForest: 15.8, northLake: 13.4 },
     _camCurPos: null,
     _camCurLook: null,
     _lastKey: "",
@@ -1512,8 +1515,10 @@
       let mesh = null;
       const popPivot = new THREE.Group();
       popPivot.position.set(x, 0, z);
+      const isOuterBorder = !!(opts && (opts.noPop || opts.isOuterBorder));
       const flatRot = -Math.PI * 0.48;
-      popPivot.rotation.x = flatRot;
+      const initRot = isOuterBorder ? 0 : flatRot;
+      popPivot.rotation.x = initRot;
 
       mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
       mesh.position.set(0, h * 0.48, 0);
@@ -1527,7 +1532,8 @@
       const inNorthLake = !!(opts && opts.inNorthLake);
       const inSouthForest = !!(opts && opts.inSouthForest);
       this.envProps.push({
-        mesh, popPivot, baseY: 0, curPopRot: flatRot, isPopped: false,
+        mesh, popPivot, baseY: 0, curPopRot: initRot, isPopped: isOuterBorder,
+        noPop: isOuterBorder, isOuterBorder,
         mat, x, z, w, h, shMesh, inNorthLake, inSouthForest
       });
 
@@ -3409,6 +3415,7 @@
       meadow.position.y = -0.01;
       meadow.receiveShadow = true;
       g.add(meadow);
+      this._buildCircularDioramaStage(g, "northLake", this._getZoneCircleRadius("northLake"), { zoneColliders, zoneObstacles });
 
 
 
@@ -3898,6 +3905,335 @@
       this._northLakeObstacles = zoneObstacles;
     },
 
+    _getZoneCircleRadius(zoneKey) {
+      const k = zoneKey || (this.northLakeActive ? "northLake" : (this.southForestActive ? "southForest" : "exterior"));
+      return (this._zoneRadii && this._zoneRadii[k]) || 15.8;
+    },
+
+    _clampToZoneCircle(x, z, margin = 0.55, zoneKey = null) {
+      const k = zoneKey || (this.northLakeActive ? "northLake" : (this.southForestActive ? "southForest" : "exterior"));
+      const R = this._getZoneCircleRadius(k);
+      const maxR = Math.max(2.0, R - margin);
+      const r = Math.hypot(x, z);
+      if (r <= maxR) return { x, z, clamped: false };
+      // Allow narrow portal channel at North (Lago Cristal / exit) and South (Bosque Asuris / exit)
+      const inNorthPortal = z < 0 && Math.abs(x - (k === "exterior" ? 2.0 : 0.0)) < 2.6;
+      const inSouthPortal = z > 0 && Math.abs(x - (k === "exterior" ? 2.0 : 0.0)) < 2.6;
+      if ((inNorthPortal || inSouthPortal) && r <= R + 0.35) {
+        return { x, z, clamped: false };
+      }
+      const s = maxR / (r || 1);
+      return { x: x * s, z: z * s, clamped: true };
+    },
+
+    _resetZonePapercraft(zoneKey) {
+      if (!Array.isArray(this.envProps)) return;
+      const flatRot = -Math.PI * 0.48;
+      for (let i = 0; i < this.envProps.length; i++) {
+        const ep = this.envProps[i];
+        if (!ep || ep.isHouse || !ep.popPivot || ep.noPop || ep.isOuterBorder) continue;
+        const epZone = ep.inNorthLake ? "northLake" : (ep.inSouthForest ? "southForest" : "exterior");
+        if (zoneKey && epZone !== zoneKey) continue;
+        ep.isPopped = false;
+        ep.stayUp = false;
+        ep.curPopRot = flatRot;
+        ep.popPivot.rotation.x = flatRot;
+        if (ep.shMesh && ep.shMesh.material) ep.shMesh.material.opacity = 0.18;
+      }
+    },
+
+    _makeOuterEarthPixelTex(zoneKey) {
+      if (typeof document === "undefined" || typeof THREE === "undefined") return null;
+      const W = 128, H = 128;
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const ctx = c.getContext("2d");
+      const hash = (a, b) => {
+        const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+        return n - Math.floor(n);
+      };
+      const pal = zoneKey === "southForest"
+        ? { base: "#1d291e", mid: "#283826", speck: "#3b4f34", dark: "#131b14" }
+        : (zoneKey === "northLake"
+          ? { base: "#3a5c68", mid: "#476e7a", speck: "#658c96", dark: "#2a4550" }
+          : { base: "#8b6d4e", mid: "#9c7c5b", speck: "#b08e68", dark: "#72573c" });
+      ctx.fillStyle = pal.base;
+      ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 4) {
+        for (let x = 0; x < W; x += 4) {
+          const h = hash(x * 0.7, y * 0.7);
+          if (h > 0.76) { ctx.fillStyle = pal.speck; ctx.fillRect(x, y, 4, 4); }
+          else if (h > 0.48) { ctx.fillStyle = pal.mid; ctx.fillRect(x, y, 4, 4); }
+          else if (h < 0.16) { ctx.fillStyle = pal.dark; ctx.fillRect(x, y, 4, 4); }
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      if (tex.repeat) tex.repeat.set(16, 16);
+      tex.needsUpdate = true;
+      return tex;
+    },
+
+    _makeStickPropTex(kind, zoneKey) {
+      if (typeof document === "undefined" || typeof THREE === "undefined") return null;
+      const c = document.createElement("canvas");
+      c.width = 48; c.height = 48;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, 48, 48);
+      if (kind === "cloud") {
+        ctx.fillStyle = zoneKey === "southForest" ? "#64748b" : "#f8fafc";
+        ctx.fillRect(10, 18, 28, 12);
+        ctx.fillRect(14, 12, 18, 8);
+        ctx.fillRect(6, 22, 36, 8);
+        ctx.fillStyle = zoneKey === "southForest" ? "#475569" : "#cbd5e1";
+        ctx.fillRect(8, 28, 32, 4);
+      } else if (kind === "star") {
+        ctx.fillStyle = zoneKey === "southForest" ? "#a3e635" : (zoneKey === "northLake" ? "#38bdf8" : "#fde047");
+        ctx.fillRect(21, 6, 6, 30);
+        ctx.fillRect(9, 17, 30, 6);
+        ctx.fillRect(15, 11, 18, 18);
+      } else {
+        // Papercraft mini tree/mushroom outside circle
+        ctx.fillStyle = zoneKey === "southForest" ? "#166534" : (zoneKey === "northLake" ? "#0d9488" : "#4d7c0f");
+        ctx.fillRect(10, 8, 28, 22);
+        ctx.fillRect(16, 4, 16, 6);
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(21, 30, 6, 14);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.needsUpdate = true;
+      return tex;
+    },
+
+    _makeCliffLayerPixelTex(zoneKey, layerIdx) {
+      if (typeof document === "undefined" || typeof THREE === "undefined") return null;
+      const W = 128, H = 32;
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const ctx = c.getContext("2d");
+      const pals = {
+        exterior: [
+          { top: "#74b84a", body: "#a67c52", rock: "#8c6239", dark: "#634124" },
+          { top: "#b6895b", body: "#946b43", rock: "#7a5432", dark: "#57391e" },
+          { top: "#8c6540", body: "#735032", rock: "#5c3d24", dark: "#422a17" }
+        ],
+        southForest: [
+          { top: "#3a6b35", body: "#524030", rock: "#686e60", dark: "#33261b" },
+          { top: "#5c6655", body: "#454b40", rock: "#353b32", dark: "#222720" },
+          { top: "#423325", body: "#33261c", rock: "#261c14", dark: "#18110c" }
+        ],
+        northLake: [
+          { top: "#5c6c78", body: "#475560", rock: "#738591", dark: "#303b44" },
+          { top: "#9c8262", body: "#7d6449", rock: "#634d36", dark: "#473524" },
+          { top: "#4e6e46", body: "#5b4834", rock: "#433425", dark: "#2b2016" }
+        ]
+      };
+      const p = (pals[zoneKey] || pals.exterior)[Math.min(2, Math.max(0, layerIdx || 0))];
+      ctx.fillStyle = p.body;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = p.top;
+      ctx.fillRect(0, 0, W, 6);
+      for (let x = 0; x < W; x += 8) {
+        const h = ((x * 17 + layerIdx * 31) % 5);
+        ctx.fillStyle = p.rock;
+        ctx.fillRect(x + 1, 7 + (h % 3), 6, 12);
+        ctx.fillStyle = p.dark;
+        ctx.fillRect(x, 20, 8, 12);
+        ctx.fillRect(x + 7, 6, 1, 16);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      if (tex.repeat) tex.repeat.set(18, 1);
+      tex.needsUpdate = true;
+      return tex;
+    },
+
+    _buildCircularDioramaStage(parentGroup, zoneKey, radius, opts = {}) {
+      if (!parentGroup || typeof THREE === "undefined") return null;
+      const R = radius || 15.8;
+      const earthTex = this._makeOuterEarthPixelTex(zoneKey);
+      const col = zoneKey === "southForest"
+        ? { rim: 0x2f5a2e, step1: 0x4b5c3e, step2: 0x555b50, step3: 0x3b2d21, outer: 0x1d291e }
+        : (zoneKey === "northLake"
+          ? { rim: 0x58707d, step1: 0x62737f, step2: 0x8f7657, step3: 0x4b6944, outer: 0x2f4b56 }
+          : { rim: 0x74b84a, step1: 0xb6895b, step2: 0x997049, step3: 0x7a5636, outer: 0x6b5138 });
+
+      const makeRing = (innerR, outerR, segs) => {
+        if (typeof THREE.RingGeometry === "function") return new THREE.RingGeometry(innerR, outerR, segs);
+        return new THREE.CircleGeometry(outerR, segs);
+      };
+
+      // 1. Playable circle crisp lip (flush with ground, never pops up)
+      const rimMesh = new THREE.Mesh(
+        makeRing(R - 0.18, R + 0.16, 64),
+        new THREE.MeshBasicMaterial({ color: col.rim, side: THREE.DoubleSide })
+      );
+      rimMesh.rotation.x = -Math.PI / 2;
+      rimMesh.position.y = 0.044;
+      parentGroup.add(rimMesh);
+
+      // 2. Three outward stepped cliff/terrace layers for a raised-ground plateau effect
+      const stepDefs = [
+        { rIn: R + 0.14, rOut: R + 1.05, topY: -0.32, riserH: 0.36, riserY: -0.14, topCol: col.step1 },
+        { rIn: R + 1.02, rOut: R + 2.05, topY: -0.72, riserH: 0.40, riserY: -0.52, topCol: col.step2 },
+        { rIn: R + 2.02, rOut: R + 3.25, topY: -1.16, riserH: 0.44, riserY: -0.94, topCol: col.step3 }
+      ];
+      if (!this._zoneCircleLayers) this._zoneCircleLayers = {};
+      this._zoneCircleLayers[zoneKey] = [];
+      stepDefs.forEach((st, li) => {
+        const cliffTex = this._makeCliffLayerPixelTex(zoneKey, li);
+        const riser = new THREE.Mesh(
+          new THREE.CylinderGeometry(st.rIn, st.rIn + 0.06, st.riserH, 64, 1, true),
+          new THREE.MeshStandardMaterial({
+            map: cliffTex || null,
+            color: cliffTex ? 0xffffff : st.topCol,
+            roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide
+          })
+        );
+        riser.position.y = st.riserY;
+        parentGroup.add(riser);
+
+        const terrace = new THREE.Mesh(
+          makeRing(st.rIn, st.rOut, 64),
+          new THREE.MeshStandardMaterial({
+            color: st.topCol,
+            roughness: 0.96, metalness: 0.0, side: THREE.DoubleSide
+          })
+        );
+        terrace.rotation.x = -Math.PI / 2;
+        terrace.position.y = st.topY;
+        parentGroup.add(terrace);
+        this._zoneCircleLayers[zoneKey].push({ layer: li + 1, rIn: st.rIn, rOut: st.rOut, topY: st.topY });
+      });
+
+      // Base skirt dropping down from layer 3 to the lower outer earth floor
+      const baseSkirt = new THREE.Mesh(
+        new THREE.CylinderGeometry(R + 3.25, R + 3.35, 0.48, 64, 1, true),
+        new THREE.MeshStandardMaterial({ color: col.step3, roughness: 0.96, side: THREE.DoubleSide })
+      );
+      baseSkirt.position.y = -1.40;
+      parentGroup.add(baseSkirt);
+
+      // 3. Static lower outer earth background below the 3 stepped layers (never lifts)
+      const outerEarthMesh = new THREE.Mesh(
+        makeRing(R + 3.18, R + 48.0, 64),
+        new THREE.MeshStandardMaterial({
+          map: earthTex || null,
+          color: earthTex ? 0xffffff : col.outer,
+          roughness: 0.98, metalness: 0.0
+        })
+      );
+      outerEarthMesh.rotation.x = -Math.PI / 2;
+      outerEarthMesh.position.y = -1.64;
+      parentGroup.add(outerEarthMesh);
+
+      // 4. Papercraft stick-props & clouds grounded on the lower outer earth (never lift)
+      if (!Array.isArray(this._dioramaStickProps)) this._dioramaStickProps = [];
+      const stickMat = new THREE.MeshBasicMaterial({ color: 0x785a3c });
+      const stickKinds = ["cloud", "star", "tree"];
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + 0.18;
+        const dist = R + 4.4 + (i % 3) * 2.4;
+        const sx = Math.sin(ang) * dist;
+        const sz = Math.cos(ang) * dist;
+        const kind = stickKinds[i % stickKinds.length];
+        const sGroup = new THREE.Group();
+        const stickH = kind === "cloud" ? 2.8 : (kind === "star" ? 2.0 : 1.3);
+        const stick = new THREE.Mesh(new THREE.BoxGeometry(0.08, stickH, 0.08), stickMat);
+        stick.position.y = stickH * 0.5;
+        sGroup.add(stick);
+        const topTex = this._makeStickPropTex(kind, zoneKey);
+        const topCard = new THREE.Mesh(
+          new THREE.PlaneGeometry(kind === "cloud" ? 2.2 : 1.35, kind === "cloud" ? 1.4 : 1.35),
+          new THREE.MeshBasicMaterial({ map: topTex, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide })
+        );
+        topCard.position.y = stickH + 0.45;
+        topCard.rotation.x = -0.22;
+        sGroup.add(topCard);
+        sGroup.position.set(sx, -1.62, sz);
+        parentGroup.add(sGroup);
+        this._dioramaStickProps.push({ group: sGroup, phase: i * 0.7, zone: zoneKey });
+      }
+
+      // 5. Perimeter tree ring around the circle (noPop: true so the outer circle border never lifts)
+      if (opts.addPerimeterTrees !== false) {
+        const treeRadius = R - 0.85;
+        const treeCount = 24;
+        const propOpts = zoneKey === "southForest"
+          ? { inSouthForest: true, noPop: true, isOuterBorder: true, zoneColliders: opts.zoneColliders, zoneObstacles: opts.zoneObstacles }
+          : (zoneKey === "northLake"
+            ? { inNorthLake: true, noPop: true, isOuterBorder: true, zoneColliders: opts.zoneColliders, zoneObstacles: opts.zoneObstacles }
+            : { noPop: true, isOuterBorder: true });
+        for (let ti = 0; ti < treeCount; ti++) {
+          const ang = (ti / treeCount) * Math.PI * 2;
+          const tx = Math.sin(ang) * treeRadius;
+          const tz = Math.cos(ang) * treeRadius;
+          const portalX = zoneKey === "exterior" ? 2.0 : 0.0;
+          if (Math.abs(tx - portalX) < 3.1 && Math.abs(tz) > R * 0.65) continue;
+          const tKind = zoneKey === "southForest" ? (ti % 3 === 0 ? "pine" : "oak") : (ti % 2 === 0 ? "tree" : "pine");
+          this._addProp(parentGroup, tKind, tx, tz, 2.35, 2.75, Object.assign({ radius: 0.95 }, propOpts));
+        }
+      }
+    },
+
+    _startTelekinesisTransition(targetZone, state) {
+      if (this._teleTrans && this._teleTrans.active) return;
+      if (!this.worldGroupRef || !this.playerPos) return;
+      const tGroup = new THREE.Group();
+      const auraMat = new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false });
+      const ringMesh = new THREE.Mesh(
+        typeof THREE.TorusGeometry === "function" ? new THREE.TorusGeometry(0.95, 0.07, 8, 24) : new THREE.CircleGeometry(0.95, 20),
+        auraMat
+      );
+      ringMesh.rotation.x = Math.PI / 2;
+      tGroup.add(ringMesh);
+
+      // Psychic Pokémon guide (Mew #151 or Abra #63 from PG1_OVERWORLD_GEN1)
+      const guideMat = new THREE.MeshBasicMaterial({ map: this._getPlaceholderTex(), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide });
+      const guideMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35), guideMat);
+      guideMesh.position.set(1.1, 1.7, -0.3);
+      guideMesh.rotation.x = -0.22;
+      const owDict = global.PG1_OVERWORLD_GEN1 || {};
+      const psyB64 = owDict["151"] || owDict["63"] || owDict["150"];
+      if (psyB64 && typeof Image !== "undefined") {
+        const pImg = new Image();
+        pImg.onload = () => {
+          const tex = new THREE.Texture(pImg);
+          tex.magFilter = THREE.NearestFilter;
+          tex.minFilter = THREE.NearestFilter;
+          tex.repeat.set(0.5, 0.25);
+          tex.offset.set(0, 0.75);
+          tex.needsUpdate = true;
+          guideMat.map = tex;
+          guideMat.needsUpdate = true;
+        };
+        pImg.src = `data:image/png;base64,${psyB64}`;
+      }
+      tGroup.add(guideMesh);
+      this.worldGroupRef.add(tGroup);
+
+      this._teleTrans = {
+        active: true,
+        targetZone,
+        state,
+        p: 0,
+        dur: 1.40,
+        swapped: false,
+        group: tGroup,
+        ringMesh,
+        guideMesh,
+        auraMat
+      };
+    },
+
     _setNorthLakeActive(active, state) {
       if (active && !this.northLakeGroup && this._pendingNorthLake) {
         const pnl = this._pendingNorthLake;
@@ -3931,6 +4267,7 @@
         this.setCameraFreeLook(false);
       this.setPixel3DMode(this.pixel3DMode);
       }
+      this._resetZonePapercraft(active ? "northLake" : "exterior");
       if (this.companion && this.companion.pos) {
         this.companion.pos.set(this.playerPos.x - 1.1, 0, this.playerPos.z + (active ? 0.9 : -0.9));
       }
@@ -4118,6 +4455,7 @@
       forestFloor.position.y = -0.01;
       forestFloor.receiveShadow = true;
       g.add(forestFloor);
+      this._buildCircularDioramaStage(g, "southForest", this._getZoneCircleRadius("southForest"), { zoneColliders, zoneObstacles });
 
       // 2. Uploaded branching forest paths image mapped as main ground map
       if (fAssets.forest_ground_paths) {
@@ -4453,6 +4791,7 @@
         this.playerDir = 2;
         this.setCameraFreeLook(false);
       }
+      this._resetZonePapercraft(active ? "southForest" : "exterior");
       if (this.companion && this.companion.pos) {
         this.companion.pos.set(this.playerPos.x - 1.1, 0, this.playerPos.z + (active ? -0.9 : 0.9));
       }
@@ -4555,18 +4894,20 @@
         // AND stay strictly in the Left or Right grass thickets (never walking on the middle road!)
         const allowedEdges = ["south", "east", "west"];
         spawnEdge = allowedEdges[Math.floor(Math.random() * allowedEdges.length)];
+        const sfR = this._getZoneCircleRadius("southForest");
         if (spawnEdge === "west") {
           forestSide = "left";
-          sx = -14.2;
-          sz = -2.0 + Math.random() * 10.0;
+          sx = -(sfR + 2.2);
+          sz = 2.0 + Math.random() * 7.0;
         } else if (spawnEdge === "east") {
           forestSide = "right";
-          sx = 14.2;
-          sz = -2.0 + Math.random() * 10.0;
+          sx = sfR + 2.2;
+          sz = 2.0 + Math.random() * 7.0;
         } else {
           forestSide = Math.random() < 0.5 ? "left" : "right";
-          sx = forestSide === "left" ? (-12.0 + Math.random() * 6.5) : (5.5 + Math.random() * 6.5);
-          sz = 13.8;
+          const ang = forestSide === "left" ? (-0.25 - Math.random() * 0.65) : (0.25 + Math.random() * 0.65);
+          sx = Math.sin(ang) * (sfR + 2.4);
+          sz = Math.cos(ang) * (sfR + 2.4);
         }
         const sideTufts = (this.southGrassTufts || []).filter(t => forestSide === "left" ? t.x < -4.2 : t.x > 4.2);
         if (sideTufts.length) {
@@ -4636,7 +4977,7 @@
         flyClock: Math.random() * 6.0, flyAlt: 0,
         x: sx, z: sz, targetX: tx, targetZ: tz,
         speed: canFly ? 2.1 : 1.55,
-        pauseTimer: 0, dir: 0, lastFrame: -1, tex: null,
+        pauseTimer: 0, dir: 0, lastFrame: -1, tex: null, enteringCircle: zoneName === "southForest",
         group, mesh, silMesh, mat, shadow: sh
       };
       const applySingleFallback = () => {
@@ -4782,6 +5123,15 @@
           const step = Math.min(dist, pk.speed * (pk.isFlying ? 1.35 : 1.0) * dt);
           pk.x += (dx / dist) * step;
           pk.z += (dz / dist) * step;
+          const pkR = this._getZoneCircleRadius(pk.zone);
+          const curR = Math.hypot(pk.x, pk.z);
+          if (pk.enteringCircle) {
+            if (curR <= pkR - 1.35) pk.enteringCircle = false;
+          } else if (curR > pkR - 1.25) {
+            const sc = (pkR - 1.25) / (curR || 1);
+            pk.x *= sc; pk.z *= sc;
+            pk.targetX *= 0.6; pk.targetZ *= 0.6;
+          }
           if (Math.abs(dx) >= Math.abs(dz)) pk.dir = dx < 0 ? 1 : 3;
           else pk.dir = dz > 0 ? 0 : 2;
         } else {
@@ -5880,6 +6230,7 @@
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       this.exteriorGroup.add(floor);
+      this._buildCircularDioramaStage(this.exteriorGroup, "exterior", this._getZoneCircleRadius("exterior"), { addPerimeterTrees: true });
 
       // Nano Banana Pueblo Paleta Ground Map (caminos, césped en arbustos, ladrillos grises en casa, piedras/ramas/enredaderas en lago y puente)
       if (!zone.isDistortion && zone.id !== "mtmoon" && assets.pallet_ground_map) {
@@ -6776,7 +7127,52 @@
       }
 
       let moved = false;
-      if (!activeBattle && state.started && state.starterChosen && !(this.houseState && this.houseState.paperTrans)) {
+      if (this._teleTrans && this._teleTrans.active) {
+        const tt = this._teleTrans;
+        tt.p = Math.min(1.0, tt.p + dt / tt.dur);
+        if (tt.p < 0.44) {
+          const kLift = tt.p / 0.44;
+          const easeLift = 1 - Math.pow(1 - kLift, 2);
+          this.playerPos.y = easeLift * 5.2;
+        } else {
+          if (!tt.swapped) {
+            tt.swapped = true;
+            if (tt.targetZone === "northLake") this._setNorthLakeActive(true, tt.state);
+            else if (tt.targetZone === "southForest") this._setSouthForestActive(true, tt.state);
+            else if (tt.targetZone === "exteriorFromNorth") this._setNorthLakeActive(false, tt.state);
+            else if (tt.targetZone === "exteriorFromSouth") this._setSouthForestActive(false, tt.state);
+            this.playerPos.y = 5.4;
+          }
+          const kDrop = (tt.p - 0.44) / 0.56;
+          const easeDrop = 1 - Math.pow(1 - kDrop, 3);
+          this.playerPos.y = (1 - easeDrop) * 5.4;
+        }
+        if (tt.group) {
+          tt.group.position.set(this.playerPos.x, this.playerPos.y, this.playerPos.z);
+          if (tt.ringMesh) tt.ringMesh.rotation.z = now * 0.008;
+          if (tt.guideMesh) tt.guideMesh.position.y = 1.65 + Math.sin(now * 0.01) * 0.16;
+        }
+        if (this.playerMesh) {
+          this.playerMesh.position.set(this.playerPos.x, this.playerPos.y + 1.12, this.playerPos.z);
+        }
+        if (tt.p >= 1.0) {
+          this.playerPos.y = 0;
+          if (tt.group && tt.group.parent) tt.group.parent.remove(tt.group);
+          tt.active = false;
+          this._teleTrans = null;
+        }
+      }
+
+      if (Array.isArray(this._dioramaStickProps)) {
+        for (let si = 0; si < this._dioramaStickProps.length; si++) {
+          const sp = this._dioramaStickProps[si];
+          if (sp && sp.group && sp.group.visible) {
+            sp.group.rotation.z = Math.sin(now * 0.0018 + sp.phase) * 0.06;
+          }
+        }
+      }
+
+      if (!activeBattle && state.started && state.starterChosen && !(this.houseState && this.houseState.paperTrans) && !(this._teleTrans && this._teleTrans.active)) {
         let dx = 0, dz = 0;
         if (keys["KeyW"] || keys["ArrowUp"]) dz -= 1;
         if (keys["KeyS"] || keys["ArrowDown"]) dz += 1;
@@ -6820,8 +7216,9 @@
           } else if (typeof global.PG1_COLLISION_25D !== "undefined" && Array.isArray(this.polyColliders) && this.polyColliders.length) {
             const hbR = (this.playerHitbox && this.playerHitbox.radius) || 0.45;
             const resolved = global.PG1_COLLISION_25D.resolveCircleConvexPolys(nx, nz, hbR, this.polyColliders);
-            this.playerPos.x = Math.max(minXLim, Math.min(maxXLim, resolved.x));
-            this.playerPos.z = Math.max(minZLim, Math.min(maxZLim, resolved.z));
+            const cPos = this._clampToZoneCircle(resolved.x, resolved.z, 0.55);
+            this.playerPos.x = cPos.x;
+            this.playerPos.z = cPos.z;
           } else {
             const hitObs = (cx, cz) => this.obstacles.some(o => Math.hypot(cx - o.x, cz - o.z) < (o.r + 0.55));
             if (!hitObs(nx, this.playerPos.z)) this.playerPos.x = nx;
@@ -6840,15 +7237,15 @@
         // House doorway -> Floor 1 (spacious 14x10) <-> Floor 2 (with windows looking outside) -> Exit
         if (this._zoneTransitionCd > 0) this._zoneTransitionCd = Math.max(0, this._zoneTransitionCd - dt);
         const hs = this.houseState;
-        if (this._zoneTransitionCd <= 0 && (!hs || hs.floor === 0)) {
+        if (this._zoneTransitionCd <= 0 && (!hs || hs.floor === 0) && !(this._teleTrans && this._teleTrans.active)) {
           if (!this.northLakeActive && !this.southForestActive && Math.abs(this.playerPos.x - 2.0) <= 2.8 && this.playerPos.z <= -13.9 && dz < -0.1) {
-            this._setNorthLakeActive(true, state);
+            this._startTelekinesisTransition("northLake", state);
           } else if (this.northLakeActive && Math.abs(this.playerPos.x) <= 2.8 && this.playerPos.z >= 10.6 && dz > 0.1) {
-            this._setNorthLakeActive(false, state);
+            this._startTelekinesisTransition("exteriorFromNorth", state);
           } else if (!this.northLakeActive && !this.southForestActive && Math.abs(this.playerPos.x - 2.0) <= 2.8 && this.playerPos.z >= 13.9 && dz > 0.1) {
-            this._setSouthForestActive(true, state);
+            this._startTelekinesisTransition("southForest", state);
           } else if (this.southForestActive && Math.abs(this.playerPos.x) <= 2.8 && this.playerPos.z <= -13.6 && dz < -0.1) {
-            this._setSouthForestActive(false, state);
+            this._startTelekinesisTransition("exteriorFromSouth", state);
           }
         }
         if (hs && hs.stairCooldown <= 0 && !hs.paperTrans && !this.northLakeActive && !this.southForestActive) {
@@ -7209,11 +7606,7 @@
       });
 
       const inBatNow = !!(this.battleState && this.battleState.active);
-      if (this._wasInBattlePop && !inBatNow && Array.isArray(this.envProps)) {
-        for (let i = 0; i < this.envProps.length; i++) {
-          if (this.envProps[i] && this.envProps[i].isPopped) this.envProps[i].popHoldUntil = now + 10000;
-        }
-      }
+
       this._wasInBattlePop = inBatNow;
 
       // Papercraft pop-up world objects (stand up during battle & near player; 10s cooldown before folding back down)
@@ -7222,15 +7615,13 @@
         const flatRot = -Math.PI * 0.48;
         for (let i = 0; i < this.envProps.length; i++) {
           const ep = this.envProps[i];
-          if (!ep || ep.isHouse || !ep.popPivot) continue;
+          if (!ep || ep.isHouse || !ep.popPivot || ep.noPop || ep.isOuterBorder) continue;
           const epZone = ep.inNorthLake ? "northLake" : (ep.inSouthForest ? "southForest" : "exterior");
           if (epZone !== curZoneTufts) continue;
           const dPop = Math.hypot(pxG - ep.x, pzG - ep.z);
           if (inBatNow || dPop <= 8.6) {
             ep.isPopped = true;
-            ep.popHoldUntil = now + 10000;
-          } else if (ep.isPopped && dPop > 9.8 && now >= (ep.popHoldUntil || 0)) {
-            ep.isPopped = false;
+            ep.stayUp = true;
           }
           const wantPop = ep.isPopped ? 0 : flatRot;
           ep.curPopRot = (ep.curPopRot !== undefined ? ep.curPopRot : flatRot) + (wantPop - (ep.curPopRot !== undefined ? ep.curPopRot : flatRot)) * popLerp;
@@ -7270,7 +7661,7 @@
         if (Array.isArray(this.envProps)) {
           for (let i = 0; i < this.envProps.length; i++) {
             const ep = this.envProps[i];
-            if (!ep || !ep.inNorthLake) continue;
+            if (!ep || !ep.inNorthLake || ep.isOuterBorder) continue;
             const dz = ep.z - acPz;
             const drop = acK * dz * dz;
             if (ep.popPivot) ep.popPivot.position.y = (ep.baseY || 0) - drop;
@@ -7491,7 +7882,12 @@
       if (camera) {
         this._lastCamera = camera;
         let wantPos, wantLook;
-        if (this._buildingCamOverride) {
+        if (this._teleTrans && this._teleTrans.active) {
+          const tp = this._teleTrans.p;
+          const arc = Math.sin(tp * Math.PI);
+          wantPos = new THREE.Vector3(this.playerPos.x * 0.45, 13.5 + arc * 10.5, this.playerPos.z * 0.45 + 16.5 + arc * 12.0);
+          wantLook = new THREE.Vector3(this.playerPos.x * 0.5, 0.8 + this.playerPos.y * 0.4, this.playerPos.z * 0.5);
+        } else if (this._buildingCamOverride) {
           const bco = this._buildingCamOverride;
           wantPos = new THREE.Vector3(bco.position.x, bco.position.y, bco.position.z);
           wantLook = new THREE.Vector3(bco.lookAt.x, bco.lookAt.y, bco.lookAt.z);
@@ -7598,7 +7994,7 @@
         } else if (this.houseState && this.houseState.floor > 0) {
           compEl.textContent = `CASA P${this.houseState.floor} · ${dirLabels[this.playerDir] || "SUR"}`;
         } else {
-          compEl.textContent = `MUNDO 2.5D v112k · ${dirLabels[this.playerDir] || "SUR"}`;
+          compEl.textContent = `MUNDO 2.5D v112n · ${dirLabels[this.playerDir] || "SUR"}`;
         }
       }
     }
