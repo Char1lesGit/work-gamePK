@@ -78,6 +78,67 @@
     _teleTrans: null,
     _dioramaStickProps: [],
     _zoneRadii: { exterior: 16.0, southForest: 15.8, northLake: 13.4 },
+    _turntableProps: [],
+    _turntableBaseTexCache: {},
+    _loadTurntableTex(propKey) {
+      const dict = global.PG1_WORLD_PROPS_8 || {};
+      const def = dict[propKey];
+      if (!def || !def.b64 || typeof THREE === "undefined") return null;
+      let baseTex = this._turntableBaseTexCache[propKey];
+      if (!baseTex) {
+        baseTex = this._loadB64Tex(`turntable8_${propKey}`, def.b64);
+        if (!baseTex) return null;
+        baseTex.magFilter = THREE.NearestFilter;
+        baseTex.minFilter = THREE.NearestFilter;
+        baseTex.generateMipmaps = false;
+        if (THREE.SRGBColorSpace) baseTex.colorSpace = THREE.SRGBColorSpace;
+        if (THREE.ClampToEdgeWrapping !== undefined) {
+          baseTex.wrapS = THREE.ClampToEdgeWrapping;
+          baseTex.wrapT = THREE.ClampToEdgeWrapping;
+        }
+        baseTex.anisotropy = 1;
+        this._turntableBaseTexCache[propKey] = baseTex;
+      }
+      const tex = typeof baseTex.clone === "function" ? baseTex.clone() : baseTex;
+      if (tex.repeat && typeof tex.repeat.set === "function") tex.repeat.set(1 / (def.frames || 8), 1);
+      if (tex.offset && typeof tex.offset.set === "function") tex.offset.set(0, 0);
+      tex.needsUpdate = true;
+      return { tex, def };
+    },
+    debugConfig: {
+      walkSpeed: 6.2,
+      runSpeed: 10.0,
+      popRadius: 8.6,
+      camZoomScale: 1.0,
+      circleMargin: 0.55,
+      telekinesisDur: 1.40,
+      horizonCurveK: 0.011
+    },
+    setDebugConst(key, val) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n) || !this.debugConfig || !(key in this.debugConfig)) return;
+      this.debugConfig[key] = n;
+    },
+    resetDebugConfig() {
+      this.debugConfig = {
+        walkSpeed: 6.2, runSpeed: 10.0, popRadius: 8.6,
+        camZoomScale: 1.0, circleMargin: 0.55, telekinesisDur: 1.40, horizonCurveK: 0.011
+      };
+    },
+    teleportZone(zoneKey, state) {
+      if (zoneKey === "northLake") {
+        this._setNorthLakeActive(true, state);
+        if (this.playerPos) this.playerPos.set(0, 0, 8.2);
+      } else if (zoneKey === "southForest") {
+        this._setSouthForestActive(true, state);
+        if (this.playerPos) this.playerPos.set(0, 0, -10.5);
+      } else {
+        this._setNorthLakeActive(false, state);
+        this._setSouthForestActive(false, state);
+        if (this.playerPos) this.playerPos.set(2.0, 0, 4.0);
+      }
+      this._resetZonePapercraft(zoneKey === "northLake" ? "northLake" : (zoneKey === "southForest" ? "southForest" : "exterior"));
+    },
     _camCurPos: null,
     _camCurLook: null,
     _lastKey: "",
@@ -727,7 +788,8 @@
 
     _addSilhouetteShadow(targetGroup, key, x, z, w, h, opts = {}) {
       const shadows = global.PG1_FARM_SHADOWS || {};
-      const b64 = shadows[key];
+      const shKey = key === "forest_oak_tree" ? "tree" : key;
+      const b64 = shadows[shKey] || shadows[key];
       if (!b64) return null;
       const tex = this._loadSoftShadowTex(key, b64);
       const isCompact = key.startsWith("rock") || key.startsWith("bush") || key === "barrel" || key === "bench" || key === "well" || key === "sign" || key === "dawn";
@@ -1262,7 +1324,8 @@
     // Build spacious true-RPG 2-story interior (14x10 Floor 1 + 12x8.5 Floor 2 with windows looking over the village)
     _buildInteractiveHouse(worldGroup, scene, x, z, w, h) {
       const assets = global.PG1_FARM_DAWN_ASSETS || {};
-      const tex = this._loadB64Tex("prop_house", assets.house);
+      const ttHouse = this._loadTurntableTex("house");
+      const tex = ttHouse ? ttHouse.tex : this._loadB64Tex("prop_house", assets.house);
       const manifest = (typeof global.PG1_COLLISION_25D !== "undefined")
         ? global.PG1_COLLISION_25D.buildPropManifestEntry("house", x, z, w, h, 2.8)
         : null;
@@ -1293,6 +1356,7 @@
 
       const shadowMesh = this._addSilhouetteShadow(this.exteriorGroup, "house", x, z, w, h);
       this.envProps.push({ mesh: houseMesh, mat: houseMat, x, z, w, h, shMesh: shadowMesh, isHouse: true });
+      if (ttHouse) this._turntableProps.push({ key: "house", mesh: houseMesh, pivot: housePivot, tex: ttHouse.tex, frames: ttHouse.def.frames || 8, x, z });
       if (manifest) this.polyColliders.push(manifest);
 
       // Spacious RPG Interior Group (18 x 12 on Floor 1, 16 x 11 on Floor 2 — surrounded by black void)
@@ -1481,15 +1545,16 @@
 
     _addProp(targetGroup, key, x, z, w, h, opts = {}) {
       const assets = global.PG1_FARM_DAWN_ASSETS || {};
+      const fAssets = global.PG1_FOREST_ASURIS_ASSETS || {};
       const manifest = (typeof global.PG1_COLLISION_25D !== "undefined")
         ? global.PG1_COLLISION_25D.buildPropManifestEntry(key, x, z, w, h, opts.radius || 0.8)
         : null;
 
-
-
-      const b64 = assets[key];
-      if (!b64) return null;
-      const tex = this._loadB64Tex(`prop_${key}`, b64);
+      const ttKey = key.startsWith("rock") ? "rock" : null;
+      const ttLoaded = ttKey ? this._loadTurntableTex(ttKey) : null;
+      const b64 = assets[key] || fAssets[key];
+      if (!b64 && !ttLoaded) return null;
+      const tex = ttLoaded ? ttLoaded.tex : this._loadB64Tex(`prop_${key}`, b64);
 
       const tilt = opts.tilt !== undefined ? opts.tilt : -0.22;
       const mat = new THREE.MeshStandardMaterial({
@@ -1500,7 +1565,7 @@
         metalness: 0.04,
         side: THREE.DoubleSide
       });
-      this._applyPropSnowShader(mat, { texelY: key.startsWith("rock") ? (1.0 / 32.0) : (1.0 / 64.0), minV: key === "tree" ? 0.32 : (key.startsWith("rock") ? 0.08 : 0.24), isGroundProp: key.startsWith("rock") });
+      this._applyPropSnowShader(mat, { texelY: key.startsWith("rock") ? (1.0 / 32.0) : (1.0 / 64.0), minV: (key === "tree" || key === "forest_oak_tree") ? 0.32 : (key.startsWith("rock") ? 0.08 : 0.24), isGroundProp: key.startsWith("rock") });
       if (typeof THREE.Vector2 !== "undefined") mat.normalScale = new THREE.Vector2(1.2, 1.2);
       this._ensureSpriteNormalAndEmissive(key, b64, (nTex, eTex) => {
         mat.normalMap = nTex;
@@ -1541,6 +1606,7 @@
       const targetObs = (opts && opts.zoneObstacles) || this.obstacles;
       if (manifest && !opts.noCollide) targetCols.push(manifest);
       if (opts.radius && opts.radius > 0 && !opts.noCollide) targetObs.push({ x, z, r: opts.radius });
+      if (ttLoaded) this._turntableProps.push({ key: ttKey, mesh, pivot: popPivot, tex: ttLoaded.tex, frames: ttLoaded.def.frames || 8, x, z });
       return popPivot;
     },
 
@@ -3524,15 +3590,7 @@
         this.obstacles = origObs;
       };
 
-      // Perimeter trees framing Lago Cristal (leaving southern return exit open at |x| <= 2.8)
-      for (let tx = -16; tx <= 16; tx += 3.4) {
-        addZoneProp("tree", tx, -11.5, 5.2, 6.4, 1.4);
-        if (Math.abs(tx) >= 3.2) addZoneProp("tree", tx, 12.2, 5.2, 6.4, 1.4);
-      }
-      for (let tz = -9.0; tz <= 10.5; tz += 3.6) {
-        addZoneProp("tree", -14.2, tz, 5.2, 6.4, 1.4);
-        addZoneProp("tree",  14.2, tz, 5.2, 6.4, 1.4);
-      }
+      // Perimeter trees for Lago Cristal are now placed densely along the circular green rim in _buildCircularDioramaStage.
 
       // 1. Named Signpost ("Cartel: Lago Cristal")
       addZoneProp("sign", -2.4, 6.4, 1.55, 1.85, 0.65);
@@ -4163,23 +4221,36 @@
         this._dioramaStickProps.push({ group: sGroup, phase: i * 0.7, zone: zoneKey });
       }
 
-      // 5. Perimeter tree ring around the circle (noPop: true so the outer circle border never lifts)
+      // 5. Dense perimeter tree ring around the green limit circle (noPop: true so the outer circle border never lifts)
+      if (!this._zonePerimeterTrees) this._zonePerimeterTrees = {};
+      this._zonePerimeterTrees[zoneKey] = [];
       if (opts.addPerimeterTrees !== false) {
-        const treeRadius = R - 0.85;
-        const treeCount = 24;
+        const treeCount = zoneKey === "northLake" ? 54 : 64;
+        const baseTreeRadius = R - 0.32;
         const propOpts = zoneKey === "southForest"
-          ? { inSouthForest: true, noPop: true, isOuterBorder: true, zoneColliders: opts.zoneColliders, zoneObstacles: opts.zoneObstacles }
+          ? { inSouthForest: true, noPop: true, isOuterBorder: true, tilt: -0.2, zoneColliders: opts.zoneColliders, zoneObstacles: opts.zoneObstacles }
           : (zoneKey === "northLake"
-            ? { inNorthLake: true, noPop: true, isOuterBorder: true, zoneColliders: opts.zoneColliders, zoneObstacles: opts.zoneObstacles }
-            : { noPop: true, isOuterBorder: true });
+            ? { inNorthLake: true, noPop: true, isOuterBorder: true, tilt: -0.2, zoneColliders: opts.zoneColliders, zoneObstacles: opts.zoneObstacles }
+            : { noPop: true, isOuterBorder: true, tilt: -0.2 });
+        const fAssets = global.PG1_FOREST_ASURIS_ASSETS || {};
+        const tKind = (zoneKey === "southForest" && fAssets.forest_oak_tree) ? "forest_oak_tree" : "tree";
+        const portalX = zoneKey === "exterior" ? 2.0 : 0.0;
         for (let ti = 0; ti < treeCount; ti++) {
           const ang = (ti / treeCount) * Math.PI * 2;
+          const jitterR = ((ti % 3) - 1) * 0.10;
+          const treeRadius = baseTreeRadius + jitterR;
           const tx = Math.sin(ang) * treeRadius;
           const tz = Math.cos(ang) * treeRadius;
-          const portalX = zoneKey === "exterior" ? 2.0 : 0.0;
-          if (Math.abs(tx - portalX) < 3.1 && Math.abs(tz) > R * 0.65) continue;
-          const tKind = zoneKey === "southForest" ? (ti % 3 === 0 ? "pine" : "oak") : (ti % 2 === 0 ? "tree" : "pine");
-          this._addProp(parentGroup, tKind, tx, tz, 2.35, 2.75, Object.assign({ radius: 0.95 }, propOpts));
+          const isNorthPortal = (zoneKey === "exterior" || zoneKey === "southForest") && tz < -R * 0.65 && Math.abs(tx - portalX) < 2.9;
+          const isSouthPortal = (zoneKey === "exterior" || zoneKey === "northLake") && tz > R * 0.65 && Math.abs(tx - portalX) < 2.9;
+          if (isNorthPortal || isSouthPortal) continue;
+          const scaleVar = 0.94 + (ti % 5) * 0.03;
+          const tw = 3.55 * scaleVar;
+          const th = 4.35 * scaleVar;
+          const placed = this._addProp(parentGroup, tKind, tx, tz, tw, th, Object.assign({ radius: 0.95 }, propOpts));
+          if (placed) {
+            this._zonePerimeterTrees[zoneKey].push({ x: tx, z: tz, kind: tKind, r: treeRadius, w: tw, h: th });
+          }
         }
       }
     },
@@ -4225,7 +4296,7 @@
         targetZone,
         state,
         p: 0,
-        dur: 1.40,
+        dur: (this.debugConfig && this.debugConfig.telekinesisDur) || 1.40,
         swapped: false,
         group: tGroup,
         ringMesh,
@@ -4583,21 +4654,7 @@
         }
       });
 
-      // 5. Dense perimeter trees framing the dark forest border (leaving north entrance |x| < 2.8 open)
-      const perimTrees = [
-        [-4.8, -15.6], [4.8, -15.6], [-9.2, -16.0], [9.2, -16.0], [-14.0, -15.2], [14.0, -15.2],
-        [-16.2, -10.8], [16.2, -10.6], [-16.4, -2.4], [16.4, -2.2], [-16.2, 6.4], [16.2, 6.6],
-        [-15.6, 12.2], [15.6, 12.2], [-11.8, 15.6], [11.8, 15.6], [-4.8, 15.8], [4.8, 15.8], [0.0, 16.0]
-      ];
-      perimTrees.forEach(([tx, tz], idx) => {
-        if (fAssets.forest_oak_tree) {
-          addForestSprite("forest_oak_tree", fAssets.forest_oak_tree, tx, tz, 5.4, 6.6, { tilt: -0.20, yMul: 0.40, shadowOp: 0.68, noFade: true });
-          zoneColliders.push({ assetId: `perim_roble_${idx}`, template: "PRISM", omegaMove: [boxPoly(tx - 1.2, tx + 1.2, tz - 0.9, tz + 0.9)] });
-          zoneObstacles.push({ kind: `perim_roble_${idx}`, x: tx, z: tz, r: 1.3 });
-        } else {
-          this._addProp(g, "tree", tx, tz, 5.4, 6.6, { ...propOpts, radius: 1.3, tilt: -0.2 });
-        }
-      });
+      // 5. Dense perimeter trees for Bosque Asuris are now placed along the circular green rim in _buildCircularDioramaStage.
 
       // Signpost & warm amber lanterns piercing the dim canopy
       this._addProp(g, "sign", -2.85, -12.4, 1.45, 1.75, { ...propOpts, radius: 0.55 });
@@ -6113,6 +6170,8 @@
       this.obstacles = [];
       this.polyColliders = [];
       this.envProps = [];
+      this._turntableProps = [];
+      this._zonePerimeterTrees = {};
       this.northGrassTufts = [];
       this.southGrassTufts = [];
       this._southForestMotes = [];
@@ -6285,29 +6344,8 @@
       this._addProp(this.exteriorGroup, "fence_h", -8.2, 5.8, 3.6, 1.3, { radius: 1.0 });
       this._addProp(this.exteriorGroup, "fence_h", -11.8, 5.8, 3.6, 1.3, { radius: 1.0 });
 
-      // Two horizontal rows of trees behind the north fences, leaving a clear northern exit aligned with the dirt road (x≈2.0)
-      for (let tx = -24; tx <= 24; tx += 3.5) {
-        if (Math.abs(tx - 2.0) >= 3.2) {
-          this._addProp(this.exteriorGroup, "tree", tx, -16.8, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
-        }
-        if (Math.abs(tx + 1.7 - 2.0) >= 3.2) {
-          this._addProp(this.exteriorGroup, "tree", tx + 1.7, -19.8, 5.4, 6.6, { radius: 1.4, tilt: -0.2, noCollide: true });
-        }
-      }
-
-      // Perimeter trees along left (x=-16.8), right (x=+16.8), and bottom (z=+15.8) walkable borders
-      for (let tz = -13.5; tz <= 15.5; tz += 3.6) {
-        this._addProp(this.exteriorGroup, "tree", -16.8, tz, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
-        this._addProp(this.exteriorGroup, "tree", 17.3, tz, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
-      }
-      for (let tx = -13.5; tx <= 13.5; tx += 3.6) {
-        if (Math.abs(tx - 2.0) >= 2.6) {
-          this._addProp(this.exteriorGroup, "tree", tx, 16.0, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
-        }
-      }
-      [[-13.8, -10.5], [9.6, -11.2], [13.2, -11.2]].forEach(([tx, tz]) => {
-        this._addProp(this.exteriorGroup, "tree", tx, tz, 5.2, 6.4, { radius: 1.4, tilt: -0.2 });
-      });
+      // Perimeter trees for Pueblo Paleta are placed densely along the circular green rim in _buildCircularDioramaStage.
+      this._addProp(this.exteriorGroup, "tree", 9.6, -11.2, 4.6, 5.6, { radius: 1.2, tilt: -0.2 });
       // Small Lake on the right side framed by stones, branches, and vines
       this._buildLakeAndReflections(this.exteriorGroup, 10.7, -6.8, 6.8, 5.4);
       this._addInteractiveChests(this.exteriorGroup);
@@ -7188,7 +7226,7 @@
         const joySprint = this.joyVec && this.joyVec.active && this.joyVec.mag > 0.8;
         const running = !!(keys["ShiftLeft"] || keys["ShiftRight"] || joySprint);
         this.isRunning = len > 0.05 && running;
-        const speed = (this.isRunning ? 10.0 : 6.2) * dt;
+        const dbgSpd = this.debugConfig || {}; const speed = (this.isRunning ? (dbgSpd.runSpeed || 10.0) : (dbgSpd.walkSpeed || 6.2)) * dt;
 
         if (len > 0.05) {
           dx /= len; dz /= len;
@@ -7216,7 +7254,8 @@
           } else if (typeof global.PG1_COLLISION_25D !== "undefined" && Array.isArray(this.polyColliders) && this.polyColliders.length) {
             const hbR = (this.playerHitbox && this.playerHitbox.radius) || 0.45;
             const resolved = global.PG1_COLLISION_25D.resolveCircleConvexPolys(nx, nz, hbR, this.polyColliders);
-            const cPos = this._clampToZoneCircle(resolved.x, resolved.z, 0.55);
+            const dbgMargin = (this.debugConfig && typeof this.debugConfig.circleMargin === 'number') ? this.debugConfig.circleMargin : 0.55;
+            const cPos = this._clampToZoneCircle(resolved.x, resolved.z, dbgMargin);
             this.playerPos.x = cPos.x;
             this.playerPos.z = cPos.z;
           } else {
@@ -7619,7 +7658,8 @@
           const epZone = ep.inNorthLake ? "northLake" : (ep.inSouthForest ? "southForest" : "exterior");
           if (epZone !== curZoneTufts) continue;
           const dPop = Math.hypot(pxG - ep.x, pzG - ep.z);
-          if (inBatNow || dPop <= 8.6) {
+          const dbgPopR = (this.debugConfig && typeof this.debugConfig.popRadius === 'number') ? this.debugConfig.popRadius : 8.6;
+          if (inBatNow || dPop <= dbgPopR) {
             ep.isPopped = true;
             ep.stayUp = true;
           }
@@ -7636,7 +7676,7 @@
       // Animal Crossing-style curved horizon in Lago Cristal (y -= 0.011 * dz^2)
       if (this.northLakeActive && this.playerPos) {
         const acPz = this.playerPos.z;
-        const acK = 0.011;
+        const acK = (this.debugConfig && typeof this.debugConfig.horizonCurveK === 'number') ? this.debugConfig.horizonCurveK : 0.011;
         if (this._acUniforms && this._acUniforms.uPlayerZ) {
           this._acUniforms.uPlayerZ.value = acPz;
         }
@@ -7881,6 +7921,23 @@
 
       if (camera) {
         this._lastCamera = camera;
+        if (Array.isArray(this._turntableProps) && this._turntableProps.length > 0 && camera.position) {
+          const stepAng = (Math.PI * 2) / 8;
+          for (let ti = 0; ti < this._turntableProps.length; ti++) {
+            const tp = this._turntableProps[ti];
+            if (!tp || !tp.tex || !tp.tex.offset) continue;
+            if (this.camFreeLook) {
+              const yaw = Math.atan2(camera.position.x - tp.x, camera.position.z - tp.z);
+              let idx = Math.round(yaw / stepAng) % (tp.frames || 8);
+              if (idx < 0) idx += (tp.frames || 8);
+              tp.tex.offset.x = idx / (tp.frames || 8);
+              if (tp.pivot && tp.pivot.rotation) tp.pivot.rotation.y = yaw;
+            } else {
+              tp.tex.offset.x = 0;
+              if (tp.pivot && tp.pivot.rotation) tp.pivot.rotation.y = 0;
+            }
+          }
+        }
         let wantPos, wantLook;
         if (this._teleTrans && this._teleTrans.active) {
           const tp = this._teleTrans.p;
@@ -7914,7 +7971,7 @@
           // Feichtmeir 45-deg (1:1 exact) top-down volume projection baseline + seamless Giant Tree zoom-in & lower front angle
           const tzBlend = (this.giantTreeState && !this.northLakeActive && !this.southForestActive) ? (this.giantTreeState.zoomBlend || 0) : 0;
           const appBlend = (this.giantTreeState && !this.northLakeActive && !this.southForestActive) ? (this.giantTreeState.approachBlend || 0) : 0;
-          const freeZ = this.camFreeLook ? this.camZoom : 1.0;
+          const freeZ = (this.camFreeLook ? this.camZoom : 1.0) * ((this.debugConfig && this.debugConfig.camZoomScale) || 1.0);
           let underArch = 0;
           if (this.southForestActive && this.playerPos && Array.isArray(this._southForestArches)) {
             for (let ai = 0; ai < this._southForestArches.length; ai++) {
@@ -7994,7 +8051,7 @@
         } else if (this.houseState && this.houseState.floor > 0) {
           compEl.textContent = `CASA P${this.houseState.floor} · ${dirLabels[this.playerDir] || "SUR"}`;
         } else {
-          compEl.textContent = `MUNDO 2.5D v112n · ${dirLabels[this.playerDir] || "SUR"}`;
+          compEl.textContent = `MUNDO 2.5D v112q · ${dirLabels[this.playerDir] || "SUR"}`;
         }
       }
     }
