@@ -137,38 +137,34 @@
     }
   </style>
 </head>
-<body class="min-h-screen antialiased select-none">
-  <div class="max-w-[1600px] mx-auto px-2.5 sm:px-4 py-2 sm:py-2.5 space-y-2.5">
-
-    <!-- Compact Top Header (Options consolidated into Top-Right Button) -->
-    <header class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-rose-500 via-amber-400 to-sky-400 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg">
-          G1
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-xs sm:text-sm font-bold text-white tracking-tight flex flex-wrap items-center gap-1.5 truncate">
-            <span class="truncate">Pokémon Gen 1 · Mundo 2.5D</span>
-            <span id="hdrTrainerBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 shrink-0">Entrenador: Rojo</span>
-          </h1>
-          <div class="text-[10px] sm:text-[11px] text-slate-400 flex flex-wrap items-center gap-1.5">
-            <span>Capturados: <strong id="hdrTotalCaptured" class="text-emerald-300">0</strong></span>
-            <span class="text-slate-600">·</span>
-            <span>Distorsión: <strong id="hdrNextLegend" class="text-amber-300">0/50</strong></span>
-            <span class="text-slate-600">·</span>
-            <span class="text-pink-300 font-semibold">Escamas: <strong id="hdrHeartScales">2</strong></span>
-          </div>
-        </div>
+<body class="h-[100dvh] w-screen overflow-hidden bg-black antialiased select-none">
+  <!-- Stage 1: Initial Boot Loading Screen (hides black 3D canvas until ready) -->
+  <div id="bootLoadingOverlay" class="fixed inset-0 z-[120] bg-slate-950 flex flex-col items-center justify-center p-6 transition-opacity duration-300">
+    <div class="w-full max-w-sm bg-slate-900/95 border-2 border-amber-400/60 rounded-3xl p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-rose-500 via-amber-400 to-sky-400 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg">G1</div>
+      <div>
+        <h1 class="text-base font-extrabold text-white">Pokémon Gen 1 · Mundo 2.5D</h1>
+        <p id="bootLoadingLabel" class="text-xs text-slate-400 mt-1">Inicializando motor gráfico y sistema...</p>
       </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnToggleOptionsMenu" type="button" onclick="const m=document.getElementById('optionsMenuModal'); if(m) m.classList.toggle('hidden');" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600/80 text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-lg transition">
-          <span>⚙️</span>
-          <span>Opciones</span>
-          <span id="hdrMicDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-        </button>
+      <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+        <div id="bootLoadingBar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400 transition-all duration-200" style="width: 12%"></div>
       </div>
-    </header>
+      <div id="bootLoadingPct" class="text-[11px] font-mono text-amber-300 font-bold">12%</div>
+    </div>
+  </div>
+
+  <!-- Stage 3: Simple Loading Bar Overlay for Inspectors 1, 2, 3 -->
+  <div id="inspectorLoadingOverlay" class="hidden fixed inset-0 z-[115] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-slate-900 border-2 border-violet-400/70 rounded-2xl p-5 shadow-2xl space-y-3 text-center">
+      <div id="inspLoadingTitle" class="text-sm font-extrabold text-white">Cargando Inspector...</div>
+      <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+        <div id="inspLoadingBar" class="h-full bg-gradient-to-r from-violet-400 to-amber-400 transition-all duration-150" style="width: 15%"></div>
+      </div>
+      <div id="inspLoadingPct" class="text-[11px] font-mono text-violet-300 font-bold">15%</div>
+    </div>
+  </div>
+
+  <div class="fixed inset-0 w-screen h-[100dvh] overflow-hidden bg-black">
 
     <!-- Options Drawer / Modal (Opened from Top-Right Button) -->
     <div id="optionsMenuModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start justify-end p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
@@ -252,6 +248,9 @@
             <button id="btnSaveCodeModal" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" title="Copiar o pegar código de partida para no perder tu progreso" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold cursor-pointer">
               📋 Código
             </button>
+            <button id="btnOpenDebugMenu" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden'); if(window.openDebugMenu) window.openDebugMenu();" title="Abrir Debug Menu para ajustar constantes en vivo (Atajo: F9)" class="px-3 py-2 rounded-xl bg-fuchsia-950/70 hover:bg-fuchsia-900/70 text-fuchsia-300 border border-fuchsia-700/60 text-xs font-bold cursor-pointer">
+              🛠️ Debug
+            </button>
             <button id="btnResetGame" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-800/50 text-xs font-semibold cursor-pointer">
               Reiniciar
             </button>
@@ -261,17 +260,25 @@
       </div>
     </div>
 
-    <!-- Main Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-
-      <!-- 3D Overworld + Turn-Based Battle (Expanded Viewport) -->
-      <section class="lg:col-span-9 space-y-2.5">
-        <div class="relative w-full h-[64vh] sm:h-[72vh] lg:h-[calc(100vh-120px)] min-h-[520px] max-h-[820px] rounded-3xl overflow-hidden border border-slate-700/80 bg-black shadow-2xl">
+    <!-- Fullscreen 3D Overworld + Turn-Based Battle -->
+    <div class="relative w-full h-full">
+      <section class="w-full h-full">
+        <div class="relative w-full h-full overflow-hidden bg-black">
           <canvas id="viewport3d" class="w-full h-full block"></canvas>
 
-          <!-- Top-Left HUD -->
-          <div class="absolute top-3 left-3 z-20 pointer-events-none space-y-1">
-            <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-xs">
+          <!-- Top-Left HUD (Trainer + Zone) -->
+          <div class="absolute top-2.5 left-2.5 z-20 pointer-events-none space-y-1 max-w-[64vw] sm:max-w-md">
+            <div class="px-2.5 py-1 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] flex flex-wrap items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-gradient-to-br from-rose-500 via-amber-400 to-sky-400 text-slate-950 font-extrabold text-[9px]">G1</span>
+              <span id="hdrTrainerBadge" class="font-bold text-sky-300">Entrenador: Rojo</span>
+              <span class="text-slate-600">·</span>
+              <span class="text-slate-300">Cap: <strong id="hdrTotalCaptured" class="text-emerald-300">0</strong></span>
+              <span class="text-slate-600">·</span>
+              <span class="text-slate-300">Dist: <strong id="hdrNextLegend" class="text-amber-300">0/50</strong></span>
+              <span class="text-slate-600">·</span>
+              <span class="text-pink-300 font-semibold">Esc: <strong id="hdrHeartScales">2</strong></span>
+            </div>
+            <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15 text-xs">
               <div class="font-bold text-white flex items-center gap-2">
                 <span id="hudZoneName">Pueblo Paleta</span>
                 <span id="hudModeBadge" class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/25 text-emerald-300 border border-emerald-400/30">SPRING</span>
@@ -284,13 +291,19 @@
             </div>
           </div>
 
-          <!-- Top-Right Compass + Sol Artificial 360° (Plegable para primera impresión limpia) -->
-          <div id="hudTopRightPanel" class="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5 transition-opacity duration-300">
-            <div class="flex items-center gap-1.5">
+          <!-- Top-Right Compass + Opciones + Sol Artificial 360° -->
+          <div id="hudTopRightPanel" class="absolute top-2.5 right-2.5 z-20 flex flex-col items-end gap-1.5 transition-opacity duration-300">
+            <div class="flex items-center gap-1.5 flex-wrap justify-end">
               <div class="pointer-events-none px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-amber-300">
                 HDG <span id="hudCompass">0° N</span> <span id="gpuModeBadge" class="ml-1 px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px]">WebGPU</span>
               </div>
+              <button id="btnToggleOptionsMenu" type="button" onclick="const m=document.getElementById('optionsMenuModal'); if(m) m.classList.toggle('hidden');" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-600/80 text-[11px] font-bold cursor-pointer flex items-center gap-1.5 shadow-lg transition">
+                <span>⚙️</span>
+                <span class="hidden sm:inline">Opciones</span>
+                <span id="hdrMicDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              </button>
               <button id="btnToggleHudControls" type="button" aria-expanded="false" aria-controls="hudTopRightControls" onclick="const p=document.getElementById('hudTopRightControls'); if(!p)return; const open=p.classList.toggle('hidden')===false; this.setAttribute('aria-expanded', String(open)); this.textContent = open ? '✕ Ocultar' : '⚙️ Ajustes 2.5D';" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 backdrop-blur-md border border-cyan-400/35 text-[10px] font-bold text-cyan-200 shadow-lg cursor-pointer transition-colors">⚙️ Ajustes 2.5D</button>
+              <button id="btnToggleMapEditor" type="button" onclick="if(window.PG1_TOGGLE_MAP_EDITOR) PG1_TOGGLE_MAP_EDITOR();" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-900/80 backdrop-blur-md border border-emerald-400/40 text-[10px] font-bold text-emerald-200 shadow-lg cursor-pointer transition-colors">🛠️ Editor</button>
             </div>
             <div id="hudTopRightControls" class="hidden flex flex-col items-end gap-1.5">
             <div class="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950/80 backdrop-blur-md border border-amber-400/25 text-[10px] text-amber-200 shadow-lg">
@@ -315,9 +328,51 @@
               <button id="btnWeatherSnow" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('snow')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Nieve blanca (360 copos blancos + acumulación en suelo)">❄️ Nieve</button>
             </div>
             </div>
+            <div id="mapEditorPanel" class="hidden pointer-events-auto w-[275px] sm:w-[310px] max-h-[68vh] overflow-y-auto flex flex-col gap-1.5 p-2 rounded-xl bg-slate-950/92 backdrop-blur-md border border-emerald-400/45 text-[10px] text-slate-100 shadow-2xl">
+              <div class="flex items-center justify-between gap-1 border-b border-white/10 pb-1">
+                <span class="font-bold text-emerald-300">🛠️ Editor de Mapa</span>
+                <span id="mapEditorStatusBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-mono text-[9px]">exterior · 0</span>
+              </div>
+              <div class="text-[9px] text-slate-300 leading-tight">Toca el suelo para colocar el objeto elegido.</div>
+              <div id="mapEditorCatalogGrid" class="grid grid-cols-3 gap-1"></div>
+              <div class="flex items-center justify-between gap-1 pt-0.5 border-t border-white/10">
+                <div class="flex items-center gap-0.5">
+                  <span class="text-slate-400 mr-0.5">Esc:</span>
+                  <button type="button" data-ed-scale="0.75" onclick="PG1_SET_EDITOR_SCALE(0.75)" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[9px]">0.75×</button>
+                  <button type="button" data-ed-scale="1" onclick="PG1_SET_EDITOR_SCALE(1)" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 text-[9px]">1×</button>
+                  <button type="button" data-ed-scale="1.25" onclick="PG1_SET_EDITOR_SCALE(1.25)" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[9px]">1.25×</button>
+                  <button type="button" data-ed-scale="1.5" onclick="PG1_SET_EDITOR_SCALE(1.5)" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[9px]">1.5×</button>
+                </div>
+                <div class="flex items-center gap-0.5">
+                  <button type="button" data-ed-brush="1" onclick="PG1_SET_EDITOR_BRUSH(1)" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 text-[9px]">1×</button>
+                  <button type="button" data-ed-brush="3" onclick="PG1_SET_EDITOR_BRUSH(3)" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[9px]" title="Ráfaga de 3 para césped/arbustos/piedritas">3×</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-4 gap-1 pt-0.5 border-t border-white/10">
+                <button id="btnEditorUndo" type="button" onclick="if(window.PG1_WORLD_25D){PG1_WORLD_25D.undoMapEditor(); PG1_REFRESH_MAP_EDITOR_UI();}" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-semibold">↩️ Desh.</button>
+                <button id="btnEditorClear" type="button" onclick="if(window.PG1_WORLD_25D){PG1_WORLD_25D.clearMapEditorZone(); PG1_REFRESH_MAP_EDITOR_UI();}" class="px-1.5 py-1 rounded bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 font-semibold">🧹 Limp.</button>
+                <button id="btnEditorCleanView" type="button" onclick="if(window.PG1_WORLD_25D){PG1_WORLD_25D.setMapEditorCleanView(true);}" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-semibold" title="Oculta HUD para captura limpia">👁️ Capt.</button>
+                <button id="btnEditorExport" type="button" onclick="if(window.PG1_OPEN_MAP_EDITOR_JSON) PG1_OPEN_MAP_EDITOR_JSON();" class="px-1.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white border border-amber-300/60 font-bold">📋 JSON</button>
+              </div>
+            </div>
           </div>
 
-          <!-- Turn-Based Battle Overlay (Animated by Divided Parts!) -->
+<button id="btnRestoreEditorHud" type="button" onclick="if(window.PG1_WORLD_25D){PG1_WORLD_25D.setMapEditorCleanView(false);}" class="hidden absolute top-2.5 right-2.5 z-40 px-2.5 py-1.5 rounded-xl bg-slate-950/85 text-emerald-200 border border-emerald-400/50 text-[10px] font-bold shadow-lg cursor-pointer">🛠️ Mostrar HUD</button>
+          <div id="mapEditorJsonModal" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+            <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-emerald-400/40 p-3 flex flex-col gap-2 shadow-2xl">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-300">📋 Coordenadas del Mapa (JSON)</span>
+                <button id="btnCloseEditorJson" type="button" onclick="document.getElementById('mapEditorJsonModal').classList.add('hidden')" class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-xs border border-slate-600">✕</button>
+              </div>
+              <p class="text-[10px] text-slate-300">Copia este JSON y envíamelo para implementarlo directo en el código del juego:</p>
+              <textarea id="mapEditorJsonText" readonly rows="9" class="w-full rounded-lg bg-slate-950 border border-slate-700 p-2 font-mono text-[10px] text-emerald-200 select-all"></textarea>
+              <div class="flex items-center justify-end gap-2">
+                <span id="mapEditorCopyStatus" class="text-[10px] text-emerald-300"></span>
+                <button id="btnCopyEditorJson" type="button" onclick="PG1_COPY_MAP_EDITOR_JSON()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">📋 Copiar JSON</button>
+              </div>
+            </div>
+          </div>
+                    <!-- Turn-Based Battle Overlay (Animated by Divided Parts!) -->
           <div id="battleOverlay" class="hidden absolute inset-0 z-30 bg-slate-950/95 backdrop-blur-sm flex flex-col justify-between p-3 sm:p-4 overflow-hidden">
             <img id="battleBgImg" alt="" class="hidden pointer-events-none absolute inset-0 w-full h-full object-cover opacity-80 z-0 pixelated" />
             <div id="battleWeatherTint" class="pointer-events-none absolute inset-0 z-0 transition-colors duration-500"></div>
@@ -452,30 +507,64 @@
             <button id="moveRight" type="button" class="w-9 h-9 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-white/20 text-white font-bold text-sm cursor-pointer">▶</button>
           </div>
 
-          <div id="bossSpawnBanner" class="hidden absolute bottom-3 right-3 z-20">
+          <div id="bossSpawnBanner" class="hidden absolute bottom-20 right-3 z-20">
             <button id="btnChallengeBoss" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-rose-600 hover:brightness-110 text-white font-bold text-xs shadow-xl border border-amber-300/70 cursor-pointer">
               ¡Desafiar Legendario Gen 1!
             </button>
           </div>
-        </div>
 
-        <!-- Party Bar (6 Pokémon Slots) -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-bold text-white">Equipo Activo (Máx. 6 Pokémon Gen 1)</span>
-            <div class="flex items-center gap-2">
-              <button id="btnOpenSanctuary" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-[11px] font-bold cursor-pointer">
-                Overworld (0/12)
-              </button>
-              <span id="activeMovesSummary" class="text-[11px] text-sky-300 font-semibold">Movimientos: 2</span>
+          <!-- Pixel Backpack Button inside 3D screen -->
+          <button id="btnOpenBag" type="button" onclick="const bm=document.getElementById('bagModal'); if(bm){ bm.classList.remove('hidden'); if(typeof renderAllUI==='function') renderAllUI(); }" class="absolute bottom-3 right-3 z-20 px-3 py-2 rounded-2xl bg-slate-950/90 hover:bg-slate-900 border-2 border-amber-400/80 text-white shadow-2xl cursor-pointer flex items-center gap-2 transition active:scale-95">
+            <svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges" class="shrink-0">
+              <rect x="5" y="1" width="6" height="2" fill="#92400e"/>
+              <rect x="3" y="3" width="10" height="11" fill="#dc2626"/>
+              <rect x="2" y="5" width="12" height="8" fill="#b91c1c"/>
+              <rect x="4" y="4" width="8" height="4" fill="#ef4444"/>
+              <rect x="5" y="8" width="6" height="4" fill="#fbbf24"/>
+              <rect x="6" y="9" width="4" height="2" fill="#f59e0b"/>
+              <rect x="7" y="7" width="2" height="2" fill="#fef3c7"/>
+              <rect x="3" y="13" width="10" height="2" fill="#7f1d1d"/>
+            </svg>
+            <div class="text-left leading-tight">
+              <div class="text-[11px] font-extrabold text-amber-300">Mochila</div>
+              <div id="bagPartyBadge" class="text-[9px] font-mono text-slate-300">Equipo 0/6</div>
             </div>
-          </div>
-          <div id="partyBar" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+          </button>
         </div>
       </section>
+    </div>
+  </div>
 
-      <!-- Right Column: Items, Moves, Legends, Gen 1 Dex -->
-      <section class="lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 space-y-3">
+  <!-- Mochila Pixel Modal (Equipo Activo + Ítems, Movs, Leyendas, Dex 151, PokéAPI) -->
+  <div id="bagModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
+    <div class="w-full max-w-4xl bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-3.5 sm:p-5 shadow-2xl space-y-3.5 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎒</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-amber-300">Mochila Pixel del Entrenador</h2>
+            <p class="text-[11px] text-slate-400">Equipo Activo (Máx. 6) · Ítems · Movs · Leyendas · Dex 151 · PokéAPI</p>
+          </div>
+        </div>
+        <button id="btnCloseBag" type="button" onclick="document.getElementById('bagModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">✕ Cerrar</button>
+      </div>
+
+      <!-- Party Bar (6 Pokémon Slots) -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-white">Equipo Activo (Máx. 6 Pokémon Gen 1)</span>
+          <div class="flex items-center gap-2">
+            <button id="btnOpenSanctuary" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-[11px] font-bold cursor-pointer">
+              Overworld (0/12)
+            </button>
+            <span id="activeMovesSummary" class="text-[11px] text-sky-300 font-semibold">Movimientos: 2</span>
+          </div>
+        </div>
+        <div id="partyBar" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+      </div>
+
+      <!-- Backpack Categories: Ítems, Movs, Leyendas, Dex 151, PokéAPI -->
+      <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 space-y-3">
         <div class="flex gap-1 border-b border-slate-800 pb-2.5">
           <button data-rtab="items" type="button" class="rtab-btn flex-1 py-2 rounded-xl text-[11px] font-bold bg-amber-400 text-slate-950 cursor-pointer">Ítems</button>
           <button data-rtab="moves" type="button" class="rtab-btn flex-1 py-2 rounded-xl text-[11px] font-bold bg-slate-800 text-slate-300 cursor-pointer">Movs</button>
@@ -484,8 +573,8 @@
           <button data-rtab="pokeapi" type="button" class="rtab-btn flex-1 py-2 rounded-xl text-[11px] font-bold bg-slate-800 text-slate-300 cursor-pointer">PokéAPI</button>
         </div>
 
-        <div id="rightTabContent" class="min-h-[430px] max-h-[520px] overflow-y-auto pr-1"></div>
-      </section>
+        <div id="rightTabContent" class="min-h-[260px] max-h-[42dvh] overflow-y-auto pr-1"></div>
+      </div>
     </div>
   </div>
 
@@ -807,6 +896,16 @@
       <div class="space-y-1.5">
         <label class="text-xs font-bold text-slate-300">Seleccionar Personaje</label>
         <div id="characterGrid" class="grid grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="startWorldLoadWrap" class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between text-[10px]">
+          <span id="startWorldLoadStatus" class="text-slate-300 font-semibold">🌍 Preparando mundo 2.5D...</span>
+          <span id="startWorldLoadPct" class="font-mono text-emerald-300 font-bold">0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+          <div id="startWorldLoadBar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-150" style="width: 0%"></div>
+        </div>
       </div>
 
       <button id="btnStartAdventure" type="button" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm cursor-pointer transition">
@@ -1594,9 +1693,9 @@
       </div>
     </div>
   </div>
-  <script src="./data/essentials_sprites.js?v=v112n"></script>
-  <script src="./data/essentials_anims.js?v=v112n"></script>
-  <script src="./engine/essentials_renderer.js?v=v112n"></script>
+  <script src="./data/essentials_sprites.js?v=v113n"></script>
+  <script src="./data/essentials_anims.js?v=v113n"></script>
+  <script src="./engine/essentials_renderer.js?v=v113n"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -1977,23 +2076,30 @@
     }
     const POKE_ACTION_POSES = (typeof window !== "undefined" && window.PG1_POKE_ACTION_POSES) || {};
     let _pokeRigsLoadPromise = null;
-    function ensurePokeRigsLoaded() {
+    function ensurePokeRigsLoaded(onProgress) {
       if (typeof window !== "undefined" && window.PG1_POKE_ACTION_POSES && Object.keys(window.PG1_POKE_ACTION_POSES).length > 0) {
         Object.assign(POKE_ACTION_POSES, window.PG1_POKE_ACTION_POSES);
+        if (typeof onProgress === "function") onProgress(100);
         return Promise.resolve(POKE_ACTION_POSES);
       }
       if (_pokeRigsLoadPromise) return _pokeRigsLoadPromise;
       _pokeRigsLoadPromise = (async () => {
         if (typeof document === "undefined") return POKE_ACTION_POSES;
+        if (typeof onProgress === "function") onProgress(25);
+        const base = window.__PG1_DATA_BASE__ || "./";
+        const ver = window.__PG1_ASSET_VER__ || "v113n";
         const urls = [
-          "./data/poke_rigs_data.js?v=v112n",
-          "./poke_rigs_data.js?v=v112n",
-          "https://char1lesgit.github.io/work-gamePK/data/poke_rigs_data.js?v=v112n"
+          `${base}poke_rigs_data.js?v=${ver}`,
+          `./data/poke_rigs_data.js?v=${ver}`,
+          `./poke_rigs_data.js?v=${ver}`,
+          `https://char1lesgit.github.io/work-gamePK/data/poke_rigs_data.js?v=${ver}`
         ];
-        for (const src of urls) {
+        for (let ui = 0; ui < urls.length; ui++) {
+          const srcUrl = urls[ui];
+          if (typeof onProgress === "function") onProgress(35 + ui * 15);
           const ok = await new Promise((resolve) => {
             const sc = document.createElement("script");
-            sc.src = src;
+            sc.src = srcUrl;
             sc.async = true;
             sc.onload = () => resolve(true);
             sc.onerror = () => { sc.remove(); resolve(false); };
@@ -2005,9 +2111,32 @@
             break;
           }
         }
+        if (typeof onProgress === "function") onProgress(100);
         return POKE_ACTION_POSES;
       })();
       return _pokeRigsLoadPromise;
+    }
+
+    async function loadInspectorWithBar(titleText) {
+      if (typeof window !== "undefined" && window.PG1_POKE_ACTION_POSES && Object.keys(window.PG1_POKE_ACTION_POSES).length > 0) {
+        await ensurePokeRigsLoaded();
+        return;
+      }
+      const ov = document.getElementById("inspectorLoadingOverlay");
+      const ttl = document.getElementById("inspLoadingTitle");
+      const bar = document.getElementById("inspLoadingBar");
+      const pct = document.getElementById("inspLoadingPct");
+      const setP = (v) => {
+        if (bar) bar.style.width = `${v}%`;
+        if (pct) pct.textContent = `${v}%`;
+      };
+      if (ttl) ttl.textContent = titleText || "Cargando Inspector...";
+      setP(15);
+      if (ov) ov.classList.remove("hidden");
+      await ensurePokeRigsLoaded((p) => setP(p));
+      setP(100);
+      await new Promise(r => setTimeout(r, 120));
+      if (ov) ov.classList.add("hidden");
     }
     const VERIFIED_BULBAPEDIA_MOVES = new Set(["AIRSLASH", "BUGBITE", "BUGBUZZ", "PINMISSILE", "QUIVERDANCE", "STRUGGLEBUG", "TWINEEDLE", "ATTRACT", "BIND", "HAIL", "STRUGGLE", "BITE", "DARKPULSE", "HONECLAWS", "KNOCKOFF", "DRAGONCLAW", "DRAGONDANCE", "DRAGONRAGE", "CHARGE", "THUNDERPUNCH", "THUNDERSHOCK", "THUNDERWAVE", "DAZZLINGGLEAM", "FAIRYWIND", "MOONLIGHT", "AURASPHERE", "BULKUP", "DOUBLEKICK", "MACHPUNCH", "EMBER", "FIREPUNCH", "INCINERATE", "SUNNYDAY", "AIRCUTTER", "GUST", "ROOST", "WINGATTACK", "ASTONISH", "GRUDGE", "SHADOWBALL", "COTTONGUARD", "RAZORLEAF", "VINEWHIP", "MUDSPORT", "MUDSLAP", "SANDTOMB", "SPIKES", "ICEBEAM", "ICEPUNCH", "ICYWIND", "MIST", "DEFENSECURL", "FAKEOUT", "FOLLOWME", "FURYSWIPES", "GROWL", "GROWTH", "HARDEN", "LEER", "POUND", "PROTECT", "QUICKATTACK", "SCRATCH", "SONICBOOM", "SUBSTITUTE", "SWIFT", "TACKLE", "TAILWHIP", "WORKUP", "ACIDARMOR", "POISONSTING", "SLUDGE", "TOXICSPIKES", "VENOSHOCK", "CALMMIND", "CONFUSION", "HYPNOSIS", "PSYBEAM", "ZENHEADBUTT", "POWERGEM", "ROCKPOLISH", "ROCKSLIDE", "ROCKTHROW", "SANDSTORM", "IRONDEFENSE", "IRONHEAD", "MIRRORSHOT", "AQUARING", "BUBBLE", "CRABHAMMER", "RAINDANCE", "WATERGUN"]);
     const activeRigAnimations = new Map();
@@ -3310,8 +3439,7 @@
     })();
 
     async function openInspector(pokeId = state.inspSelectedId || 1) {
-      if (typeof window !== "undefined" && !window.PG1_POKE_ACTION_POSES && typeof showToast === "function") showToast("⏳ Cargando datos de sprites...");
-      await ensurePokeRigsLoaded();
+      await loadInspectorWithBar("Cargando Inspector 1 (Piezas)...");
       state.inspSelectedId = pokeId;
       const modal = document.getElementById("inspectorModal");
       modal.classList.remove("hidden");
@@ -3569,7 +3697,7 @@
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(68, canvas.clientWidth / canvas.clientHeight, 0.1, 200);
       renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(1);
       resizeThree();
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.95));
@@ -3577,15 +3705,25 @@
       scene.add(worldGroup);
 
       let activeLookPointerId = null;
+      let edTapDownX = 0, edTapDownY = 0;
       canvas.addEventListener("pointerdown", (e) => {
         if (activeLookPointerId !== null) return;
         activeLookPointerId = e.pointerId;
+        edTapDownX = e.clientX; edTapDownY = e.clientY;
         isDragging = true; lastX = e.clientX; lastY = e.clientY;
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       });
       const endLook = (e) => {
         if (activeLookPointerId !== null && e.pointerId !== activeLookPointerId) return;
+        const wasDragging = isDragging;
         isDragging = false; activeLookPointerId = null;
+        if (wasDragging && window.PG1_WORLD_25D && PG1_WORLD_25D._mapEditor && PG1_WORLD_25D._mapEditor.active) {
+          const moveDist = Math.hypot((e.clientX || 0) - edTapDownX, (e.clientY || 0) - edTapDownY);
+          if (moveDist < 12) {
+            PG1_WORLD_25D.placeEditorObjectScreen(e.clientX, e.clientY, camera, canvas);
+            if (window.PG1_REFRESH_MAP_EDITOR_UI) PG1_REFRESH_MAP_EDITOR_UI();
+          }
+        }
       };
       window.addEventListener("pointermove", (e) => {
         if (!isDragging || (activeLookPointerId !== null && e.pointerId !== activeLookPointerId)) return;
@@ -3621,7 +3759,6 @@
       window.addEventListener("keyup", (e) => { keys[e.code] = false; });
       window.addEventListener("blur", () => { Object.keys(keys).forEach(k => { keys[k] = false; }); isDragging = false; activeLookPointerId = null; });
 
-      buildPixelSinnohWorld();
       requestAnimationFrame(animate);
     }
 
@@ -3630,7 +3767,12 @@
       const canvas = document.getElementById("viewport3d");
       const p = canvas.parentElement;
       const w = p.clientWidth || 640, h = p.clientHeight || 460;
-      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+      const maxBaseH = ecoMode ? 540 : 720;
+      const scale = Math.min(1, maxBaseH / Math.max(1, h));
+      const rw = Math.max(320, Math.round(w * scale));
+      const rh = Math.max(240, Math.round(h * scale));
+      renderer.setPixelRatio(1);
+      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(rw, rh, false);
     }
 
     function assignMovingBushes() {
@@ -3684,7 +3826,7 @@
       if (obj.geometry && typeof obj.geometry.dispose === "function") obj.geometry.dispose();
       const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
       mats.forEach(m => {
-        if (m.map && typeof m.map.dispose === "function") m.map.dispose();
+        if (m.map && !m.map._keepAlive && typeof m.map.dispose === "function") m.map.dispose();
         if (typeof m.dispose === "function") m.dispose();
       });
     }
@@ -6375,7 +6517,9 @@
 
       activeBattle = null; saveState(); renderBattleUI();
       showResultScreen(`¡Capturaste a ${enemy.name}!`, expGain, equippedLoot ? `¡${enemy.name} vino con ${equippedLoot.name} equipado!` : `${enemy.name} se unió a tu Pokédex.`, bonusDrops);
-      buildPixelSinnohWorld(); renderAllUI();
+      if (isBoss) buildPixelSinnohWorld();
+      else if (typeof PG1_WORLD_25D !== "undefined" && typeof worldGroup !== "undefined") PG1_WORLD_25D.exitBattle(worldGroup);
+      renderAllUI();
     }
 
     function triggerEnemyFaintSequence() {
@@ -6420,7 +6564,9 @@
 
       activeBattle = null; saveState(); renderBattleUI();
       showResultScreen(`¡Derrotaste a ${enemy.name}!`, expGain, `4 Ítems obtenidos (3.2% Legendario):`, drops);
-      buildPixelSinnohWorld(); renderAllUI();
+      if (isBoss) buildPixelSinnohWorld();
+      else if (typeof PG1_WORLD_25D !== "undefined" && typeof worldGroup !== "undefined") PG1_WORLD_25D.exitBattle(worldGroup);
+      renderAllUI();
     }
 
     function showResultScreen(title, expGain, subText, drops) {
@@ -6771,6 +6917,8 @@
         sBox.appendChild(sb);
       });
 
+      const bdg = document.getElementById("bagPartyBadge");
+      if (bdg) bdg.textContent = `Equipo ${(state.party || []).length}/6`;
       const pBar = document.getElementById("partyBar");
       pBar.innerHTML = "";
       for (let i = 0; i < 6; i++) {
@@ -7356,21 +7504,66 @@
         _bootReadyPromise.then(applyBgBundles).catch(() => {});
       }
 
-      // Iniciar mundo 3D y menú al instante sin esperar 404 de tileset externo ni descargas pesadas
+      const setBootBar = (pct, label) => {
+        const b = document.getElementById("bootLoadingBar");
+        const p = document.getElementById("bootLoadingPct");
+        const l = document.getElementById("bootLoadingLabel");
+        if (b) b.style.width = `${pct}%`;
+        if (p) p.textContent = `${pct}%`;
+        if (l && label) l.textContent = label;
+      };
+      const hideBootOverlay = () => {
+        const bo = document.getElementById("bootLoadingOverlay");
+        if (bo && !bo.classList.contains("hidden")) {
+          bo.style.opacity = "0";
+          setTimeout(() => bo.classList.add("hidden"), 260);
+        }
+      };
+
+      const worldPreloadPromise = (typeof window._preloadWorldAssets === "function")
+        ? window._preloadWorldAssets((pct, label) => {
+            const sb = document.getElementById("startWorldLoadBar");
+            const sp = document.getElementById("startWorldLoadPct");
+            const ss = document.getElementById("startWorldLoadStatus");
+            if (sb) sb.style.width = `${pct}%`;
+            if (sp) sp.textContent = `${pct}%`;
+            if (ss) ss.textContent = pct >= 100 ? "✅ Mundo 2.5D listo" : `🌍 ${label || "Cargando mundo 2.5D..."}`;
+            if (state.started) setBootBar(30 + Math.round(pct * 0.65), label || "Cargando mundo 2.5D...");
+          })
+        : Promise.resolve();
+
       tilesetImg = null;
+      setBootBar(35, "Inicializando escena 2.5D...");
       initThree();
       renderAllUI();
+
       if (!state.started) {
+        setBootBar(100, "¡Listo!");
         if (typeof openStartScreen === "function") openStartScreen();
-      } else if (!state.starterChosen || !Array.isArray(state.party) || state.party.length === 0) {
-        if (typeof openStarterMenu === "function") openStarterMenu();
+        hideBootOverlay();
+      } else {
+        worldPreloadPromise.then(() => {
+          setBootBar(96, "Construyendo Pueblo Paleta...");
+          buildPixelSinnohWorld();
+          renderAllUI();
+          setBootBar(100, "¡Listo!");
+          hideBootOverlay();
+          if (!state.starterChosen || !Array.isArray(state.party) || state.party.length === 0) {
+            if (typeof openStarterMenu === "function") openStarterMenu();
+          }
+        });
       }
 
-      document.getElementById("btnStartAdventure").addEventListener("click", () => {
+      document.getElementById("btnStartAdventure").addEventListener("click", async () => {
+        const btn = document.getElementById("btnStartAdventure");
+        if (btn) { btn.disabled = true; btn.textContent = "Preparando mundo 2.5D..."; }
+        await worldPreloadPromise;
         state.trainerName = document.getElementById("trainerNameInput").value.trim() || (state.characterId === "dawn" ? "Dawn" : "Lucas");
         state.started = true; saveState();
         document.getElementById("startScreenModal").classList.add("hidden");
+        buildPixelSinnohWorld();
         renderAllUI();
+        if (btn) { btn.disabled = false; btn.textContent = "Comenzar Aventura"; }
         if (!state.starterChosen || state.party.length === 0) openStarterMenu();
       });
 
@@ -7824,12 +8017,12 @@
 
       document.getElementById("btnEcoMode").addEventListener("click", (e) => {
         ecoMode = !ecoMode;
-        if (renderer) renderer.setPixelRatio(ecoMode ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+        if (renderer) renderer.setPixelRatio(1);
         resizeThree();
         e.target.textContent = ecoMode ? "🔋 Eco 30 FPS" : "⚡ 60 FPS";
         e.target.classList.toggle("text-amber-300", ecoMode);
         e.target.classList.toggle("text-emerald-300", !ecoMode);
-        showToast(ecoMode ? "Modo Eco activado (30 FPS / 1x DPR para ahorrar batería en iPad)" : "Modo Fluido activado (60+ FPS / Retina)");
+        showToast(ecoMode ? "Modo Eco activado (30 FPS / 540p para ahorrar batería en iPad)" : "Modo Fluido activado (60 FPS / 720p base)");
       });
 
       document.getElementById("btnMuteAudio").addEventListener("click", (e) => {
@@ -8713,8 +8906,7 @@
     }
 
     async function openInspector2(allyId = insp2State.allyId, enemyId = insp2State.enemyId) {
-      if (typeof window !== "undefined" && !window.PG1_POKE_ACTION_POSES && typeof showToast === "function") showToast("⏳ Cargando poses de combate...");
-      await ensurePokeRigsLoaded();
+      await loadInspectorWithBar("Cargando Inspector 2 (Batalla)...");
       populateInsp2SeqOptions();
       populateInsp2Essentials();
       insp2State.allyId = allyId;
@@ -10000,7 +10192,7 @@
     });
 
     async function openInspector3() {
-      await ensurePokeRigsLoaded();
+      await loadInspectorWithBar("Cargando Inspector 3 (Efectos)...");
       initInsp3EssentialsBar();
       document.getElementById("modalInspector3").classList.remove("hidden");
       if (typeof window._startInsp3Loop === "function") window._startInsp3Loop();
@@ -12514,7 +12706,7 @@
     </div>
   </div>
 
-  <script src="./engine/pmdcollab_loader.js?v=v112n"></script>
+  <script src="./engine/pmdcollab_loader.js?v=v113n"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -12872,7 +13064,7 @@
     })();
 
   </script>
-  <script src="./engine/multi_sprite_gba.js?v=v112n"></script>
+  <script src="./engine/multi_sprite_gba.js?v=v113n"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -13065,7 +13257,7 @@
     })();
 
   </script>
-  <script src="./engine/nano_banana_anim.js?v=v112n"></script>
+  <script src="./engine/nano_banana_anim.js?v=v113n"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -13285,12 +13477,277 @@
     })();
 
   </script>
-  <script src="./data/farm_assets_25d.js?v=v112n"></script>
-  <script src="./data/farm_shadows_25d.js?v=v112n"></script>
-  <script src="./data/gen1_overworld_sprites.js?v=v112n"></script>
-  <script src="./engine/collision_pipeline.js?v=v112n"></script>
-  <script src="./data/forest_asuris_assets.js?v=v112n"></script>
-  <script src="./engine/building_perspectives.js?v=v112n"></script>
-  <script src="./engine/world_25d_engine.js?v=v112n"></script>
+  <script>
+    window.__PG1_DATA_BASE__ = "./data/";
+    
+    window.PG1_REFRESH_MAP_EDITOR_UI = function () {
+      if (!window.PG1_WORLD_25D || !PG1_WORLD_25D.getMapEditorState) return;
+      const st = PG1_WORLD_25D.getMapEditorState();
+      const badge = document.getElementById("mapEditorStatusBadge");
+      if (badge) badge.textContent = st.zoneKey + " · " + st.countInZone;
+      const btn = document.getElementById("btnToggleMapEditor");
+      if (btn) {
+        btn.className = st.active
+          ? "pointer-events-auto px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white border border-emerald-300 text-[10px] font-bold shadow-lg cursor-pointer transition-colors"
+          : "pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-900/80 backdrop-blur-md border border-emerald-400/40 text-[10px] font-bold text-emerald-200 shadow-lg cursor-pointer transition-colors";
+        btn.textContent = st.active ? "🛠️ Editor ON" : "🛠️ Editor";
+      }
+      const grid = document.getElementById("mapEditorCatalogGrid");
+      if (grid && grid.children.length === 0 && PG1_WORLD_25D.getMapEditorCatalog) {
+        PG1_WORLD_25D.getMapEditorCatalog().forEach((item) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.edTool = item.kind;
+          b.textContent = item.label;
+          b.onclick = function () {
+            PG1_WORLD_25D.setMapEditorTool(item.kind);
+            PG1_REFRESH_MAP_EDITOR_UI();
+          };
+          grid.appendChild(b);
+        });
+      }
+      if (grid) {
+        Array.from(grid.children).forEach((b) => {
+          const active = b.dataset.edTool === st.tool;
+          const isEraser = b.dataset.edTool === "erase";
+          b.className = active
+            ? (isEraser
+                ? "px-1.5 py-1 rounded bg-rose-600 text-white border border-rose-300 font-bold text-[9px] truncate cursor-pointer"
+                : "px-1.5 py-1 rounded bg-emerald-600 text-white border border-emerald-300 font-bold text-[9px] truncate cursor-pointer")
+            : "px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-[9px] truncate cursor-pointer";
+        });
+      }
+      document.querySelectorAll("[data-ed-scale]").forEach((b) => {
+        const active = Math.abs(Number(b.dataset.edScale) - st.scale) < 0.05;
+        b.className = active
+          ? "px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 text-[9px] cursor-pointer"
+          : "px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 text-[9px] cursor-pointer";
+      });
+      document.querySelectorAll("[data-ed-brush]").forEach((b) => {
+        const active = Number(b.dataset.edBrush) === st.brush;
+        b.className = active
+          ? "px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 text-[9px] cursor-pointer"
+          : "px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 text-[9px] cursor-pointer";
+      });
+    };
+
+    window.PG1_TOGGLE_MAP_EDITOR = function () {
+      if (!window.PG1_WORLD_25D) return;
+      const panel = document.getElementById("mapEditorPanel");
+      const next = !(PG1_WORLD_25D._mapEditor && PG1_WORLD_25D._mapEditor.active);
+      PG1_WORLD_25D.setMapEditorActive(next);
+      if (panel) panel.classList.toggle("hidden", !next);
+      window.PG1_REFRESH_MAP_EDITOR_UI();
+    };
+
+    window.PG1_SET_EDITOR_SCALE = function (s) {
+      if (!window.PG1_WORLD_25D) return;
+      PG1_WORLD_25D.setMapEditorScale(s);
+      window.PG1_REFRESH_MAP_EDITOR_UI();
+    };
+
+    window.PG1_SET_EDITOR_BRUSH = function (n) {
+      if (!window.PG1_WORLD_25D) return;
+      PG1_WORLD_25D.setMapEditorBrush(n);
+      window.PG1_REFRESH_MAP_EDITOR_UI();
+    };
+
+    window.PG1_OPEN_MAP_EDITOR_JSON = function () {
+      if (!window.PG1_WORLD_25D) return;
+      const modal = document.getElementById("mapEditorJsonModal");
+      const ta = document.getElementById("mapEditorJsonText");
+      const status = document.getElementById("mapEditorCopyStatus");
+      if (ta) ta.value = PG1_WORLD_25D.exportMapEditorJson(false);
+      if (status) status.textContent = "";
+      if (modal) modal.classList.remove("hidden");
+    };
+
+    window.PG1_COPY_MAP_EDITOR_JSON = function () {
+      const ta = document.getElementById("mapEditorJsonText");
+      const status = document.getElementById("mapEditorCopyStatus");
+      if (!ta) return;
+      const text = ta.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (status) status.textContent = "✅ Copiado";
+        }).catch(() => {
+          ta.select();
+          try { document.execCommand("copy"); if (status) status.textContent = "✅ Copiado"; } catch (_) {}
+        });
+      } else {
+        ta.select();
+        try { document.execCommand("copy"); if (status) status.textContent = "✅ Copiado"; } catch (_) {}
+      }
+    };
+
+    window.__PG1_ASSET_VER__ = "v113n";
+    window._preloadWorldAssets = function(onProgress) {
+      if (window.__pg1WorldAssetsPromise) return window.__pg1WorldAssetsPromise;
+      const base = window.__PG1_DATA_BASE__ || "./";
+      const ver = window.__PG1_ASSET_VER__ || "v113n";
+      const files = [
+        { file: "farm_assets_25d.js", label: "Texturas de Pueblo Paleta..." },
+        { file: "farm_shadows_25d.js", label: "Sombras HD-2D..." },
+        { file: "gen1_overworld_sprites.js", label: "Sprites Overworld Gen 1..." },
+        { file: "forest_asuris_assets.js", label: "Terreno de Bosque Asuris..." },
+        { file: "pk_world_props_data.js", label: "Casa y props 2.5D..." }
+      ];
+      let done = 0;
+      const loadOne = (item) => new Promise((resolve) => {
+        const tryUrls = [
+          `${base}${item.file}?v=${ver}`,
+          `./data/${item.file}?v=${ver}`,
+          `./${item.file}?v=${ver}`,
+          `https://char1lesgit.github.io/work-gamePK/data/${item.file}?v=${ver}`
+        ];
+        const tryIdx = (idx) => {
+          if (idx >= tryUrls.length) { done++; if (onProgress) onProgress(Math.round((done / files.length) * 100), item.label); resolve(false); return; }
+          const sc = document.createElement("script");
+          sc.src = tryUrls[idx];
+          sc.async = true;
+          sc.onload = () => {
+            done++;
+            if (onProgress) onProgress(Math.round((done / files.length) * 100), item.label);
+            resolve(true);
+          };
+          sc.onerror = () => { sc.remove(); tryIdx(idx + 1); };
+          document.head.appendChild(sc);
+        };
+        tryIdx(0);
+      });
+      window.__pg1WorldAssetsPromise = Promise.all(files.map(loadOne));
+      return window.__pg1WorldAssetsPromise;
+    };
+  </script>
+  <script src="./engine/collision_pipeline.js?v=v113n"></script>
+  <script src="./engine/building_perspectives.js?v=v113n"></script>
+  <script src="./engine/world_25d_engine.js?v=v113n"></script>
+
+  <!-- Debug Menu Modal (Constantes en vivo + Telemetría + Teletransporte) -->
+  <div id="debugMenuModal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
+    <div class="w-full max-w-lg bg-slate-900 border-2 border-fuchsia-500/60 rounded-2xl p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h2 class="text-sm font-extrabold text-fuchsia-300">🛠️ Debug Menu · Constantes en Vivo</h2>
+          <p class="text-[11px] text-slate-400">Ajusta física, cámara y límites sin recargar · Atajo: F9</p>
+        </div>
+        <button id="btnCloseDebugMenu" type="button" onclick="document.getElementById('debugMenuModal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="dbgTelemetry" class="grid grid-cols-2 gap-1.5 bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 text-[11px] font-mono text-cyan-300">
+        <div>Zona: <span id="dbgZoneVal" class="text-white">-</span></div>
+        <div>Pos: <span id="dbgPosVal" class="text-white">0, 0, 0</span></div>
+        <div>Radio: <span id="dbgRadVal" class="text-white">16.0</span></div>
+        <div>Paper Up: <span id="dbgPopVal" class="text-white">0</span></div>
+      </div>
+
+      <div id="dbgSliders" class="space-y-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs">
+        <label class="flex items-center justify-between gap-2">
+          <span class="text-slate-300 font-semibold w-36">Velocidad Caminar</span>
+          <input id="dbgWalkSpeed" data-dbg="walkSpeed" type="range" min="2" max="15" step="0.2" value="6.2" class="flex-1 accent-fuchsia-400" />
+          <span id="dbgWalkSpeedVal" class="font-mono text-amber-300 w-11 text-right">6.2</span>
+        </label>
+        <label class="flex items-center justify-between gap-2">
+          <span class="text-slate-300 font-semibold w-36">Velocidad Correr</span>
+          <input id="dbgRunSpeed" data-dbg="runSpeed" type="range" min="4" max="22" step="0.5" value="10.0" class="flex-1 accent-fuchsia-400" />
+          <span id="dbgRunSpeedVal" class="font-mono text-amber-300 w-11 text-right">10.0</span>
+        </label>
+        <label class="flex items-center justify-between gap-2">
+          <span class="text-slate-300 font-semibold w-36">Radio Pop-Up Paper</span>
+          <input id="dbgPopRadius" data-dbg="popRadius" type="range" min="2" max="20" step="0.2" value="8.6" class="flex-1 accent-fuchsia-400" />
+          <span id="dbgPopRadiusVal" class="font-mono text-amber-300 w-11 text-right">8.6</span>
+        </label>
+        <label class="flex items-center justify-between gap-2">
+          <span class="text-slate-300 font-semibold w-36">Zoom Cámara</span>
+          <input id="dbgCamZoom" data-dbg="camZoomScale" type="range" min="0.55" max="1.65" step="0.05" value="1.00" class="flex-1 accent-fuchsia-400" />
+          <span id="dbgCamZoomVal" class="font-mono text-amber-300 w-11 text-right">1.00</span>
+        </label>
+        <label class="flex items-center justify-between gap-2">
+          <span class="text-slate-300 font-semibold w-36">Margen Círculo</span>
+          <input id="dbgCircleMargin" data-dbg="circleMargin" type="range" min="0.1" max="2.5" step="0.05" value="0.55" class="flex-1 accent-fuchsia-400" />
+          <span id="dbgCircleMarginVal" class="font-mono text-amber-300 w-11 text-right">0.55</span>
+        </label>
+        <label class="flex items-center justify-between gap-2">
+          <span class="text-slate-300 font-semibold w-36">Duración Telequinesis</span>
+          <input id="dbgTeleDur" data-dbg="telekinesisDur" type="range" min="0.4" max="3.0" step="0.1" value="1.4" class="flex-1 accent-fuchsia-400" />
+          <span id="dbgTeleDurVal" class="font-mono text-amber-300 w-11 text-right">1.4s</span>
+        </label>
+        <label class="flex items-center justify-between gap-2">
+          <span class="text-slate-300 font-semibold w-36">Curva Lago Cristal</span>
+          <input id="dbgHorizonK" data-dbg="horizonCurveK" type="range" min="0" max="0.025" step="0.001" value="0.011" class="flex-1 accent-fuchsia-400" />
+          <span id="dbgHorizonKVal" class="font-mono text-amber-300 w-11 text-right">0.011</span>
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.teleportZone('exterior', window.state)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px] font-bold cursor-pointer">🏠 Pueblo</button>
+          <button type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.teleportZone('southForest', window.state)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 text-[11px] font-bold cursor-pointer">🌲 Bosque</button>
+          <button type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.teleportZone('northLake', window.state)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer">💧 Lago</button>
+        </div>
+        <button id="btnResetDebugConsts" type="button" class="px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/50 text-[11px] font-bold cursor-pointer">↺ Restablecer</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function setupDebugMenu() {
+      const modal = document.getElementById("debugMenuModal");
+      if (!modal) return;
+      const syncSliders = () => {
+        const eng = window.PG1_WORLD_25D;
+        if (!eng || !eng.debugConfig) return;
+        modal.querySelectorAll("input[data-dbg]").forEach((inp) => {
+          const k = inp.getAttribute("data-dbg");
+          const v = eng.debugConfig[k];
+          if (typeof v === "number") {
+            inp.value = String(v);
+            const lbl = document.getElementById(inp.id + "Val");
+            if (lbl) lbl.textContent = k === "telekinesisDur" ? v.toFixed(1) + "s" : (k === "horizonCurveK" ? v.toFixed(3) : v.toFixed(2).replace(/\.00$/, ".0"));
+          }
+        });
+      };
+      const updateTelemetry = () => {
+        if (modal.classList.contains("hidden")) return;
+        const eng = window.PG1_WORLD_25D;
+        if (eng) {
+          const z = eng.northLakeActive ? "Lago Cristal" : (eng.southForestActive ? "Bosque Asuris" : "Pueblo Paleta");
+          const p = eng.playerPos || { x: 0, y: 0, z: 0 };
+          const r = eng._getZoneCircleRadius ? eng._getZoneCircleRadius() : 16.0;
+          const up = Array.isArray(eng.envProps) ? eng.envProps.filter(e => e.isPopped && !e.isOuterBorder).length : 0;
+          const ez = document.getElementById("dbgZoneVal"); if (ez) ez.textContent = z;
+          const ep = document.getElementById("dbgPosVal"); if (ep) ep.textContent = `${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}`;
+          const er = document.getElementById("dbgRadVal"); if (er) er.textContent = `${Math.hypot(p.x, p.z).toFixed(1)} / ${r.toFixed(1)}`;
+          const eu = document.getElementById("dbgPopVal"); if (eu) eu.textContent = String(up);
+        }
+        requestAnimationFrame(updateTelemetry);
+      };
+      window.openDebugMenu = () => {
+        modal.classList.remove("hidden");
+        syncSliders();
+        requestAnimationFrame(updateTelemetry);
+      };
+      modal.querySelectorAll("input[data-dbg]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const k = inp.getAttribute("data-dbg");
+          const v = parseFloat(inp.value);
+          if (window.PG1_WORLD_25D && window.PG1_WORLD_25D.setDebugConst) window.PG1_WORLD_25D.setDebugConst(k, v);
+          const lbl = document.getElementById(inp.id + "Val");
+          if (lbl) lbl.textContent = k === "telekinesisDur" ? v.toFixed(1) + "s" : (k === "horizonCurveK" ? v.toFixed(3) : v.toFixed(2).replace(/\.00$/, ".0"));
+        });
+      });
+      const rst = document.getElementById("btnResetDebugConsts");
+      if (rst) rst.addEventListener("click", () => {
+        if (window.PG1_WORLD_25D && window.PG1_WORLD_25D.resetDebugConfig) window.PG1_WORLD_25D.resetDebugConfig();
+        syncSliders();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "F9") {
+          e.preventDefault();
+          if (modal.classList.contains("hidden")) window.openDebugMenu();
+          else modal.classList.add("hidden");
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
