@@ -252,7 +252,8 @@
         this.trainerName = data.trainer_name || this.trainerName;
         this._updateStatusBadge(`☁ ${this.trainerName || "Conectado"}`);
         return data;
-      } catch (_) {
+      } catch (err) {
+        this.lastError = (err && (err.message || err.details || err.code)) || "Sin conexión";
         this._updateStatusBadge("☁ Sin conexión");
         return null;
       }
@@ -286,7 +287,7 @@
       btn.type = "button";
       btn.textContent = "Cuenta";
       btn.style.cssText =
-        "position:fixed;top:12px;right:12px;z-index:9999;padding:8px 14px;border-radius:999px;" +
+        "position:fixed;top:56px;right:14px;z-index:9999;padding:8px 14px;border-radius:999px;" +
         "border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.88);color:#e0f2fe;" +
         "font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);";
       btn.onclick = () => this.openModal();
@@ -360,7 +361,7 @@
         };
         document.getElementById("pg1LoadNowBtn").onclick = async () => {
           const d = await this.loadFromCloud({ force: true });
-          setMsg(d ? "Partida restaurada. Recarga si no ves cambios en el mapa." : "Sin datos previos.", !d);
+          setMsg(d ? "Partida restaurada. Recarga si no ves cambios en el mapa." : (this.lastError ? ("Error: " + this.lastError) : "Sin datos previos."), !d);
         };
         document.getElementById("pg1LogoutBtn").onclick = () => this.signOut();
       } else {
