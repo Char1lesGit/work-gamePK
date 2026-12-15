@@ -77,7 +77,7 @@
     _buildingCamOverride: null,
     _teleTrans: null,
     _dioramaStickProps: [],
-    _zoneRadii: { exterior: 16.0, southForest: 15.8, northLake: 13.4 },
+    _zoneRadii: { exterior: 22.5, southForest: 22.0, northLake: 18.5 },
     _turntableProps: [],
     _turntableBaseTexCache: {},
     _loadTurntableTex(propKey) {
@@ -100,6 +100,15 @@
         this._turntableBaseTexCache[propKey] = baseTex;
       }
       const tex = typeof baseTex.clone === "function" ? baseTex.clone() : baseTex;
+      tex._keepAlive = true;
+      if (tex !== baseTex) {
+        if (baseTex.image) {
+          tex.image = baseTex.image;
+        } else {
+          baseTex._clones = baseTex._clones || [];
+          baseTex._clones.push(tex);
+        }
+      }
       if (tex.repeat && typeof tex.repeat.set === "function") tex.repeat.set(1 / (def.frames || 8), 1);
       if (tex.offset && typeof tex.offset.set === "function") tex.offset.set(0, 0);
       tex.needsUpdate = true;
@@ -260,15 +269,66 @@
     _loadB64Tex(key, b64, smooth = false) {
       if (this._texCache[key]) return this._texCache[key];
       const tex = new THREE.Texture();
+      tex._keepAlive = true;
+      tex._clones = [];
       tex.generateMipmaps = false;
       tex.magFilter = smooth ? THREE.LinearFilter : THREE.NearestFilter;
       tex.minFilter = smooth ? THREE.LinearFilter : THREE.NearestFilter;
       if (b64) {
         const img = new Image();
-        img.onload = () => { tex.image = img; tex.needsUpdate = true; };
+        img.onload = () => {
+          tex.image = img;
+          tex.needsUpdate = true;
+          if (Array.isArray(tex._clones)) {
+            for (let ci = 0; ci < tex._clones.length; ci++) {
+              const cl = tex._clones[ci];
+              if (cl) { cl.image = img; cl.needsUpdate = true; }
+            }
+          }
+        };
         img.src = b64.startsWith("data:") ? b64 : `data:image/png;base64,${b64}`;
       }
       this._texCache[key] = tex;
+      return tex;
+    },
+
+    _loadCompressedSpriteTex(key, b64, maxDim = 64) {
+      const cacheKey = `${key}_cmp_${maxDim}`;
+      if (this._texCache[cacheKey]) return this._texCache[cacheKey];
+      const tex = new THREE.Texture();
+      tex._keepAlive = true;
+      tex._compressed = true;
+      tex._maxDim = maxDim;
+      tex.generateMipmaps = false;
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.LinearFilter;
+      if (b64) {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            if (typeof document !== "undefined" && img.width && img.height) {
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              const cw = Math.max(16, Math.round(img.width * scale));
+              const ch = Math.max(16, Math.round(img.height * scale));
+              const c = document.createElement("canvas");
+              c.width = cw; c.height = ch;
+              const cctx = c.getContext("2d");
+              if (cctx) {
+                cctx.imageSmoothingEnabled = true;
+                if ("imageSmoothingQuality" in cctx) cctx.imageSmoothingQuality = "medium";
+                cctx.drawImage(img, 0, 0, cw, ch);
+                tex.image = c;
+                tex.needsUpdate = true;
+                return;
+              }
+            }
+          } catch (_) {}
+          tex.image = img;
+          tex.needsUpdate = true;
+        };
+        img.src = b64.startsWith("data:") ? b64 : `data:image/png;base64,${b64}`;
+      }
+      this._texCache[cacheKey] = tex;
       return tex;
     },
 
@@ -1324,8 +1384,8 @@
     // Build spacious true-RPG 2-story interior (14x10 Floor 1 + 12x8.5 Floor 2 with windows looking over the village)
     _buildInteractiveHouse(worldGroup, scene, x, z, w, h) {
       const assets = global.PG1_FARM_DAWN_ASSETS || {};
-      const ttHouse = this._loadTurntableTex("house");
-      const tex = ttHouse ? ttHouse.tex : this._loadB64Tex("prop_house", assets.house);
+      const tex = this._loadB64Tex("prop_house", assets.house);
+      if (tex) tex._keepAlive = true;
       const manifest = (typeof global.PG1_COLLISION_25D !== "undefined")
         ? global.PG1_COLLISION_25D.buildPropManifestEntry("house", x, z, w, h, 2.8)
         : null;
@@ -1356,7 +1416,7 @@
 
       const shadowMesh = this._addSilhouetteShadow(this.exteriorGroup, "house", x, z, w, h);
       this.envProps.push({ mesh: houseMesh, mat: houseMat, x, z, w, h, shMesh: shadowMesh, isHouse: true });
-      if (ttHouse) this._turntableProps.push({ key: "house", mesh: houseMesh, pivot: housePivot, tex: ttHouse.tex, frames: ttHouse.def.frames || 8, x, z });
+
       if (manifest) this.polyColliders.push(manifest);
 
       // Spacious RPG Interior Group (18 x 12 on Floor 1, 16 x 11 on Floor 2 — surrounded by black void)
@@ -1554,7 +1614,10 @@
       const ttLoaded = ttKey ? this._loadTurntableTex(ttKey) : null;
       const b64 = assets[key] || fAssets[key];
       if (!b64 && !ttLoaded) return null;
-      const tex = ttLoaded ? ttLoaded.tex : this._loadB64Tex(`prop_${key}`, b64);
+      const isBorderTree = !!(opts && opts.isOuterBorder && (key === "tree" || key === "forest_oak_tree"));
+      const tex = ttLoaded
+        ? ttLoaded.tex
+        : (isBorderTree ? this._loadCompressedSpriteTex(`prop_${key}`, b64, 64) : this._loadB64Tex(`prop_${key}`, b64));
 
       const tilt = opts.tilt !== undefined ? opts.tilt : -0.22;
       const mat = new THREE.MeshStandardMaterial({
@@ -1566,8 +1629,9 @@
         side: THREE.DoubleSide
       });
       this._applyPropSnowShader(mat, { texelY: key.startsWith("rock") ? (1.0 / 32.0) : (1.0 / 64.0), minV: (key === "tree" || key === "forest_oak_tree") ? 0.32 : (key.startsWith("rock") ? 0.08 : 0.24), isGroundProp: key.startsWith("rock") });
-      if (typeof THREE.Vector2 !== "undefined") mat.normalScale = new THREE.Vector2(1.2, 1.2);
-      this._ensureSpriteNormalAndEmissive(key, b64, (nTex, eTex) => {
+      if (!isBorderTree) {
+        if (typeof THREE.Vector2 !== "undefined") mat.normalScale = new THREE.Vector2(1.2, 1.2);
+        this._ensureSpriteNormalAndEmissive(key, b64, (nTex, eTex) => {
         mat.normalMap = nTex;
         if (eTex) {
           mat.emissiveMap = eTex;
@@ -1575,11 +1639,13 @@
           mat.emissiveIntensity = 0.35;
         }
         mat.needsUpdate = true;
-      });
+        });
+      }
       const crossKeys = {};
       let mesh = null;
+      const baseY = (opts && typeof opts.baseY === "number") ? opts.baseY : 0;
       const popPivot = new THREE.Group();
-      popPivot.position.set(x, 0, z);
+      popPivot.position.set(x, baseY, z);
       const isOuterBorder = !!(opts && (opts.noPop || opts.isOuterBorder));
       const flatRot = -Math.PI * 0.48;
       const initRot = isOuterBorder ? 0 : flatRot;
@@ -1593,11 +1659,11 @@
       popPivot.add(mesh);
       targetGroup.add(popPivot);
 
-      const shMesh = this._addSilhouetteShadow(targetGroup, key, x, z, w, h);
+      const shMesh = (opts && opts.noShadow) ? null : this._addSilhouetteShadow(targetGroup, key, x, z, w, h, { y: baseY + 0.025 });
       const inNorthLake = !!(opts && opts.inNorthLake);
       const inSouthForest = !!(opts && opts.inSouthForest);
       this.envProps.push({
-        mesh, popPivot, baseY: 0, curPopRot: initRot, isPopped: isOuterBorder,
+        mesh, popPivot, baseY, curPopRot: initRot, isPopped: isOuterBorder,
         noPop: isOuterBorder, isOuterBorder,
         mat, x, z, w, h, shMesh, inNorthLake, inSouthForest
       });
@@ -2497,6 +2563,8 @@
       if (!mat || mat._wetGroundShaded) return mat;
       mat._wetGroundShaded = true;
       const curved = !!(opts && opts.curved);
+      const clipCircleR = (opts && typeof opts.clipCircleRadius === "number") ? opts.clipCircleRadius : 0.0;
+      const discardOutOfRangeUv = !!(opts && opts.discardOutOfRangeUv);
       if (!this._acUniforms) {
         this._acUniforms = { uPlayerZ: { value: 0 }, uAcCurve: { value: 0.011 } };
       }
@@ -2520,8 +2588,10 @@
         shader.uniforms.uLamp2 = wU.uLamp2;
         shader.uniforms.uLamp3 = wU.uLamp3;
         shader.uniforms.uLamp4 = wU.uLamp4;
+        shader.uniforms.uClipCircleR = { value: clipCircleR };
 
         let vs = "varying vec3 vWetWorld;\n";
+        if (discardOutOfRangeUv) vs += "varying vec2 vWetUv;\n";
         if (curved) vs = "uniform float uAcPlayerZ;\nuniform float uAcCurve;\n" + vs;
         vs += shader.vertexShader;
         if (curved) {
@@ -2537,13 +2607,16 @@
         } else {
           vs = vs.replace(
             "#include <worldpos_vertex>",
-            "#include <worldpos_vertex>\nvWetWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;"
+            "#include <worldpos_vertex>\nvWetWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;" +
+              (discardOutOfRangeUv ? "\nvWetUv = uv;" : "")
           );
         }
         shader.vertexShader = vs;
 
         const wetHelpers = `
           varying vec3 vWetWorld;
+          ${discardOutOfRangeUv ? "varying vec2 vWetUv;" : ""}
+          uniform float uClipCircleR;
           uniform float uWetness;
           uniform float uSnowAmount;
           uniform float uWeatherTime;
@@ -2579,9 +2652,12 @@
           }
         `;
 
+        const preClip =
+          (clipCircleR > 0.0 ? "if (length(vWetWorld.xz) > uClipCircleR) discard;\n" : "") +
+          (discardOutOfRangeUv ? "if (vWetUv.x < 0.0 || vWetUv.x > 1.0 || vWetUv.y < 0.0 || vWetUv.y > 1.0) discard;\n" : "");
         shader.fragmentShader = wetHelpers + shader.fragmentShader.replace(
           "#include <map_fragment>",
-          `#include <map_fragment>
+          `${preClip}#include <map_fragment>
           vec2 wp = vWetWorld.xz;
           float inHouse = step(uHouseRect.x, wp.x) * step(wp.x, uHouseRect.y) * step(uHouseRect.z, wp.y) * step(wp.y, uHouseRect.w);
           float inLake = step(uLakeRect.x, wp.x) * step(wp.x, uLakeRect.y) * step(uLakeRect.z, wp.y) * step(wp.y, uLakeRect.w);
@@ -2623,7 +2699,7 @@
           }`
         );
       };
-      mat.customProgramCacheKey = () => curved ? "ac_wet_ground_v1" : "wet_ground_v1";
+      mat.customProgramCacheKey = () => `${curved ? "ac_wet_ground_v1" : "wet_ground_v1"}_${clipCircleR > 0 ? "clip" : "noclip"}_${discardOutOfRangeUv ? "uvc" : "uvn"}`;
       mat.needsUpdate = true;
       return mat;
     },
@@ -2661,8 +2737,6 @@
             .replace(
               "#include <project_vertex>",
               `vec4 acWorldPos = modelMatrix * vec4( transformed, 1.0 );
-              float acDz = acWorldPos.z - uAcPlayerZ;
-              acWorldPos.y -= uAcCurve * acDz * acDz;
               vec4 mvPosition = viewMatrix * acWorldPos;
               gl_Position = projectionMatrix * mvPosition;`
             );
@@ -3468,17 +3542,32 @@
         }
       }
       if (!meadowTex) meadowTex = this._makeLakeMeadowTex();
-      const meadowMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
+      const nlR = this._getZoneCircleRadius("northLake");
+      if (meadowTex) {
+        meadowTex.wrapS = THREE.RepeatWrapping;
+        meadowTex.wrapT = THREE.RepeatWrapping;
+        if (meadowTex.repeat) meadowTex.repeat.set(1, 1);
+      }
+      const meadowMat = this._applyWetGroundShader(new THREE.MeshStandardMaterial({
           map: meadowTex || null,
           color: meadowTex ? 0xffffff : ((pal && pal.grass) ? pal.grass : 0x5aa844),
           roughness: 0.96, metalness: 0.0
-        }));
+        }), { curved: false });
+      const meadowGeo = new THREE.CircleGeometry(nlR + 0.16, 64);
+      const mPos = meadowGeo.attributes && meadowGeo.attributes.position;
+      const mUv = meadowGeo.attributes && meadowGeo.attributes.uv;
+      if (mPos && mUv) {
+        for (let vi = 0; vi < mPos.count; vi++) {
+          mUv.setXY(vi, (mPos.getX(vi) / 4.2) + 0.5, (mPos.getY(vi) / 4.2) + 0.5);
+        }
+        mUv.needsUpdate = true;
+      }
       const meadow = new THREE.Mesh(
-        new THREE.PlaneGeometry(70, 70, 36, 36),
+        meadowGeo,
         meadowMat
       );
       meadow.rotation.x = -Math.PI / 2;
-      meadow.position.y = -0.01;
+      meadow.position.y = 0.002;
       meadow.receiveShadow = true;
       g.add(meadow);
       this._buildCircularDioramaStage(g, "northLake", this._getZoneCircleRadius("northLake"), { zoneColliders, zoneObstacles });
@@ -3564,7 +3653,7 @@
         pathTex.wrapT = THREE.ClampToEdgeWrapping;
         pathTex.needsUpdate = true;
       }
-      const pathMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
+      const pathMat = this._applyWetGroundShader(new THREE.MeshStandardMaterial({
         map: pathTex || null,
         color: pathTex ? 0xffffff : 0xb2a072,
         transparent: true,
@@ -3573,7 +3662,7 @@
         polygonOffsetFactor: -1,
         roughness: 0.96,
         metalness: 0.0
-      }));
+      }), { curved: false });
       const pathMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 8.2, 8, 20), pathMat);
       pathMesh.rotation.x = -Math.PI / 2;
       pathMesh.position.set(0, 0.008, 7.9);
@@ -3622,7 +3711,7 @@
             if (waterBgTex.repeat) waterBgTex.repeat.set(3, 2.5);
             waterBgTex.needsUpdate = true;
           }
-          waterBgMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
+          waterBgMat = this._applyWetGroundShader(new THREE.MeshStandardMaterial({
             map: waterBgTex || null,
             alphaMap: lakeMaskTex || null,
             transparent: true,
@@ -3632,10 +3721,10 @@
             roughness: 0.28,
             metalness: 0.06,
             polygonOffset: true,
-            polygonOffsetFactor: 1,
-            polygonOffsetUnits: 1,
+            polygonOffsetFactor: -2,
+            polygonOffsetUnits: -2,
             side: THREE.DoubleSide
-          }));
+          }), { curved: false });
           this._northLakeWaterBgTex = waterBgTex;
         } else {
           waterBgMat = this._applyLakeWaterShader(new THREE.MeshStandardMaterial({
@@ -3646,14 +3735,14 @@
             roughness: 0.24,
             metalness: 0.08,
             polygonOffset: true,
-            polygonOffsetFactor: 1,
-            polygonOffsetUnits: 1,
+            polygonOffsetFactor: -2,
+            polygonOffsetUnits: -2,
             side: THREE.DoubleSide
           }), lakeMaskTex);
         }
         const waterBgMesh = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 15.0, 24, 24), waterBgMat);
         waterBgMesh.rotation.x = -Math.PI / 2;
-        waterBgMesh.position.set(0.2, 0.010, -1.2);
+        waterBgMesh.position.set(0.2, 0.020, -1.2);
         waterBgMesh.receiveShadow = true;
         waterBgMesh.renderOrder = 1;
         waterBgMesh.frustumCulled = false;
@@ -3664,12 +3753,12 @@
       // 2b. Nano Banana Circular Mini Lake + River stream cutout overlay (transparent hole over the lake, feathered outer grass)
       if (assets.lake_waterfall_river) {
         const lwTex = this._loadB64Tex("north_lake_waterfall_river", assets.lake_waterfall_river, true);
-        const lwMat = this._applyAnimalCrossingCurve(new THREE.MeshStandardMaterial({
+        const lwMat = this._applyWetGroundShader(new THREE.MeshStandardMaterial({
           map: lwTex, transparent: true, alphaTest: 0.01, depthWrite: false, roughness: 0.88, metalness: 0.0, side: THREE.DoubleSide
-        }));
+        }), { curved: false });
         const lwMesh = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 15.0, 24, 24), lwMat);
         lwMesh.rotation.x = -Math.PI / 2;
-        lwMesh.position.set(0.2, 0.025, -1.2);
+        lwMesh.position.set(0.2, 0.028, -1.2);
         lwMesh.receiveShadow = true;
         lwMesh.renderOrder = 2;
         lwMesh.frustumCulled = false;
@@ -3809,7 +3898,10 @@
           [-2.15, 5.2, 0.95, 0.78, 0.25], [2.15, 5.6, 0.95, 0.78, 0.25],
           [-2.20, 8.4, 1.00, 0.80, 0.25], [2.20, 8.8, 1.00, 0.80, 0.25],
           [-10.2, 2.8, 1.35, 1.05, 0.42], [10.4, 3.4, 1.35, 1.05, 0.42],
-          [-6.2, 10.2, 1.30, 1.00, 0.38], [6.2, 10.2, 1.30, 1.00, 0.38]
+          [-6.2, 10.2, 1.30, 1.00, 0.38], [6.2, 10.2, 1.30, 1.00, 0.38],
+          [-13.2, 1.8, 1.45, 1.12, 0.44], [13.4, 2.2, 1.45, 1.12, 0.44],
+          [-11.8, 9.6, 1.40, 1.08, 0.42], [11.6, 9.4, 1.40, 1.08, 0.42],
+          [-6.8, 13.8, 1.35, 1.04, 0.40], [6.8, 13.6, 1.35, 1.04, 0.40]
         ].forEach(([px, pz, pw, ph, pr], idx) => {
           const pPivot = new THREE.Group();
           pPivot.position.set(px, 0, pz);
@@ -3961,11 +4053,30 @@
 
       this._northLakeColliders = zoneColliders;
       this._northLakeObstacles = zoneObstacles;
+      if (typeof this._buildBakedMapProps === "function") this._buildBakedMapProps("northLake");
+      if (typeof this._restoreMapEditorZone === "function") this._restoreMapEditorZone("northLake");
     },
 
     _getZoneCircleRadius(zoneKey) {
       const k = zoneKey || (this.northLakeActive ? "northLake" : (this.southForestActive ? "southForest" : "exterior"));
       return (this._zoneRadii && this._zoneRadii[k]) || 15.8;
+    },
+
+    _getZoneDarkBgColor(zoneKey) {
+      const k = zoneKey || (this.northLakeActive ? "northLake" : (this.southForestActive ? "southForest" : "exterior"));
+      if (k === "southForest") return 0x0b160d;
+      if (k === "northLake") return 0x102026;
+      return 0x182b18;
+    },
+
+    _applyZoneBgColor(zoneKey) {
+      const col = this._getZoneDarkBgColor(zoneKey);
+      this._outsideSkyColor = col;
+      if (this._sceneRef) {
+        if (this._sceneRef.background && this._sceneRef.background.setHex) this._sceneRef.background.setHex(col);
+        else if (typeof THREE !== "undefined") this._sceneRef.background = new THREE.Color(col);
+        if (this._sceneRef.fog && this._sceneRef.fog.color && this._sceneRef.fog.color.setHex) this._sceneRef.fog.color.setHex(col);
+      }
     },
 
     _clampToZoneCircle(x, z, margin = 0.55, zoneKey = null) {
@@ -4117,115 +4228,12 @@
     _buildCircularDioramaStage(parentGroup, zoneKey, radius, opts = {}) {
       if (!parentGroup || typeof THREE === "undefined") return null;
       const R = radius || 15.8;
-      const earthTex = this._makeOuterEarthPixelTex(zoneKey);
-      const col = zoneKey === "southForest"
-        ? { rim: 0x2f5a2e, step1: 0x4b5c3e, step2: 0x555b50, step3: 0x3b2d21, outer: 0x1d291e }
-        : (zoneKey === "northLake"
-          ? { rim: 0x58707d, step1: 0x62737f, step2: 0x8f7657, step3: 0x4b6944, outer: 0x2f4b56 }
-          : { rim: 0x74b84a, step1: 0xb6895b, step2: 0x997049, step3: 0x7a5636, outer: 0x6b5138 });
 
-      const makeRing = (innerR, outerR, segs) => {
-        if (typeof THREE.RingGeometry === "function") return new THREE.RingGeometry(innerR, outerR, segs);
-        return new THREE.CircleGeometry(outerR, segs);
-      };
-
-      // 1. Playable circle crisp lip (flush with ground, never pops up)
-      const rimMesh = new THREE.Mesh(
-        makeRing(R - 0.18, R + 0.16, 64),
-        new THREE.MeshBasicMaterial({ color: col.rim, side: THREE.DoubleSide })
-      );
-      rimMesh.rotation.x = -Math.PI / 2;
-      rimMesh.position.y = 0.044;
-      parentGroup.add(rimMesh);
-
-      // 2. Three outward stepped cliff/terrace layers for a raised-ground plateau effect
-      const stepDefs = [
-        { rIn: R + 0.14, rOut: R + 1.05, topY: -0.32, riserH: 0.36, riserY: -0.14, topCol: col.step1 },
-        { rIn: R + 1.02, rOut: R + 2.05, topY: -0.72, riserH: 0.40, riserY: -0.52, topCol: col.step2 },
-        { rIn: R + 2.02, rOut: R + 3.25, topY: -1.16, riserH: 0.44, riserY: -0.94, topCol: col.step3 }
-      ];
-      if (!this._zoneCircleLayers) this._zoneCircleLayers = {};
-      this._zoneCircleLayers[zoneKey] = [];
-      stepDefs.forEach((st, li) => {
-        const cliffTex = this._makeCliffLayerPixelTex(zoneKey, li);
-        const riser = new THREE.Mesh(
-          new THREE.CylinderGeometry(st.rIn, st.rIn + 0.06, st.riserH, 64, 1, true),
-          new THREE.MeshStandardMaterial({
-            map: cliffTex || null,
-            color: cliffTex ? 0xffffff : st.topCol,
-            roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide
-          })
-        );
-        riser.position.y = st.riserY;
-        parentGroup.add(riser);
-
-        const terrace = new THREE.Mesh(
-          makeRing(st.rIn, st.rOut, 64),
-          new THREE.MeshStandardMaterial({
-            color: st.topCol,
-            roughness: 0.96, metalness: 0.0, side: THREE.DoubleSide
-          })
-        );
-        terrace.rotation.x = -Math.PI / 2;
-        terrace.position.y = st.topY;
-        parentGroup.add(terrace);
-        this._zoneCircleLayers[zoneKey].push({ layer: li + 1, rIn: st.rIn, rOut: st.rOut, topY: st.topY });
-      });
-
-      // Base skirt dropping down from layer 3 to the lower outer earth floor
-      const baseSkirt = new THREE.Mesh(
-        new THREE.CylinderGeometry(R + 3.25, R + 3.35, 0.48, 64, 1, true),
-        new THREE.MeshStandardMaterial({ color: col.step3, roughness: 0.96, side: THREE.DoubleSide })
-      );
-      baseSkirt.position.y = -1.40;
-      parentGroup.add(baseSkirt);
-
-      // 3. Static lower outer earth background below the 3 stepped layers (never lifts)
-      const outerEarthMesh = new THREE.Mesh(
-        makeRing(R + 3.18, R + 48.0, 64),
-        new THREE.MeshStandardMaterial({
-          map: earthTex || null,
-          color: earthTex ? 0xffffff : col.outer,
-          roughness: 0.98, metalness: 0.0
-        })
-      );
-      outerEarthMesh.rotation.x = -Math.PI / 2;
-      outerEarthMesh.position.y = -1.64;
-      parentGroup.add(outerEarthMesh);
-
-      // 4. Papercraft stick-props & clouds grounded on the lower outer earth (never lift)
-      if (!Array.isArray(this._dioramaStickProps)) this._dioramaStickProps = [];
-      const stickMat = new THREE.MeshBasicMaterial({ color: 0x785a3c });
-      const stickKinds = ["cloud", "star", "tree"];
-      for (let i = 0; i < 16; i++) {
-        const ang = (i / 16) * Math.PI * 2 + 0.18;
-        const dist = R + 4.4 + (i % 3) * 2.4;
-        const sx = Math.sin(ang) * dist;
-        const sz = Math.cos(ang) * dist;
-        const kind = stickKinds[i % stickKinds.length];
-        const sGroup = new THREE.Group();
-        const stickH = kind === "cloud" ? 2.8 : (kind === "star" ? 2.0 : 1.3);
-        const stick = new THREE.Mesh(new THREE.BoxGeometry(0.08, stickH, 0.08), stickMat);
-        stick.position.y = stickH * 0.5;
-        sGroup.add(stick);
-        const topTex = this._makeStickPropTex(kind, zoneKey);
-        const topCard = new THREE.Mesh(
-          new THREE.PlaneGeometry(kind === "cloud" ? 2.2 : 1.35, kind === "cloud" ? 1.4 : 1.35),
-          new THREE.MeshBasicMaterial({ map: topTex, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide })
-        );
-        topCard.position.y = stickH + 0.45;
-        topCard.rotation.x = -0.22;
-        sGroup.add(topCard);
-        sGroup.position.set(sx, -1.62, sz);
-        parentGroup.add(sGroup);
-        this._dioramaStickProps.push({ group: sGroup, phase: i * 0.7, zone: zoneKey });
-      }
-
-      // 5. Dense perimeter tree ring around the green limit circle (noPop: true so the outer circle border never lifts)
+      // Dense perimeter tree ring inside the zone circle R (covers the edge cleanly, no outer props or rim line)
       if (!this._zonePerimeterTrees) this._zonePerimeterTrees = {};
       this._zonePerimeterTrees[zoneKey] = [];
       if (opts.addPerimeterTrees !== false) {
-        const treeCount = zoneKey === "northLake" ? 54 : 64;
+        const treeCount = zoneKey === "northLake" ? 72 : 88;
         const baseTreeRadius = R - 0.32;
         const propOpts = zoneKey === "southForest"
           ? { inSouthForest: true, noPop: true, isOuterBorder: true, tilt: -0.2, zoneColliders: opts.zoneColliders, zoneObstacles: opts.zoneObstacles }
@@ -4244,65 +4252,28 @@
           const isNorthPortal = (zoneKey === "exterior" || zoneKey === "southForest") && tz < -R * 0.65 && Math.abs(tx - portalX) < 2.9;
           const isSouthPortal = (zoneKey === "exterior" || zoneKey === "northLake") && tz > R * 0.65 && Math.abs(tx - portalX) < 2.9;
           if (isNorthPortal || isSouthPortal) continue;
-          const scaleVar = 0.94 + (ti % 5) * 0.03;
-          const tw = 3.55 * scaleVar;
-          const th = 4.35 * scaleVar;
-          const placed = this._addProp(parentGroup, tKind, tx, tz, tw, th, Object.assign({ radius: 0.95 }, propOpts));
-          if (placed) {
-            this._zonePerimeterTrees[zoneKey].push({ x: tx, z: tz, kind: tKind, r: treeRadius, w: tw, h: th });
-          }
+          const tw = 3.25 + (ti % 3) * 0.30;
+          const th = 4.05 + (ti % 3) * 0.35;
+          const pivot = this._addProp(parentGroup, tKind, tx, tz, tw, th, { ...propOpts, radius: 0.72 });
+          if (pivot) this._zonePerimeterTrees[zoneKey].push({ x: tx, z: tz, r: treeRadius });
         }
       }
+      return { radius: R, zoneKey };
     },
 
     _startTelekinesisTransition(targetZone, state) {
       if (this._teleTrans && this._teleTrans.active) return;
-      if (!this.worldGroupRef || !this.playerPos) return;
-      const tGroup = new THREE.Group();
-      const auraMat = new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false });
-      const ringMesh = new THREE.Mesh(
-        typeof THREE.TorusGeometry === "function" ? new THREE.TorusGeometry(0.95, 0.07, 8, 24) : new THREE.CircleGeometry(0.95, 20),
-        auraMat
-      );
-      ringMesh.rotation.x = Math.PI / 2;
-      tGroup.add(ringMesh);
-
-      // Psychic Pokémon guide (Mew #151 or Abra #63 from PG1_OVERWORLD_GEN1)
-      const guideMat = new THREE.MeshBasicMaterial({ map: this._getPlaceholderTex(), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide });
-      const guideMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35), guideMat);
-      guideMesh.position.set(1.1, 1.7, -0.3);
-      guideMesh.rotation.x = -0.22;
-      const owDict = global.PG1_OVERWORLD_GEN1 || {};
-      const psyB64 = owDict["151"] || owDict["63"] || owDict["150"];
-      if (psyB64 && typeof Image !== "undefined") {
-        const pImg = new Image();
-        pImg.onload = () => {
-          const tex = new THREE.Texture(pImg);
-          tex.magFilter = THREE.NearestFilter;
-          tex.minFilter = THREE.NearestFilter;
-          tex.repeat.set(0.5, 0.25);
-          tex.offset.set(0, 0.75);
-          tex.needsUpdate = true;
-          guideMat.map = tex;
-          guideMat.needsUpdate = true;
-        };
-        pImg.src = `data:image/png;base64,${psyB64}`;
-      }
-      tGroup.add(guideMesh);
-      this.worldGroupRef.add(tGroup);
-
       this._teleTrans = {
         active: true,
         targetZone,
         state,
+        mode: "coinFlip",
         p: 0,
-        dur: (this.debugConfig && this.debugConfig.telekinesisDur) || 1.40,
-        swapped: false,
-        group: tGroup,
-        ringMesh,
-        guideMesh,
-        auraMat
+        dur: 1.35,
+        swapped: false
       };
+      this.walkTime = 0;
+      this.isRunning = false;
     },
 
     _setNorthLakeActive(active, state) {
@@ -4327,17 +4298,18 @@
         this._prevZoneName = nameEl ? nameEl.textContent : "Pueblo Paleta";
         if (nameEl) nameEl.textContent = "Lago Cristal";
         if (descEl) descEl.textContent = "Nueva Zona: Lago Cristal · Vista 3D desbloqueada · Camina al sur para volver";
-        this.playerPos.set(0, 0, 9.6);
+        this.playerPos.set(0, 0, this._getZoneCircleRadius("northLake") - 2.8);
         this.playerDir = 2;
         this.setCameraFreeLook(this.camFreeLook);
       } else {
         if (nameEl && this._prevZoneName) nameEl.textContent = this._prevZoneName;
         if (descEl) descEl.textContent = "Santuario Pueblo Paleta · Tus Pokémon capturados pasean libres aquí · Camina al sur al Bosque Asuris";
-        this.playerPos.set(0, 0, -12.8);
+        this.playerPos.set(0, 0, -(this._getZoneCircleRadius("exterior") - 2.6));
         this.playerDir = 0;
         this.setCameraFreeLook(false);
       this.setPixel3DMode(this.pixel3DMode);
       }
+      this._applyZoneBgColor(active ? "northLake" : "exterior");
       this._resetZonePapercraft(active ? "northLake" : "exterior");
       if (this.companion && this.companion.pos) {
         this.companion.pos.set(this.playerPos.x - 1.1, 0, this.playerPos.z + (active ? 0.9 : -0.9));
@@ -4513,33 +4485,58 @@
       this._southForestLanterns = [];
       this._archCamBlend = 0;
 
-      // 1. Dark canopy-shaded forest floor base
+      // 1. Dark canopy-shaded circular forest floor base matching sfR
+      const sfR = this._getZoneCircleRadius("southForest");
       const forestTex = this._makeSouthForestGroundTex();
+      if (forestTex) {
+        forestTex.wrapS = THREE.RepeatWrapping;
+        forestTex.wrapT = THREE.RepeatWrapping;
+      }
       const forestFloorMat = new THREE.MeshStandardMaterial({
         map: forestTex || null,
-        color: 0x3b5241,
+        color: 0x425b47,
         roughness: 0.96, metalness: 0.0
       });
       this._applyWetGroundShader(forestFloorMat, { curved: false });
-      const forestFloor = new THREE.Mesh(new THREE.PlaneGeometry(66, 66, 24, 24), forestFloorMat);
+      const forestFloorGeo = new THREE.CircleGeometry(sfR + 0.16, 64);
+      const ffPos = forestFloorGeo.attributes && forestFloorGeo.attributes.position;
+      const ffUv = forestFloorGeo.attributes && forestFloorGeo.attributes.uv;
+      if (ffPos && ffUv) {
+        for (let vi = 0; vi < ffPos.count; vi++) {
+          ffUv.setXY(vi, (ffPos.getX(vi) / 8.0) + 0.5, (ffPos.getY(vi) / 8.0) + 0.5);
+        }
+        ffUv.needsUpdate = true;
+      }
+      const forestFloor = new THREE.Mesh(forestFloorGeo, forestFloorMat);
       forestFloor.rotation.x = -Math.PI / 2;
-      forestFloor.position.y = -0.01;
+      forestFloor.position.y = -0.004;
       forestFloor.receiveShadow = true;
       g.add(forestFloor);
-      this._buildCircularDioramaStage(g, "southForest", this._getZoneCircleRadius("southForest"), { zoneColliders, zoneObstacles });
+      this._buildCircularDioramaStage(g, "southForest", sfR, { zoneColliders, zoneObstacles });
 
-      // 2. Uploaded branching forest paths image mapped as main ground map
+      // 2. Uploaded branching forest paths image mapped onto circular ground (no protruding corners)
       if (fAssets.forest_ground_paths) {
         const gPathTex = this._loadB64Tex("forest_asuris_ground_paths", fAssets.forest_ground_paths, false);
-        const gPathMesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(34.0, 30.0),
-          new THREE.MeshStandardMaterial({
-            map: gPathTex,
-            color: 0x90a894,
-            roughness: 0.96,
-            metalness: 0.0
-          })
-        );
+        const sfFullR = sfR + 0.16;
+        const sfFullD = sfFullR * 2.0;
+        const gPathGeo = new THREE.CircleGeometry(sfFullR, 64);
+        const posAttr = gPathGeo.attributes && gPathGeo.attributes.position;
+        const uvAttr = gPathGeo.attributes && gPathGeo.attributes.uv;
+        if (posAttr && uvAttr) {
+          for (let vi = 0; vi < posAttr.count; vi++) {
+            const vx = posAttr.getX(vi);
+            const vy = posAttr.getY(vi);
+            uvAttr.setXY(vi, (vx / sfFullD) + 0.5, (vy / sfFullD) + 0.5);
+          }
+          uvAttr.needsUpdate = true;
+        }
+        const gPathMat = this._applyWetGroundShader(new THREE.MeshStandardMaterial({
+          map: gPathTex,
+          color: 0x90a894,
+          roughness: 0.96,
+          metalness: 0.0
+        }), { curved: false });
+        const gPathMesh = new THREE.Mesh(gPathGeo, gPathMat);
         gPathMesh.rotation.x = -Math.PI / 2;
         gPathMesh.position.set(0, 0.005, 0.0);
         gPathMesh.receiveShadow = true;
@@ -4598,9 +4595,10 @@
 
       // 3. Leaning Arch Trees (grounded roots, soft dual-trunk shadows + dappled path shade, open middle)
       const archPositions = [
-        [0.0, -9.2, 7.4, 6.8],
-        [-8.0, -1.6, 7.0, 6.4],
-        [0.0, 4.8, 7.4, 6.8]
+        [0.75, -15.6, 7.2, 6.6],
+        [0.75, -9.2, 7.4, 6.8],
+        [-11.2, -3.8, 6.8, 6.2],
+        [0.75, 4.8, 7.4, 6.8]
       ];
       this._southForestArches = [];
       archPositions.forEach(([ax, az, aw, ah], idx) => {
@@ -4633,7 +4631,12 @@
       const treeRockPairs = [
         [-12.2, -7.2], [12.0, -6.8],
         [-12.6,  5.4], [12.4,  5.8],
-        [ -7.4, 11.4], [ 7.6, 11.4]
+        [ -7.4, 11.4], [ 7.6, 11.4],
+        [-16.8, -2.5], [-16.4, 3.2],
+        [-11.8, 14.2], [-5.8, 16.5],
+        [  6.0, 16.4], [12.2, 13.8],
+        [ 16.6, -2.2], [16.2,  3.6],
+        [-10.8, -14.2], [10.8, -14.0]
       ];
       treeRockPairs.forEach(([tx, tz], idx) => {
         if (fAssets.forest_oak_tree) {
@@ -4658,7 +4661,7 @@
 
       // Signpost & warm amber lanterns piercing the dim canopy
       this._addProp(g, "sign", -2.85, -12.4, 1.45, 1.75, { ...propOpts, radius: 0.55 });
-      const sfLanternCoords = [[-2.6, -10.8], [2.8, -4.4], [-2.8, 3.6], [2.6, 9.8]];
+      const sfLanternCoords = [[-1.2, -14.8], [2.5, -10.0], [-1.5, -3.5], [2.6, 4.4], [-1.4, 15.2]];
       this._southForestLanterns = sfLanternCoords.map(([lx, lz]) => ({ x: lx, z: lz }));
       sfLanternCoords.forEach(([lx, lz]) => {
         this._addProp(g, "lantern", lx, lz, 1.45, 3.2, { ...propOpts, radius: 0.42, tilt: -0.2 });
@@ -4670,7 +4673,10 @@
       const clusterBushes = [
         [-11.8, -3.8], [-9.6, -4.6], [-12.5, 0.8], [-11.6, 2.8],
         [9.6, -4.4], [11.8, -3.4], [12.5, 1.0], [11.6, 3.2],
-        [-10.2, 8.2], [-8.0, 11.0], [10.2, 8.2], [8.0, 11.0]
+        [-10.2, 8.2], [-8.0, 11.0], [10.2, 8.2], [8.0, 11.0],
+        [-15.6, -5.2], [-15.8, 0.4], [-14.8, 7.6], [-9.4, 14.8],
+        [  9.4, 14.6], [ 14.8, 7.8], [ 15.8, 0.6], [15.4, -5.0],
+        [ -8.2, -14.8], [ 8.4, -14.6]
       ];
       const leafTexGreen = this._createLeafTexture("#4ade80");
       const leafTexGold = this._createLeafTexture("#fde047");
@@ -4729,11 +4735,9 @@
       if (grassAnimB64) {
         const baseGTex = this._loadB64Tex("north_clumped_tall_grass_anim", grassAnimB64, false);
         const isSheet = !!assets.clumped_tall_grass_anim;
-        const paintedPts = Array.isArray(fAssets.forest_painted_grass_pts) && fAssets.forest_painted_grass_pts.length
-          ? fAssets.forest_painted_grass_pts
-          : [[-8.3, 0.2], [8.3, 0.2], [-6.9, 8.6], [6.9, 8.8]];
+        const paintedPts = [[-2.48, -20.4], [-1.36, -20.4], [-0.24, -20.4], [0.88, -20.4], [2.0, -20.4], [-6.4, -19.48], [-5.28, -19.48], [-4.16, -19.48], [-3.04, -19.48], [-1.92, -19.48], [-0.8, -19.48], [0.32, -19.48], [1.44, -19.48], [5.92, -19.48], [-8.08, -18.56], [-6.96, -18.56], [-5.84, -18.56], [-4.72, -18.56], [-3.6, -18.56], [-2.48, -18.56], [-1.36, -18.56], [-0.24, -18.56], [5.36, -18.56], [6.48, -18.56], [7.6, -18.56], [8.72, -18.56], [-9.76, -17.64], [-8.64, -17.64], [-7.52, -17.64], [-6.4, -17.64], [-5.28, -17.64], [-4.16, -17.64], [-3.04, -17.64], [-1.92, -17.64], [-0.8, -17.64], [4.8, -17.64], [5.92, -17.64], [7.04, -17.64], [8.16, -17.64], [9.28, -17.64], [10.4, -17.64], [-11.44, -16.72], [-10.32, -16.72], [-9.2, -16.72], [-8.08, -16.72], [-6.96, -16.72], [-5.84, -16.72], [-4.72, -16.72], [-3.6, -16.72], [-2.48, -16.72], [-1.36, -16.72], [3.12, -16.72], [4.24, -16.72], [5.36, -16.72], [6.48, -16.72], [7.6, -16.72], [8.72, -16.72], [9.84, -16.72], [10.96, -16.72], [12.08, -16.72], [-13.12, -15.8], [-12.0, -15.8], [-10.88, -15.8], [-9.76, -15.8], [-8.64, -15.8], [-7.52, -15.8], [-6.4, -15.8], [-5.28, -15.8], [-4.16, -15.8], [-3.04, -15.8], [4.8, -15.8], [5.92, -15.8], [7.04, -15.8], [8.16, -15.8], [9.28, -15.8], [10.4, -15.8], [11.52, -15.8], [12.64, -15.8], [-13.68, -14.88], [-12.56, -14.88], [-9.2, -14.88], [-8.08, -14.88], [-6.96, -14.88], [-5.84, -14.88], [-4.72, -14.88], [-3.6, -14.88], [-2.48, -14.88], [4.24, -14.88], [5.36, -14.88], [6.48, -14.88], [7.6, -14.88], [8.72, -14.88], [12.08, -14.88], [13.2, -14.88], [14.32, -14.88], [-14.24, -13.96], [-7.52, -13.96], [-6.4, -13.96], [-5.28, -13.96], [-4.16, -13.96], [-3.04, -13.96], [-1.92, -13.96], [3.68, -13.96], [4.8, -13.96], [5.92, -13.96], [7.04, -13.96], [8.16, -13.96], [12.64, -13.96], [13.76, -13.96], [14.88, -13.96], [-15.92, -13.04], [-14.8, -13.04], [-8.08, -13.04], [-6.96, -13.04], [-5.84, -13.04], [-4.72, -13.04], [-3.6, -13.04], [-1.36, -13.04], [3.12, -13.04], [4.24, -13.04], [5.36, -13.04], [6.48, -13.04], [7.6, -13.04], [12.08, -13.04], [13.2, -13.04], [14.32, -13.04], [15.44, -13.04], [-16.48, -12.12], [-15.36, -12.12], [-14.24, -12.12], [-13.12, -12.12], [-12.0, -12.12], [-10.88, -12.12], [-9.76, -12.12], [-8.64, -12.12], [-7.52, -12.12], [-6.4, -12.12], [-5.28, -12.12], [-4.16, -12.12], [-1.92, -12.12], [-0.8, -12.12], [2.56, -12.12], [3.68, -12.12], [4.8, -12.12], [5.92, -12.12], [7.04, -12.12], [8.16, -12.12], [9.28, -12.12], [10.4, -12.12], [11.52, -12.12], [12.64, -12.12], [13.76, -12.12], [14.88, -12.12], [16.0, -12.12], [-17.04, -11.2], [-15.92, -11.2], [-14.8, -11.2], [-13.68, -11.2], [-12.56, -11.2], [-11.44, -11.2], [-10.32, -11.2], [-9.2, -11.2], [-8.08, -11.2], [-6.96, -11.2], [-5.84, -11.2], [-4.72, -11.2], [-3.6, -11.2], [-2.48, -11.2], [-1.36, -11.2], [3.12, -11.2], [4.24, -11.2], [5.36, -11.2], [6.48, -11.2], [7.6, -11.2], [8.72, -11.2], [9.84, -11.2], [10.96, -11.2], [12.08, -11.2], [13.2, -11.2], [14.32, -11.2], [15.44, -11.2], [-16.48, -10.28], [-15.36, -10.28], [-14.24, -10.28], [-13.12, -10.28], [-12.0, -10.28], [-10.88, -10.28], [-9.76, -10.28], [-8.64, -10.28], [-7.52, -10.28], [-6.4, -10.28], [-5.28, -10.28], [-4.16, -10.28], [-3.04, -10.28], [-1.92, -10.28], [-0.8, -10.28], [3.68, -10.28], [4.8, -10.28], [5.92, -10.28], [7.04, -10.28], [8.16, -10.28], [9.28, -10.28], [10.4, -10.28], [11.52, -10.28], [12.64, -10.28], [13.76, -10.28], [14.88, -10.28], [-17.04, -9.36], [-15.92, -9.36], [-13.68, -9.36], [-12.56, -9.36], [-11.44, -9.36], [-10.32, -9.36], [-9.2, -9.36], [-8.08, -9.36], [-6.96, -9.36], [-5.84, -9.36], [-4.72, -9.36], [-3.6, -9.36], [4.24, -9.36], [5.36, -9.36], [6.48, -9.36], [7.6, -9.36], [10.96, -9.36], [14.32, -9.36], [-10.88, -8.44], [-9.76, -8.44], [-8.64, -8.44], [-7.52, -8.44], [-6.4, -8.44], [-5.28, -8.44], [-4.16, -8.44], [-3.04, -8.44], [4.8, -8.44], [5.92, -8.44], [7.04, -8.44], [8.16, -8.44], [10.4, -8.44], [-10.32, -7.52], [-9.2, -7.52], [-8.08, -7.52], [-6.96, -7.52], [-5.84, -7.52], [-4.72, -7.52], [-3.6, -7.52], [-2.48, -7.52], [-1.36, -7.52], [3.12, -7.52], [4.24, -7.52], [5.36, -7.52], [6.48, -7.52], [7.6, -7.52], [8.72, -7.52], [9.84, -7.52], [-8.64, -6.6], [-7.52, -6.6], [-6.4, -6.6], [-5.28, -6.6], [-4.16, -6.6], [-3.04, -6.6], [-1.92, -6.6], [-0.8, -6.6], [3.68, -6.6], [4.8, -6.6], [5.92, -6.6], [7.04, -6.6], [8.16, -6.6], [9.28, -6.6], [19.36, -6.6], [-19.28, -5.68], [-18.16, -5.68], [-15.92, -5.68], [-14.8, -5.68], [-9.2, -5.68], [-8.08, -5.68], [-6.96, -5.68], [-5.84, -5.68], [-4.72, -5.68], [-3.6, -5.68], [-2.48, -5.68], [-1.36, -5.68], [-0.24, -5.68], [4.24, -5.68], [5.36, -5.68], [6.48, -5.68], [7.6, -5.68], [15.44, -5.68], [16.56, -5.68], [17.68, -5.68], [18.8, -5.68], [-19.84, -4.76], [-18.72, -4.76], [-17.6, -4.76], [-16.48, -4.76], [-15.36, -4.76], [-14.24, -4.76], [-9.76, -4.76], [-8.64, -4.76], [-5.28, -4.76], [-4.16, -4.76], [-3.04, -4.76], [-1.92, -4.76], [-0.8, -4.76], [3.68, -4.76], [4.8, -4.76], [5.92, -4.76], [7.04, -4.76], [8.16, -4.76], [12.64, -4.76], [13.76, -4.76], [14.88, -4.76], [16.0, -4.76], [17.12, -4.76], [18.24, -4.76], [19.36, -4.76], [-19.28, -3.84], [-18.16, -3.84], [-17.04, -3.84], [-15.92, -3.84], [-14.8, -3.84], [-4.72, -3.84], [-3.6, -3.84], [-2.48, -3.84], [3.12, -3.84], [4.24, -3.84], [5.36, -3.84], [6.48, -3.84], [7.6, -3.84], [12.08, -3.84], [13.2, -3.84], [14.32, -3.84], [15.44, -3.84], [16.56, -3.84], [17.68, -3.84], [18.8, -3.84], [19.92, -3.84], [-19.84, -2.92], [-18.72, -2.92], [-15.36, -2.92], [-14.24, -2.92], [-12.0, -2.92], [-9.76, -2.92], [-4.16, -2.92], [2.56, -2.92], [3.68, -2.92], [4.8, -2.92], [5.92, -2.92], [7.04, -2.92], [8.16, -2.92], [12.64, -2.92], [13.76, -2.92], [14.88, -2.92], [18.24, -2.92], [19.36, -2.92], [-20.4, -2.0], [-19.28, -2.0], [-18.16, -2.0], [-13.68, -2.0], [-12.56, -2.0], [-11.44, -2.0], [-10.32, -2.0], [2.0, -2.0], [3.12, -2.0], [4.24, -2.0], [5.36, -2.0], [6.48, -2.0], [7.6, -2.0], [8.72, -2.0], [13.2, -2.0], [18.8, -2.0], [19.92, -2.0], [-19.84, -1.08], [-18.72, -1.08], [-17.6, -1.08], [-16.48, -1.08], [-14.24, -1.08], [-13.12, -1.08], [-12.0, -1.08], [-10.88, -1.08], [-9.76, -1.08], [-8.64, -1.08], [1.44, -1.08], [2.56, -1.08], [3.68, -1.08], [4.8, -1.08], [5.92, -1.08], [7.04, -1.08], [12.64, -1.08], [13.76, -1.08], [18.24, -1.08], [19.36, -1.08], [-20.4, -0.16], [-19.28, -0.16], [-18.16, -0.16], [-17.04, -0.16], [-15.92, -0.16], [-14.8, -0.16], [-13.68, -0.16], [-12.56, -0.16], [-11.44, -0.16], [-10.32, -0.16], [-6.96, -0.16], [0.88, -0.16], [2.0, -0.16], [3.12, -0.16], [4.24, -0.16], [5.36, -0.16], [6.48, -0.16], [13.2, -0.16], [14.32, -0.16], [15.44, -0.16], [16.56, -0.16], [17.68, -0.16], [18.8, -0.16], [19.92, -0.16], [-19.84, 0.76], [-18.72, 0.76], [-17.6, 0.76], [-16.48, 0.76], [-15.36, 0.76], [-14.24, 0.76], [-13.12, 0.76], [-12.0, 0.76], [-10.88, 0.76], [-9.76, 0.76], [-8.64, 0.76], [-7.52, 0.76], [-6.4, 0.76], [1.44, 0.76], [3.68, 0.76], [4.8, 0.76], [5.92, 0.76], [11.52, 0.76], [12.64, 0.76], [13.76, 0.76], [14.88, 0.76], [16.0, 0.76], [17.12, 0.76], [18.24, 0.76], [19.36, 0.76], [-20.4, 1.68], [-19.28, 1.68], [-18.16, 1.68], [-17.04, 1.68], [-15.92, 1.68], [-14.8, 1.68], [-13.68, 1.68], [-12.56, 1.68], [-11.44, 1.68], [-10.32, 1.68], [-9.2, 1.68], [-8.08, 1.68], [-6.96, 1.68], [-5.84, 1.68], [12.08, 1.68], [13.2, 1.68], [14.32, 1.68], [15.44, 1.68], [16.56, 1.68], [17.68, 1.68], [18.8, 1.68], [19.92, 1.68], [-19.84, 2.6], [-18.72, 2.6], [-14.24, 2.6], [-13.12, 2.6], [-12.0, 2.6], [-10.88, 2.6], [-9.76, 2.6], [-8.64, 2.6], [-7.52, 2.6], [-6.4, 2.6], [-5.28, 2.6], [11.52, 2.6], [12.64, 2.6], [13.76, 2.6], [14.88, 2.6], [17.12, 2.6], [18.24, 2.6], [19.36, 2.6], [-19.28, 3.52], [-18.16, 3.52], [-13.68, 3.52], [-12.56, 3.52], [-11.44, 3.52], [-10.32, 3.52], [-9.2, 3.52], [-8.08, 3.52], [-6.96, 3.52], [-5.84, 3.52], [-4.72, 3.52], [9.84, 3.52], [10.96, 3.52], [12.08, 3.52], [13.2, 3.52], [17.68, 3.52], [18.8, 3.52], [19.92, 3.52], [-19.84, 4.44], [-18.72, 4.44], [-17.6, 4.44], [-10.88, 4.44], [-9.76, 4.44], [-8.64, 4.44], [-7.52, 4.44], [-6.4, 4.44], [-5.28, 4.44], [-4.16, 4.44], [9.28, 4.44], [10.4, 4.44], [11.52, 4.44], [12.64, 4.44], [18.24, 4.44], [19.36, 4.44], [-19.28, 5.36], [-18.16, 5.36], [-17.04, 5.36], [-15.92, 5.36], [-14.8, 5.36], [-10.32, 5.36], [-9.2, 5.36], [-8.08, 5.36], [-6.96, 5.36], [-5.84, 5.36], [-4.72, 5.36], [-3.6, 5.36], [0.88, 5.36], [8.72, 5.36], [9.84, 5.36], [10.96, 5.36], [14.32, 5.36], [15.44, 5.36], [16.56, 5.36], [17.68, 5.36], [18.8, 5.36], [19.92, 5.36], [-18.72, 6.28], [-17.6, 6.28], [-16.48, 6.28], [-15.36, 6.28], [-14.24, 6.28], [-9.76, 6.28], [-8.64, 6.28], [-7.52, 6.28], [-6.4, 6.28], [-5.28, 6.28], [-4.16, 6.28], [0.32, 6.28], [1.44, 6.28], [2.56, 6.28], [3.68, 6.28], [8.16, 6.28], [9.28, 6.28], [13.76, 6.28], [14.88, 6.28], [16.0, 6.28], [17.12, 6.28], [18.24, 6.28], [19.36, 6.28], [-19.28, 7.2], [-18.16, 7.2], [-17.04, 7.2], [-15.92, 7.2], [-14.8, 7.2], [-13.68, 7.2], [-12.56, 7.2], [-11.44, 7.2], [-10.32, 7.2], [-9.2, 7.2], [-8.08, 7.2], [-6.96, 7.2], [-5.84, 7.2], [-4.72, 7.2], [-3.6, 7.2], [0.88, 7.2], [2.0, 7.2], [3.12, 7.2], [4.24, 7.2], [8.72, 7.2], [9.84, 7.2], [12.08, 7.2], [13.2, 7.2], [14.32, 7.2], [15.44, 7.2], [16.56, 7.2], [17.68, 7.2], [18.8, 7.2], [-18.72, 8.12], [-17.6, 8.12], [-16.48, 8.12], [-15.36, 8.12], [-14.24, 8.12], [-13.12, 8.12], [-12.0, 8.12], [-10.88, 8.12], [-9.76, 8.12], [-8.64, 8.12], [-7.52, 8.12], [-6.4, 8.12], [-5.28, 8.12], [0.32, 8.12], [1.44, 8.12], [2.56, 8.12], [3.68, 8.12], [4.8, 8.12], [5.92, 8.12], [9.28, 8.12], [10.4, 8.12], [11.52, 8.12], [12.64, 8.12], [13.76, 8.12], [14.88, 8.12], [16.0, 8.12], [17.12, 8.12], [18.24, 8.12], [-18.16, 9.04], [-17.04, 9.04], [-15.92, 9.04], [-14.8, 9.04], [-13.68, 9.04], [-12.56, 9.04], [-11.44, 9.04], [-10.32, 9.04], [-9.2, 9.04], [-8.08, 9.04], [-6.96, 9.04], [-5.84, 9.04], [0.88, 9.04], [2.0, 9.04], [3.12, 9.04], [4.24, 9.04], [5.36, 9.04], [9.84, 9.04], [10.96, 9.04], [12.08, 9.04], [13.2, 9.04], [14.32, 9.04], [15.44, 9.04], [16.56, 9.04], [17.68, 9.04], [-17.6, 9.96], [-16.48, 9.96], [-15.36, 9.96], [-14.24, 9.96], [-13.12, 9.96], [-12.0, 9.96], [-10.88, 9.96], [-9.76, 9.96], [-8.64, 9.96], [-7.52, 9.96], [-6.4, 9.96], [1.44, 9.96], [2.56, 9.96], [3.68, 9.96], [4.8, 9.96], [5.92, 9.96], [11.52, 9.96], [12.64, 9.96], [13.76, 9.96], [14.88, 9.96], [16.0, 9.96], [17.12, 9.96], [-17.04, 10.88], [-15.92, 10.88], [-14.8, 10.88], [-13.68, 10.88], [-12.56, 10.88], [-11.44, 10.88], [-10.32, 10.88], [-9.2, 10.88], [2.0, 10.88], [3.12, 10.88], [4.24, 10.88], [5.36, 10.88], [12.08, 10.88], [13.2, 10.88], [14.32, 10.88], [15.44, 10.88], [16.56, 10.88], [-16.48, 11.8], [-15.36, 11.8], [-14.24, 11.8], [-13.12, 11.8], [1.44, 11.8], [2.56, 11.8], [3.68, 11.8], [4.8, 11.8], [9.28, 11.8], [12.64, 11.8], [13.76, 11.8], [14.88, 11.8], [16.0, 11.8], [-15.92, 12.72], [3.12, 12.72], [4.24, 12.72], [5.36, 12.72], [8.72, 12.72], [9.84, 12.72], [13.2, 12.72], [14.32, 12.72], [15.44, 12.72], [-3.04, 13.64], [-1.92, 13.64], [3.68, 13.64], [4.8, 13.64], [5.92, 13.64], [7.04, 13.64], [8.16, 13.64], [9.28, 13.64], [13.76, 13.64], [14.88, 13.64], [-3.6, 14.56], [-2.48, 14.56], [3.12, 14.56], [4.24, 14.56], [5.36, 14.56], [6.48, 14.56], [7.6, 14.56], [8.72, 14.56], [14.32, 14.56], [-4.16, 15.48], [-3.04, 15.48], [3.68, 15.48], [4.8, 15.48], [7.04, 15.48], [8.16, 15.48], [9.28, 15.48], [10.4, 15.48], [11.52, 15.48], [12.64, 15.48], [-11.44, 16.4], [-10.32, 16.4], [-9.2, 16.4], [-8.08, 16.4], [-3.6, 16.4], [-2.48, 16.4], [3.12, 16.4], [7.6, 16.4], [8.72, 16.4], [9.84, 16.4], [10.96, 16.4], [12.08, 16.4], [-10.88, 17.32], [-9.76, 17.32], [-8.64, 17.32], [-7.52, 17.32], [-3.04, 17.32], [2.56, 17.32], [7.04, 17.32], [8.16, 17.32], [9.28, 17.32], [10.4, 17.32], [-9.2, 18.24], [-8.08, 18.24], [-6.96, 18.24], [-5.84, 18.24], [-4.72, 18.24], [-3.6, 18.24], [2.0, 18.24], [3.12, 18.24], [4.24, 18.24], [5.36, 18.24], [6.48, 18.24], [7.6, 18.24], [8.72, 18.24], [-7.52, 19.16], [-6.4, 19.16], [-5.28, 19.16], [-4.16, 19.16], [1.44, 19.16], [2.56, 19.16], [3.68, 19.16], [4.8, 19.16], [5.92, 19.16], [7.04, 19.16], [-4.72, 20.08], [-3.6, 20.08], [2.0, 20.08], [3.12, 20.08], [4.24, 20.08]];
 
-        const sharedGeo = new THREE.PlaneGeometry(1.62, 1.44);
+        const sharedGeo = new THREE.PlaneGeometry(2.05, 1.68);
         const hues = [0xa3c993, 0xb8d4a8, 0x8fb87f, 0x97bf87];
         const sharedTexs = [];
         const sharedMats = [];
@@ -4798,6 +4802,8 @@
 
       this._southForestColliders = zoneColliders;
       this._southForestObstacles = zoneObstacles;
+      if (typeof this._buildBakedMapProps === "function") this._buildBakedMapProps("southForest");
+      if (typeof this._restoreMapEditorZone === "function") this._restoreMapEditorZone("southForest");
     },
 
     _updateSouthForestMotes(now, dt) {
@@ -4838,16 +4844,17 @@
         this._prevZoneName = nameEl ? nameEl.textContent : "Pueblo Paleta";
         if (nameEl) nameEl.textContent = "Bosque Asuris";
         if (descEl) descEl.textContent = "Nueva Zona: Bosque Asuris · Pokémon salvajes recorren el bosque · Camina al norte para volver";
-        this.playerPos.set(0, 0, -12.4);
+        this.playerPos.set(0, 0, -(this._getZoneCircleRadius("southForest") - 2.8));
         this.playerDir = 0;
         this.setCameraFreeLook(false);
       } else {
         if (nameEl && this._prevZoneName) nameEl.textContent = this._prevZoneName;
         if (descEl) descEl.textContent = "Santuario Pueblo Paleta · Tus Pokémon capturados pasean libres aquí · Camina al sur al Bosque Asuris";
-        this.playerPos.set(2.0, 0, 12.6);
+        this.playerPos.set(2.0, 0, this._getZoneCircleRadius("exterior") - 2.6);
         this.playerDir = 2;
         this.setCameraFreeLook(false);
       }
+      this._applyZoneBgColor(active ? "southForest" : "exterior");
       this._resetZonePapercraft(active ? "southForest" : "exterior");
       if (this.companion && this.companion.pos) {
         this.companion.pos.set(this.playerPos.x - 1.1, 0, this.playerPos.z + (active ? -0.9 : 0.9));
@@ -5747,7 +5754,7 @@
 
       // 3. Poste de Entrenamiento + Aro para Voladores en Pixel 2.5D (12.6, 10.2)
       const trainGroup = new THREE.Group();
-      trainGroup.position.set(12.6, 0, 10.2);
+      trainGroup.position.set(10.8, 0, 8.6);
       const dummyPivot = new THREE.Group();
       const trainSprite = new THREE.Mesh(
         new THREE.PlaneGeometry(2.1, 2.1),
@@ -5761,8 +5768,8 @@
       dummyPivot.add(trainSprite);
       trainGroup.add(dummyPivot);
       targetGroup.add(trainGroup);
-      this.obstacles.push({ x: 12.6, z: 10.2, r: 0.55 });
-      this.polyColliders.push({ assetId: "sanctuary_training", template: "PRISM", omegaMove: [mkBox(12.15, 13.05, 9.75, 10.65)] });
+      this.obstacles.push({ x: 10.8, z: 8.6, r: 0.55 });
+      this.polyColliders.push({ assetId: "sanctuary_training", template: "PRISM", omegaMove: [mkBox(10.35, 11.25, 8.15, 9.05)] });
 
       // 4. Pelota de Juego en Pixel 2.5D (9.4, 9.2)
       const ballMesh = new THREE.Mesh(
@@ -5789,7 +5796,7 @@
       this.palletSanctuaryHub = {
         picnic: { x: 7.4, z: 6.4 },
         campfire: { x: 7.4, z: 11.4, flameMesh, light: campLight, seats: [{ x: 6.25, z: 11.4 }, { x: 8.55, z: 11.4 }] },
-        training: { x: 12.6, z: 10.2, dummyPivot, shakeTimer: 0 }
+        training: { x: 10.8, z: 8.6, dummyPivot, shakeTimer: 0 }
       };
 
       if (typeof document !== "undefined") {
@@ -5919,8 +5926,19 @@
           ball.y = 0.36;
           ball.vy = Math.abs(ball.vy) > 0.7 ? -ball.vy * 0.52 : 0;
         }
-        if (ball.x < 5.6 || ball.x > 14.0) { ball.vx = -ball.vx * 0.7; ball.x = Math.max(5.6, Math.min(14.0, ball.x)); }
-        if (ball.z < 4.9 || ball.z > 12.6) { ball.vz = -ball.vz * 0.7; ball.z = Math.max(4.9, Math.min(12.6, ball.z)); }
+        const maxBallR = (this._getZoneCircleRadius ? this._getZoneCircleRadius("exterior") : 16.0) - 1.2;
+        const br = Math.hypot(ball.x, ball.z);
+        if (br > maxBallR && br > 0.001) {
+          const nx = ball.x / br, nz = ball.z / br;
+          ball.x = nx * maxBallR;
+          ball.z = nz * maxBallR;
+          const vn = ball.vx * nx + ball.vz * nz;
+          if (vn > 0) {
+            ball.vx -= 1.8 * vn * nx;
+            ball.vz -= 1.8 * vn * nz;
+          }
+          if (ball.y <= 0.40) ball.vy = Math.max(ball.vy, 1.8);
+        }
         if (ball.mesh) {
           ball.mesh.position.set(ball.x, ball.y, ball.z);
           ball.mesh.rotation.z -= ball.vx * dt * 1.8;
@@ -5938,9 +5956,9 @@
       const assets = global.PG1_FARM_DAWN_ASSETS || {};
       this.interactiveChests = [];
       const specs = [
-        { x: 14.95, z: -8.35, reward: { poke: 3 }, label: "+3 Poké Balls" },
-        { x: -12.2, z: -8.6, reward: { razz: 2 }, label: "+2 Bayas" },
-        { x: 11.2, z: 8.2, reward: { lure: 1 }, label: "+1 Señuelo" }
+        { x: 12.4, z: -6.4, reward: { poke: 3 }, label: "+3 Poké Balls" },
+        { x: -11.4, z: -7.8, reward: { razz: 2 }, label: "+2 Bayas" },
+        { x: 10.2, z: 7.4, reward: { lure: 1 }, label: "+1 Señuelo" }
       ];
       specs.forEach((sp, idx) => {
         const mesh = this._addProp(targetGroup, "chest", sp.x, sp.z, 1.45, 1.45, { radius: 0.65, tilt: -0.22 });
@@ -6240,7 +6258,8 @@
       scene.add(this.dirLight);
       scene.add(this.dirLight.target);
 
-      const skyCol = zone.isDistortion ? 0x0f0728 : pal.sky;
+      const extR = this._getZoneCircleRadius("exterior");
+      const skyCol = zone.isDistortion ? 0x0f0728 : this._getZoneDarkBgColor("exterior");
       this._sceneRef = scene;
       this._outsideSkyColor = skyCol;
       scene.background = new THREE.Color(skyCol);
@@ -6248,50 +6267,29 @@
 
       const assets = global.PG1_FARM_DAWN_ASSETS || {};
 
-      // 360° Seamless Parallax Atmospheric Horizon
-      if (assets.parallax_horizon) {
-        const horTex = this._loadB64Tex("parallax_horizon_360", assets.parallax_horizon, true);
-        horTex.wrapS = THREE.RepeatWrapping;
-        horTex.wrapT = THREE.ClampToEdgeWrapping;
-        horTex.repeat.set(3, 1);
-        const skyCyl = new THREE.Mesh(
-          new THREE.CylinderGeometry(48, 48, 26, 36, 1, true),
-          new THREE.MeshBasicMaterial({ map: horTex, side: THREE.BackSide, fog: false })
-        );
-        skyCyl.position.set(0, 8.0, 0);
-        this.exteriorGroup.add(skyCyl);
-        this.parallaxHorizon = { mesh: skyCyl, tex: horTex };
-      }
-
-      // Extended outer meadow (110x110) so zero void is ever visible at map edges!
-      let outerTex = null;
-      if (!zone.isDistortion && zone.id !== "mtmoon" && (assets.lake_meadow_ground || assets.tile_grass)) {
-        outerTex = this._loadB64Tex("outer_meadow_tile", assets.lake_meadow_ground || assets.tile_grass, false);
-        outerTex.wrapS = THREE.RepeatWrapping;
-        outerTex.wrapT = THREE.RepeatWrapping;
-        if (outerTex.repeat) outerTex.repeat.set(16, 16);
-      }
-      const outerFloorMat = new THREE.MeshStandardMaterial({
-        map: outerTex || null,
-        color: outerTex ? 0x98c47a : (zone.isDistortion ? 0x2e1065 : (zone.id === "mtmoon" ? 0x4b5563 : 0x6ab547)),
-        roughness: 0.98, metalness: 0.0
-      });
-      if (!zone.isDistortion) this._applyWetGroundShader(outerFloorMat, { curved: false });
-      const outerFloor = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), outerFloorMat);
-      outerFloor.rotation.x = -Math.PI / 2;
-      outerFloor.position.y = -0.02;
-      this.exteriorGroup.add(outerFloor);
-
       const groundTex = this.createFarmGroundTexture(zone, pal, rand);
+      if (groundTex) {
+        groundTex.wrapS = THREE.RepeatWrapping;
+        groundTex.wrapT = THREE.RepeatWrapping;
+      }
       const floorMat = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.96, metalness: 0.0 });
       if (!zone.isDistortion) this._applyWetGroundShader(floorMat, { curved: false });
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(76, 76), floorMat);
+      const floorGeo = new THREE.CircleGeometry(extR + 0.16, 64);
+      const flPos = floorGeo.attributes && floorGeo.attributes.position;
+      const flUv = floorGeo.attributes && floorGeo.attributes.uv;
+      if (flPos && flUv) {
+        for (let vi = 0; vi < flPos.count; vi++) {
+          flUv.setXY(vi, (flPos.getX(vi) / 14.0) + 0.5, (flPos.getY(vi) / 14.0) + 0.5);
+        }
+        flUv.needsUpdate = true;
+      }
+      const floor = new THREE.Mesh(floorGeo, floorMat);
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       this.exteriorGroup.add(floor);
-      this._buildCircularDioramaStage(this.exteriorGroup, "exterior", this._getZoneCircleRadius("exterior"), { addPerimeterTrees: true });
+      this._buildCircularDioramaStage(this.exteriorGroup, "exterior", extR, { addPerimeterTrees: true });
 
-      // Nano Banana Pueblo Paleta Ground Map (caminos, césped en arbustos, ladrillos grises en casa, piedras/ramas/enredaderas en lago y puente)
+      // Nano Banana Pueblo Paleta Ground Map (clipped to extR + 0.16 without changing position, scale, or UV)
       if (!zone.isDistortion && zone.id !== "mtmoon" && assets.pallet_ground_map) {
         const palletMapTex = this._loadB64Tex("pallet_ground_map", assets.pallet_ground_map, true);
         palletMapTex.generateMipmaps = false;
@@ -6303,7 +6301,7 @@
           roughness: 0.96,
           metalness: 0.0
         });
-        this._applyWetGroundShader(palletMat, { curved: false });
+        this._applyWetGroundShader(palletMat, { curved: false, clipCircleRadius: extR + 0.16 });
         const palletFloor = new THREE.Mesh(
           new THREE.PlaneGeometry(44, 44),
           palletMat
@@ -6326,7 +6324,7 @@
         [-6.8, -4.5, 1.35, 9.5],
         [-1.0, -4.5, 1.25, 9.0],
         [ 5.6, -3.5, 1.35, 9.5],
-        [15.6, -4.8, 1.20, 8.5],
+        [12.8, -4.6, 1.20, 8.5],
         [-0.2,  6.8, 1.15, 8.5]
       ].forEach(([lx, lz, lint, ldist]) => {
         this._addProp(this.exteriorGroup, "lantern", lx, lz, 1.55, 3.45, { radius: 0.45, tilt: -0.2 });
@@ -6334,20 +6332,20 @@
       });
       this._addLanternGlow(this.exteriorGroup, scene, -4.4, -4.4, 0xffaa44, 1.15, 8.5);
 
-      [-12, -8, -4, 6, 10, 14].forEach(fx => {
-        this._addProp(this.exteriorGroup, "fence_h", fx, -14.5, 3.8, 1.35, { radius: 1.1 });
-        if (Math.abs(fx - 2.0) >= 3.2) this._addProp(this.exteriorGroup, "fence_h", fx, 14.5, 3.8, 1.35, { radius: 1.1 });
+      [-4.2, 6.2].forEach(fx => {
+        this._addProp(this.exteriorGroup, "fence_h", fx, -12.4, 3.4, 1.25, { radius: 1.0 });
+        this._addProp(this.exteriorGroup, "fence_h", fx, 12.4, 3.4, 1.25, { radius: 1.0 });
       });
-      this._addProp(this.exteriorGroup, "fence_h", 8.2, -1.6, 3.6, 1.3, { radius: 1.0 });
-      this._addProp(this.exteriorGroup, "fence_h", 11.8, -1.6, 3.6, 1.3, { radius: 1.0 });
-      this._addProp(this.exteriorGroup, "fence_turn", 14.2, -1.2, 2.8, 2.8, { radius: 1.0 });
-      this._addProp(this.exteriorGroup, "fence_h", -8.2, 5.8, 3.6, 1.3, { radius: 1.0 });
-      this._addProp(this.exteriorGroup, "fence_h", -11.8, 5.8, 3.6, 1.3, { radius: 1.0 });
+      this._addProp(this.exteriorGroup, "fence_h", 7.8, -1.6, 3.3, 1.25, { radius: 0.95 });
+      this._addProp(this.exteriorGroup, "fence_h", 11.0, -1.6, 3.3, 1.25, { radius: 0.95 });
+      this._addProp(this.exteriorGroup, "fence_turn", 12.6, -1.2, 2.4, 2.4, { radius: 0.95 });
+      this._addProp(this.exteriorGroup, "fence_h", -7.8, 5.6, 3.3, 1.25, { radius: 0.95 });
+      this._addProp(this.exteriorGroup, "fence_h", -10.8, 5.6, 3.3, 1.25, { radius: 0.95 });
 
       // Perimeter trees for Pueblo Paleta are placed densely along the circular green rim in _buildCircularDioramaStage.
-      this._addProp(this.exteriorGroup, "tree", 9.6, -11.2, 4.6, 5.6, { radius: 1.2, tilt: -0.2 });
-      // Small Lake on the right side framed by stones, branches, and vines
-      this._buildLakeAndReflections(this.exteriorGroup, 10.7, -6.8, 6.8, 5.4);
+      this._addProp(this.exteriorGroup, "tree", 7.6, -10.8, 4.4, 5.4, { radius: 1.15, tilt: -0.2 });
+      // Small Lake on the right side well inside R = 16.0 (never clipped by the green rim)
+      this._buildLakeAndReflections(this.exteriorGroup, 9.2, -6.2, 5.6, 4.4);
       this._addInteractiveChests(this.exteriorGroup);
       this._buildPalletSanctuaryHub(this.exteriorGroup, scene);
       // Pure 2.5D mode (3D hay cart/crates disabled)
@@ -6356,8 +6354,8 @@
 
       const rockKeys = ["rock1", "rock2", "rock3"];
       const fixedRocks = [
-        [6.8, -10.8], [15.4, -9.8], [15.6, -3.2], [7.2, -2.6],
-        [-14.2, 7.2], [14.2, 6.8], [-12.6, 12.6], [12.8, 12.6]
+        [6.4, -10.2], [12.4, -3.0], [6.8, -2.6],
+        [-11.8, 4.6], [11.6, 4.8], [-9.6, 9.6], [9.6, 10.2]
       ];
       fixedRocks.forEach(([rx, rz], i) => {
         if (this.obstacles.some(o => Math.hypot(o.x - rx, o.z - rz) < 2.1)) return;
@@ -6371,10 +6369,10 @@
         const isSheet = !!assets.clumped_tall_grass_anim;
         const palletTuftCoords = [];
         for (let row = 0; row < 4; row++) {
-          for (let col = 0; col < 11; col++) {
+          for (let col = 0; col < 10; col++) {
             palletTuftCoords.push([
-              Number((-11.8 + col * 0.60).toFixed(2)),
-              Number((7.9 + row * 0.70).toFixed(2))
+              Number((-10.2 + col * 0.56).toFixed(2)),
+              Number((7.2 + row * 0.68).toFixed(2))
             ]);
           }
         }
@@ -6412,13 +6410,13 @@
       const bushKeys = ["bush_red", "bush_pink", "bush_yel", "bush_group"];
       const palletBorderBushes = [
         // Orilla superior (4)
-        [-11.2, 7.1], [-9.2, 7.1], [-7.2, 7.1], [-5.4, 7.1],
+        [-9.8, 6.5], [-8.0, 6.5], [-6.2, 6.5], [-4.6, 6.5],
         // Orilla derecha (3)
-        [-4.8, 8.1], [-4.8, 9.3], [-4.8, 10.5],
+        [-4.1, 7.5], [-4.1, 8.7], [-4.1, 9.7],
         // Orilla inferior (4)
-        [-6.0, 11.1], [-8.0, 11.1], [-10.0, 11.1], [-11.8, 11.0],
+        [-5.2, 10.2], [-7.0, 10.2], [-8.8, 10.2], [-10.2, 10.1],
         // Orilla izquierda (3)
-        [-12.6, 9.9], [-12.6, 8.7], [-12.4, 7.6]
+        [-10.8, 9.1], [-10.8, 8.0], [-10.6, 7.0]
       ];
       palletBorderBushes.forEach(([jx, jz], idx) => {
         const bk = bushKeys[idx % bushKeys.length];
@@ -6510,6 +6508,8 @@
 
       const descEl = document.getElementById("hudZoneDesc");
       if (descEl) descEl.textContent = "Santuario Pueblo Paleta · Tus Pokémon capturados pasean libres aquí · Camina al sur al Bosque Asuris";
+      if (typeof this._buildBakedMapProps === "function") this._buildBakedMapProps("exterior");
+      if (typeof this._restoreMapEditorZone === "function") this._restoreMapEditorZone("exterior");
     },
 
     _getPlaceholderTex() {
@@ -6717,10 +6717,22 @@
       if (!worldGroup || !this.playerPos) return;
       this.exitBattle(worldGroup);
 
+      const curZone = this.northLakeActive ? "northLake" : (this.southForestActive ? "southForest" : "exterior");
+      this._preBattlePos = { x: this.playerPos.x, y: this.playerPos.y || 0, z: this.playerPos.z, zone: curZone };
+
       const stageGroup = new THREE.Group();
-      const cx = Math.max(-10, Math.min(10, this.playerPos.x));
-      const cz = Math.max(-10, Math.min(10, this.playerPos.z));
+      const zRad = this._getZoneCircleRadius ? this._getZoneCircleRadius() : 15.8;
+      // Keep the fixed exploration camera angle (yaw = 0) so all 2.5D sprites stay properly oriented,
+      // while clamping (cx, cz) safely inside the zone so the enemy always has lush terrain/trees behind it.
+      const cxMin = Math.min(-0.5, -(zRad - 12.2));
+      const cxMax = Math.max(0.5, zRad - 12.8);
+      const czMin = Math.min(-0.5, -(zRad - 12.5));
+      const czMax = Math.max(1.0, zRad - 9.0);
+      let cx = Math.max(cxMin, Math.min(cxMax, this.playerPos.x));
+      let cz = Math.max(czMin, Math.min(czMax, this.playerPos.z));
+      const yaw = 0;
       stageGroup.position.set(cx, 0, cz);
+      stageGroup.rotation.y = 0;
 
       // Biome ground circles added SEPARATELY on stageGroup so they stay fixed on the ground during attacks!
       const allyCircle = this._makeBiomeCircle(biomeInfo);
@@ -6761,13 +6773,14 @@
       const battleStageLight = new THREE.PointLight(0xfff4d6, 1.25, 22);
       battleStageLight.position.set(0.2, 5.2, 2.5);
       stageGroup.add(battleStageLight);
+      const pxW = cx - 4.75, pzW = cz + 0.55;
       if (this.playerMesh) {
         this.playerMesh.scale.set(1, 1, 1);
         this.playerMesh.rotation.set(-0.18, 0, 0);
-        this.playerMesh.position.set(cx - 4.75, 1.18, cz + 0.55);
+        this.playerMesh.position.set(pxW, 1.18, pzW);
         this.playerMesh.scale.set(1.16, 1.16, 1.16);
         this.playerMesh.rotation.z = 0;
-        if (this.playerShadow) this.playerShadow.position.set(cx - 4.75, 0.03, cz + 0.55);
+        if (this.playerShadow) this.playerShadow.position.set(pxW, 0.03, pzW);
         const isLucasChar = this._latestCtx && this._latestCtx.state && this._latestCtx.state.characterId === "lucas";
         if (isLucasChar && this._lucasBattleTex) {
           this.playerMesh.material.map = this._lucasBattleTex;
@@ -6786,22 +6799,23 @@
 
       // Hide any bushes/trees/grass tufts blocking Dawn, ally/enemy Pokémon, or the full camera corridor during battle
       const hiddenItems = [];
-      const pxW = cx - 4.75, pzW = cz + 0.55;
       const axW = cx - 2.50, azW = cz + 0.15;
       const exW = cx + 4.75, ezW = cz - 1.45;
-      const isBlocking = (px, pz, r = 0) => {
+      const isBlocking = (px, pz, r = 0, isOuter = false) => {
+        // Keep north/background outer border trees visible behind the enemy
+        if (isOuter && pz <= cz - 1.5) return false;
         if (Math.hypot(px - pxW, pz - pzW) < 3.2 + r) return true;
         if (Math.hypot(px - axW, pz - azW) < 3.2 + r) return true;
-        if (Math.hypot(px - exW, pz - ezW) < 3.6 + r) return true;
-        // Full corridor from battle stage up to camera (cx - 3.6, cz + 14.2)
-        if (px > cx - 8.2 - r && px < exW + 3.0 + r && pz > ezW - 2.0 - r && pz < cz + 14.8 + r) return true;
+        if (Math.hypot(px - exW, pz - ezW) < 3.4 + r) return true;
+        // Clear full frontal corridor from battle stage up to camera (cx - 3.6, cz + 14.2)
+        if (px > cx - 8.2 - r && px < exW + 3.0 + r && pz > ezW - 1.0 - r && pz < cz + 14.8 + r) return true;
         return false;
       };
       if (Array.isArray(this.envProps)) {
         for (let i = 0; i < this.envProps.length; i++) {
           const ep = this.envProps[i];
           if (!ep || ep.isHouse || !ep.mesh) continue;
-          if (isBlocking(ep.x, ep.z, (ep.w || 1) * 0.25)) {
+          if (isBlocking(ep.x, ep.z, (ep.w || 1) * 0.25, !!ep.isOuterBorder)) {
             if (ep.mesh.visible) { ep.mesh.visible = false; hiddenItems.push(ep.mesh); }
             if (ep.shMesh && ep.shMesh.visible) { ep.shMesh.visible = false; hiddenItems.push(ep.shMesh); }
           }
@@ -6828,7 +6842,7 @@
       });
 
       this.battleState = {
-        active: true, stageGroup, cx, cz, allyObj, enemyObj, allyAnim: null, enemyAnim: null, hiddenItems,
+        active: true, stageGroup, cx, cz, yaw: 0, cosY: 1, sinY: 0, allyObj, enemyObj, allyAnim: null, enemyAnim: null, hiddenItems,
         lucasBattleAnim: {
           phase: "idle",
           idleFrames: [0, 1, 2, 3, 4, 3, 2, 1],
@@ -6929,6 +6943,14 @@
       }
       this.battleState = null;
 
+      const curZoneExit = this.northLakeActive ? "northLake" : (this.southForestActive ? "southForest" : "exterior");
+      if (this._preBattlePos && this._preBattlePos.zone === curZoneExit && this.playerPos) {
+        this.playerPos.x = this._preBattlePos.x;
+        this.playerPos.y = this._preBattlePos.y;
+        this.playerPos.z = this._preBattlePos.z;
+      }
+      this._preBattlePos = null;
+
       if (this.playerMesh) {
         const idleOrWalk = this._dawnIdleTex || this._dawnWalkTex;
         if (idleOrWalk) {
@@ -6937,7 +6959,7 @@
           this._lastKey = "";
         }
         this.playerMesh.scale.set(0.95, 1, 1);
-        this.playerMesh.rotation.z = 0;
+        this.playerMesh.rotation.set(-0.18, 0, 0);
         if (this.playerPos) {
           this.playerMesh.position.set(this.playerPos.x, (this.playerPos.y || 0) + 1.12, this.playerPos.z);
           if (this.playerShadow) this.playerShadow.position.set(this.playerPos.x, (this.playerPos.y || 0) + 0.03, this.playerPos.z);
@@ -7168,34 +7190,51 @@
       if (this._teleTrans && this._teleTrans.active) {
         const tt = this._teleTrans;
         tt.p = Math.min(1.0, tt.p + dt / tt.dur);
-        if (tt.p < 0.44) {
-          const kLift = tt.p / 0.44;
-          const easeLift = 1 - Math.pow(1 - kLift, 2);
-          this.playerPos.y = easeLift * 5.2;
-        } else {
-          if (!tt.swapped) {
+        const wg = this.worldGroupRef;
+        if (tt.p < 0.22) {
+          // 1. Flatten entire world disc (props, trees, house, player)
+          const kFlat = tt.p / 0.22;
+          const easeFlat = kFlat * kFlat * (3 - 2 * kFlat);
+          if (wg) {
+            wg.scale.set(1, Math.max(0.05, 1 - easeFlat * 0.95), 1);
+            wg.rotation.set(0, 0, 0);
+            wg.position.set(0, 0, 0);
+          }
+        } else if (tt.p < 0.78) {
+          // 2. Coin-flip 360-degree spin + swap zone at mid-flip
+          const spinT = (tt.p - 0.22) / 0.56;
+          if (spinT >= 0.5 && !tt.swapped) {
             tt.swapped = true;
             if (tt.targetZone === "northLake") this._setNorthLakeActive(true, tt.state);
             else if (tt.targetZone === "southForest") this._setSouthForestActive(true, tt.state);
             else if (tt.targetZone === "exteriorFromNorth") this._setNorthLakeActive(false, tt.state);
             else if (tt.targetZone === "exteriorFromSouth") this._setSouthForestActive(false, tt.state);
-            this.playerPos.y = 5.4;
           }
-          const kDrop = (tt.p - 0.44) / 0.56;
-          const easeDrop = 1 - Math.pow(1 - kDrop, 3);
-          this.playerPos.y = (1 - easeDrop) * 5.4;
-        }
-        if (tt.group) {
-          tt.group.position.set(this.playerPos.x, this.playerPos.y, this.playerPos.z);
-          if (tt.ringMesh) tt.ringMesh.rotation.z = now * 0.008;
-          if (tt.guideMesh) tt.guideMesh.position.y = 1.65 + Math.sin(now * 0.01) * 0.16;
+          if (wg) {
+            wg.scale.set(1, 0.05, 1);
+            wg.position.set(0, Math.sin(spinT * Math.PI) * 6.5, 0);
+            wg.rotation.set(spinT * Math.PI * 2, Math.sin(spinT * Math.PI) * 0.35, 0);
+          }
+        } else {
+          // 3. Land flat & pop-up new zone back to 2.5D
+          const popT = (tt.p - 0.78) / 0.22;
+          const easePop = 1 - Math.pow(1 - popT, 3);
+          if (wg) {
+            wg.rotation.set(0, 0, 0);
+            wg.position.set(0, 0, 0);
+            wg.scale.set(1, 0.05 + easePop * 0.95, 1);
+          }
         }
         if (this.playerMesh) {
-          this.playerMesh.position.set(this.playerPos.x, this.playerPos.y + 1.12, this.playerPos.z);
+          this.playerMesh.position.set(this.playerPos.x, 1.12, this.playerPos.z);
         }
         if (tt.p >= 1.0) {
           this.playerPos.y = 0;
-          if (tt.group && tt.group.parent) tt.group.parent.remove(tt.group);
+          if (wg) {
+            wg.scale.set(1, 1, 1);
+            wg.rotation.set(0, 0, 0);
+            wg.position.set(0, 0, 0);
+          }
           tt.active = false;
           this._teleTrans = null;
         }
@@ -7236,10 +7275,11 @@
             const rz = -dx * sy + dz * cy;
             dx = rx; dz = rz;
           }
-          const minXLim = this.northLakeActive ? -12.6 : (this.southForestActive ? -15.0 : -15.5);
-          const maxXLim = this.northLakeActive ?  12.6 : (this.southForestActive ?  15.0 :  15.5);
-          const minZLim = this.northLakeActive ? -1.60 : (this.southForestActive ? -14.2 : -14.6);
-          const maxZLim = this.northLakeActive ?  11.4 : (this.southForestActive ?  14.2 :  14.5);
+          const curZoneR = this._getZoneCircleRadius();
+          const minXLim = -(curZoneR - 0.5);
+          const maxXLim =  (curZoneR - 0.5);
+          const minZLim = this.northLakeActive ? -1.60 : -(curZoneR - 0.8);
+          const maxZLim = curZoneR - 0.8;
           const nx = Math.max(minXLim, Math.min(maxXLim, this.playerPos.x + dx * speed));
           const nz = Math.max(minZLim, Math.min(maxZLim, this.playerPos.z + dz * speed));
 
@@ -7277,13 +7317,16 @@
         if (this._zoneTransitionCd > 0) this._zoneTransitionCd = Math.max(0, this._zoneTransitionCd - dt);
         const hs = this.houseState;
         if (this._zoneTransitionCd <= 0 && (!hs || hs.floor === 0) && !(this._teleTrans && this._teleTrans.active)) {
-          if (!this.northLakeActive && !this.southForestActive && Math.abs(this.playerPos.x - 2.0) <= 2.8 && this.playerPos.z <= -13.9 && dz < -0.1) {
+          const extR = this._getZoneCircleRadius("exterior");
+          const nlR = this._getZoneCircleRadius("northLake");
+          const sfR = this._getZoneCircleRadius("southForest");
+          if (!this.northLakeActive && !this.southForestActive && Math.abs(this.playerPos.x - 2.0) <= 2.8 && this.playerPos.z <= -(extR - 1.6) && dz < -0.1) {
             this._startTelekinesisTransition("northLake", state);
-          } else if (this.northLakeActive && Math.abs(this.playerPos.x) <= 2.8 && this.playerPos.z >= 10.6 && dz > 0.1) {
+          } else if (this.northLakeActive && Math.abs(this.playerPos.x) <= 2.8 && this.playerPos.z >= (nlR - 1.6) && dz > 0.1) {
             this._startTelekinesisTransition("exteriorFromNorth", state);
-          } else if (!this.northLakeActive && !this.southForestActive && Math.abs(this.playerPos.x - 2.0) <= 2.8 && this.playerPos.z >= 13.9 && dz > 0.1) {
+          } else if (!this.northLakeActive && !this.southForestActive && Math.abs(this.playerPos.x - 2.0) <= 2.8 && this.playerPos.z >= (extR - 1.6) && dz > 0.1) {
             this._startTelekinesisTransition("southForest", state);
-          } else if (this.southForestActive && Math.abs(this.playerPos.x) <= 2.8 && this.playerPos.z <= -13.6 && dz < -0.1) {
+          } else if (this.southForestActive && Math.abs(this.playerPos.x) <= 2.8 && this.playerPos.z <= -(sfR - 1.6) && dz < -0.1) {
             this._startTelekinesisTransition("exteriorFromSouth", state);
           }
         }
@@ -7942,8 +7985,8 @@
         if (this._teleTrans && this._teleTrans.active) {
           const tp = this._teleTrans.p;
           const arc = Math.sin(tp * Math.PI);
-          wantPos = new THREE.Vector3(this.playerPos.x * 0.45, 13.5 + arc * 10.5, this.playerPos.z * 0.45 + 16.5 + arc * 12.0);
-          wantLook = new THREE.Vector3(this.playerPos.x * 0.5, 0.8 + this.playerPos.y * 0.4, this.playerPos.z * 0.5);
+          wantPos = new THREE.Vector3(0, 21.0 + arc * 8.0, 31.0 + arc * 10.0);
+          wantLook = new THREE.Vector3(0, arc * 1.5, 0);
         } else if (this._buildingCamOverride) {
           const bco = this._buildingCamOverride;
           wantPos = new THREE.Vector3(bco.position.x, bco.position.y, bco.position.z);
@@ -7954,8 +7997,8 @@
           }
         } else if (this.battleState && this.battleState.active) {
           const bs = this.battleState;
-          wantPos = new THREE.Vector3(bs.cx - 3.6, 7.6, bs.cz + 14.2);
-          wantLook = new THREE.Vector3(bs.cx + 0.45, 0.55, bs.cz - 0.7);
+          wantPos = new THREE.Vector3(bs.cx - 2.6, 9.4, bs.cz + 12.2);
+          wantLook = new THREE.Vector3(bs.cx + 0.45, 0.45, bs.cz - 0.7);
         } else if (this.houseState && (this.houseState.floor > 0 || this.houseState.paperTrans)) {
           const hs = this.houseState;
           let zMul = 1.0;
@@ -7994,8 +8037,9 @@
             const camDist = Math.hypot(oz, Math.max(4.5, baseH));
             const halfVisH = Math.tan(((camera.fov || 44) * 0.5) * Math.PI / 180) * camDist;
             const halfVisW = halfVisH * (camera.aspect || 1.65);
-            const edgeX = this.northLakeActive ? 15.4 : 18.2;
-            const edgeZ = this.northLakeActive ? 13.4 : 17.6;
+            const curCamR = this._getZoneCircleRadius();
+            const edgeX = this.northLakeActive ? (curCamR + 2.0) : (curCamR + 2.2);
+            const edgeZ = this.northLakeActive ? curCamR : (curCamR + 1.6);
             const clampX = Math.max(0, edgeX - halfVisW);
             camTargetX = Math.max(-clampX, Math.min(clampX, camTargetX));
             const maxZ = Math.max(-6, edgeZ - halfVisH);
@@ -8051,7 +8095,7 @@
         } else if (this.houseState && this.houseState.floor > 0) {
           compEl.textContent = `CASA P${this.houseState.floor} · ${dirLabels[this.playerDir] || "SUR"}`;
         } else {
-          compEl.textContent = `MUNDO 2.5D v112q · ${dirLabels[this.playerDir] || "SUR"}`;
+          compEl.textContent = `MUNDO 2.5D ${(typeof global.__PG1_ASSET_VER__ === "string" ? global.__PG1_ASSET_VER__ : "v113i")} · ${dirLabels[this.playerDir] || "SUR"}`;
         }
       }
     }
@@ -8077,6 +8121,564 @@
       this.worldGroupRef.add(wb.group);
     }
     return wb;
+  };
+
+
+  // =========================================================================
+  // =========================================================================
+  // BAKED USER-PLACED MAP PROPS (v113n)
+  // =========================================================================
+  const PG1_BAKED_KIND_MAP = {
+    g: "grass", b: "bush", t: "tree", o: "oak", a: "arch",
+    r: "rock", l: "lantern", s: "sign", L: "log", B: "bench", p: "pebbles"
+  };
+  const PG1_BAKED_MAP_PROPS = {"exterior":"g:6.82,15.13;g:7.12,15.5;g:6.61,15.95;g:5.93,15.88;g:5.56,13.86;g:8.75,15.88;g:7.89,15.98;g:9.39,16.78;g:8.44,17.33;g:10.34,17.33;g:8.03,17.87;g:7.08,18.42;g:8.98,18.42;g:6.26,16.7;g:7.21,17.25;g:5.38,16.52;g:6.33,17.07;g:6.02,17.84;g:5.42,18.73;g:6.37,19.28;g:6.21,20.04;g:5.26,20.59;g:7.16,20.59;g:6.98,19.84;g:6.03,20.39;g:7.92,20.36;g:7.74,19.53;g:6.79,20.08;g:8.68,20.05;g:8.26,18.95;g:7.31,19.5;g:9.21,19.5;g:9.17,17.88;g:8.22,18.43;g:10.12,18.43;g:9.19,18.24;g:8.24,18.79;g:10.14,18.79;g:10.47,17.12;g:9.52,17.67;g:11.42,17.67;g:11.84,16.24;g:10.89,16.79;g:12.79,16.79;g:12.28,15.56;g:11.33,16.11;g:13.23,16.11;g:11.4,14.35;g:10.45,14.9;g:12.35,14.9;g:10.46,14.04;g:9.51,14.59;g:11.41,14.59;g:9.26,14.86;g:8.31,15.41;g:10.21,15.41;g:7.97,15.17;g:7.02,15.72;g:8.92,15.72;g:6.61,14.21;g:8.51,14.21;g:8.73,14.71;g:7.78,15.26;g:9.68,15.26;g:9.91,15.55;g:8.96,16.1;g:10.86,16.1;g:11.88,15.06;g:10.93,15.61;g:12.83,15.61;g:12.89,14.75;g:11.94,15.3;g:13.84,15.3;g:13.42,13.37;g:12.47,13.92;g:14.37,13.92;g:13.77,12.41;g:12.82,12.96;g:14.72,12.96;g:13.87,13.21;g:12.92,13.76;g:14.82,13.76;g:13.7,13.01;g:12.75,13.56;g:14.65,13.56;g:13.27,11.36;g:12.32,11.91;g:14.22,11.91;g:12.3,11.72;g:13.25,12.27;g:11.75,13.05;g:11.43,13.62;g:12.23,13.28;g:11.28,13.83;g:13.18,13.83;g:13.66,13.54;g:12.71,14.09;g:14.61,14.09;g:14.11,12.16;g:13.16,12.71;g:15.06,12.71;g:14.4,10.59;g:15.35,11.14;g:15,9.94;g:14.05,10.49;g:15.95,10.49;g:14.89,9.14;g:13.94,9.69;g:15.84,9.69;g:15.15,8.89;g:14.2,9.44;g:16.1,9.44;g:15.51,10.15;g:14.56,10.7;g:16.46,10.7;g:15.8,10.4;g:14.85,10.95;g:16.75,10.95;g:16.33,9.15;g:15.38,9.7;g:17.28,9.7;g:16.39,9.61;g:15.44,10.16;g:17.34,10.16;g:16.16,11.5;g:15.21,12.05;g:17.11,12.05;g:16.61,12.56;g:15.66,13.11;g:17.51,13.07;g:16.56,13.43;g:15.61,13.98;g:17.07,13.64;g:16.72,13.83;g:15.77,14.38;g:16.95,13.79;g:16.63,14.01;g:15.68,14.56;g:16.83,13.94;g:14.97,14.38;g:14.02,14.93;g:15.92,14.93;g:13.5,15.16;g:12.55,15.71;g:14.45,15.71;g:12.78,16.37;g:11.83,16.92;g:13.73,16.92;g:12.34,17.82;g:11.39,18.37;g:12.81,17.7;g:11.36,18.44;g:10.41,18.99;g:11.88,18.34;g:10.13,18.8;g:9.18,19.35;g:10.86,18.96;g:9.39,18.93;g:8.44,19.48;g:10.25,19.3;g:8.17,19.26;g:7.22,19.81;g:9.12,19.81;g:6.92,18.3;g:5.97,18.85;g:7.87,18.85;g:5.3,13.35;g:5.31,21.19;g:6.04,21;g:6.17,20.96;g:6.86,20.75;g:5.95,21.02;g:6.64,20.82;g:5.47,19.43;g:6.42,19.98;g:17.66,7.79;g:16.71,8.34;g:18.61,8.34;g:18.33,7.29;g:17.38,7.84;g:19.28,7.84;g:18.02,8.5;g:17.07,9.05;g:18.97,9.05;g:18.32,8.79;g:17.37,9.34;g:19.27,9.34;g:19.77,6.17;g:18.82,6.72;g:20.72,6.72;g:19.93,5.22;g:18.98,5.77;g:20.88,5.77;g:17.89,4.54;g:16.94,5.09;g:18.84,5.09;g:16.98,5.34;g:16.03,5.89;g:17.93,5.89;g:16.57,5.25;g:15.62,5.8;g:17.52,5.8;g:16.12,5.55;g:15.17,6.1;g:17.07,6.1;g:16.14,7.59;g:15.19,8.14;g:17.09,8.14;g:15.91,7.41;g:14.96,7.96;g:16.86,7.96;g:15.81,6.43;g:14.86,6.98;g:16.76,6.98;g:16.6,5.22;g:15.65,5.77;g:17.55,5.77;g:13.11,6.26;g:14.06,6.81;g:18.94,10.81;g:17.99,11.36;g:18.97,10.84;g:21.13,-3.79;g:20.18,-3.24;g:21.62,-3.17;g:19.81,-3.97;g:18.86,-3.42;g:20.76,-3.42;g:19.2,-2.85;g:18.25,-2.3;g:20.15,-2.3;g:19.3,-2.15;g:18.35,-1.6;g:20.25,-1.6;g:19.79,-1.89;g:18.84,-1.34;r:6.37,-3.77;g:8.69,-17.9,1.5;g:7.74,-17.35,1.5;g:9.64,-17.35,1.5;g:13.34,-15.03,1.5;g:11.13,-11.83,1.5;g:10.18,-11.28,1.5;g:12.08,-11.28,1.5;g:15.82,-11.23,1.5;g:14.87,-10.68,1.5;g:16.77,-10.68,1.5;g:15.85,-8.17,1.5;g:14.9,-7.62,1.5;g:16.8,-7.62,1.5;g:15.25,-3.78,1.5;g:14.3,-3.23,1.5;g:16.2,-3.23,1.5;b:11.96,-10.34,1.5;b:11.01,-9.79,1.5;b:12.91,-9.79,1.5;b:8.5,-17.03,1.5;b:13.97,-13.24,1.5;g:11.77,-15.61,1.5;g:10.94,-15.46,1.5;b:9.94,-13.86,1.5;b:16.34,-6.4,1.5;b:18.69,-5.11,1.5;b:19.01,-8.61,1.5;g:16.75,-13.77;g:16.23,-13.63;g:16.9,-13;g:16.79,-10.51;g:15.77,-9.8;g:16.73,-9.58;g:14.2,-12.69;g:13.74,-12.17;g:12.12,-13.95;g:12.39,-15.3;g:12.91,-14.05;g:12.52,-13.28;g:12.69,-12.84;g:9.41,-16.52;g:8.39,-19.19;g:7.74,-19.94;g:11.68,-18.32;g:7.79,-16.44;g:7.96,-15.91;g:8.46,-15.03;g:8.45,-14.26;g:9.47,-16.36;g:6.05,-18.57;g:6.6,-16.83;g:7.28,-16.08;g:6.57,-15.77;g:6.56,-14.72;b:5.43,-13.98;b:5.04,-13.71;b:6.55,-13.85;g:7.68,-13.83;g:5.86,-16.5;g:8.87,-10.42;g:8.29,-12.2;g:6.82,-11.51;g:6.94,-10.73;g:7.96,-11.27;g:6.5,-10.64;g:7.08,-10.25;g:5.48,-10.41;g:6.29,-9.79;g:5.95,-9.06;g:5.22,-8.86;b:9.17,-8.7;b:10.96,-9.08;b:8.17,-9.12,1.5;b:10.55,-9.18,1.5;g:9.57,-12.92,0.75;g:8.82,-13.51,0.75;g:9.76,-12.47,0.75;g:11.02,-13.44,0.75;g:7.23,-15.62,0.75;g:11.54,-14.84,0.75;g:11.93,-17.9,0.75;g:12,-17.67,0.75;g:11.12,-17.69,0.75;g:12.72,-17.62,0.75;g:15.8,-13.27,0.75;g:15.91,-12.59,0.75;g:14.49,-11.85,0.75;g:13.74,-11.23,0.75;g:14.59,-9.15,0.75;g:13.29,-8.93,0.75;g:12.22,-9.59,0.75;g:13.17,-8.43,0.75;g:12.57,-8.6,0.75;g:14.15,-8.14,0.75;g:14.9,-10.18,0.75;g:14.22,-9.68,0.75;g:18.06,-10.08,0.75;g:17.78,-9.25,0.75;g:18.87,-11.02,0.75;g:19.04,-10.68,0.75;g:18.89,-6.12,0.75;g:18.37,-6.33,0.75;g:19.8,-7.39,0.75;g:18.84,-7.7,0.75;g:19.05,-7.51,0.75;g:17.12,-6.33,0.75;g:17.89,-4.69,0.75;g:16.93,-4.83,0.75;g:17.4,-5.64,0.75;g:17.26,-6.17,0.75;g:16.11,-5.44,0.75;g:15.94,-6.58,0.75;g:15.66,-5.34,0.75;g:15.29,-6.58,0.75;g:14.68,-5.29,0.75;g:15.06,-7.15,0.75;g:14.63,-5.12,0.75;g:14.2,-6.22,0.75;g:13.85,-4.51,0.75;g:14.5,-7.39,0.75;g:13.63,-4.93,0.75;g:13.38,-4.9,0.75;g:12.98,-5.24,0.75;g:14.02,-8.43,0.75;g:13.4,-7.95,0.75;g:12.93,-7.98,0.75;g:14.67,-6.06,0.75;g:15.01,-2.93,0.75;g:14.34,-2.46,0.75;g:13.89,-3.49,0.75;g:13.29,-3.55,0.75;g:13.09,-4.27,0.75;g:12.69,-3.21,0.75;g:16.97,-3.03,0.75;g:16.25,-2.76,0.75;g:15.45,-2.3,0.75;g:17.42,-2.52,0.75;g:16.58,-2.54,0.75;a:15.49,-1.56,1.25;L:13.62,-0.84,1.25;L:17.87,-1.74,1.25;g:14.12,-1.26,0.75;g:14.36,-0.86,0.75;g:13.97,-0.19,0.75;g:13.28,-0.53,0.75;g:12.53,-0.47,0.75;g:12.62,-2.16,0.75;g:13.19,-1.82,0.75;g:16.39,-1.1,0.75;g:17.69,-1.53,0.75;g:17.21,-1.02,0.75;g:17.68,-1.04,0.75;g:17.66,-0.62,0.75;o:-14.27,7.38,1.5;g:-15.87,5.89,1.5;g:-16.5,6.92,1.5;g:-16.07,7.83,1.5;g:-15.18,8.28,1.5;g:-13.25,8.18,1.5;g:-12.32,6.19,1.5;g:-12.19,6.22,1.5;g:-12.25,6.67,1.5;g:-14.2,5.09,1.5;b:-15.98,8.4,1.5;b:-12.48,9.41,1.5;b:-13.8,11.73,1.5;b:-10.88,14.19,1.5;b:-7.15,16.42,1.5;b:-2.94,16.96,1.5;b:-3.9,18.12,1.5;t:-4.27,16.06,1.5;g:-4.01,18.22,0.75;g:-4.96,18.77,0.75;g:-3.06,18.77,0.75;g:-5.62,17.74,0.75;g:-6.57,18.29,0.75;g:-4.67,18.29,0.75;g:-5.42,16.47,0.75;g:-6.37,17.02,0.75;g:-4.47,17.02,0.75;g:-5.41,14.93,0.75;g:-6.36,15.48,0.75;g:-4.46,15.48,0.75;g:-7.41,15.33,0.75;g:-8.36,15.88,0.75;g:-6.46,15.88,0.75;g:-8.25,15.43,0.75;g:-9.2,15.98,0.75;g:-7.3,15.98,0.75;g:-7.63,16.6,0.75;g:-8.58,17.15,0.75;g:-6.68,17.15,0.75;g:-5.85,16.83,0.75;g:-6.8,17.38,0.75;g:-4.9,17.38,0.75;g:-6.21,15.87,0.75;g:-7.16,16.42,0.75;g:-5.26,16.42,0.75;g:-9.12,15.87,0.75;g:-10.07,16.42,0.75;g:-8.17,16.42,0.75;g:-9.64,16.13,0.75;g:-10.59,16.68,0.75;g:-8.69,16.68,0.75;g:-8.73,15.16,0.75;g:-9.68,15.71,0.75;g:-7.78,15.71,0.75;g:-8.9,15.67,0.75;g:-9.85,16.22,0.75;g:-7.95,16.22,0.75;g:-9.7,14.17,0.75;g:-10.65,14.72,0.75;g:-8.75,14.72,0.75;g:-8.51,12.31,0.75;g:-9.46,12.86,0.75;g:-7.56,12.86,0.75;g:-9.46,13.97,0.75;g:-10.41,14.52,0.75;g:-8.51,14.52,0.75;g:-11.61,14.23,0.75;g:-12.56,14.78,0.75;g:-10.66,14.78,0.75;g:-9.93,11.29,0.75;g:-10.88,11.84,0.75;g:-8.98,11.84,0.75;g:-11.81,12.82,0.75;g:-12.76,13.37,0.75;g:-10.86,13.37,0.75;g:-12.25,10.46,0.75;g:-13.2,11.01,0.75;g:-11.3,11.01,0.75;g:-13.56,11.02,0.75;g:-14.51,11.57,0.75;g:-12.61,11.57,0.75;g:-12.78,12.04,0.75;g:-13.73,12.59,0.75;g:-11.83,12.59,0.75;g:-14.23,12.8,0.75;g:-15.18,13.35,0.75;g:-13.28,13.35,0.75;g:-14.91,10.82,0.75;g:-15.86,11.37,0.75;g:-13.96,11.37,0.75;g:-15.04,10.2,0.75;g:-15.99,10.75,0.75;g:-14.09,10.75,0.75;g:-16.01,10.72,0.75;g:-16.96,11.27,0.75;g:-15.06,11.27,0.75;g:-15.14,8.77,0.75;g:-16.09,9.32,0.75;g:-14.19,9.32,0.75;g:-16.33,8.85,0.75;g:-17.28,9.4,0.75;g:-15.38,9.4,0.75;g:-17.18,8.1,0.75;g:-18.13,8.65,0.75;g:-16.23,8.65,0.75;g:-17.42,5.69,0.75;g:-18.37,6.24,0.75;g:-16.47,6.24,0.75;g:-13.16,10.34,0.75;g:-14.11,10.89,0.75;g:-12.21,10.89,0.75;g:-18.54,6.88,0.75;g:-19.49,7.43,0.75;g:-17.59,7.43,0.75;g:-18.56,4.64,0.75;g:-19.51,5.19,0.75;g:-17.61,5.19,0.75;g:-19.05,3.83,0.75;g:-20,4.38,0.75;g:-18.1,4.38,0.75;g:-19.28,4.76,0.75;g:-20.23,5.31,0.75;g:-18.33,5.31,0.75;g:-18.96,8.97,0.75;g:-19.71,9.42,0.75;g:-18.01,9.52,0.75;g:-18.95,10.53,0.75;g:-19.09,10.63,0.75;g:-18,11.08,0.75;g:-19.1,10.62,0.75;g:-19.09,10.63,0.75;g:-18.24,11.22,0.75;g:-18.07,11.74,0.75;g:-18.35,11.86,0.75;g:-17.12,12.29,0.75;g:-17.91,12.22,0.75;g:-18.09,12.25,0.75;g:-16.96,12.77,0.75;g:-18,9.18,0.75;g:-18.95,9.73,0.75;g:-17.05,9.73,0.75;g:-18.05,11.63,0.75;g:-18.4,11.79,0.75;g:-17.1,12.18,0.75;g:-16.9,12.98,0.75;g:-17.41,13.2,0.75;g:-15.95,13.53,0.75;g:-16.3,14.55,0.75;g:-16.43,14.4,0.75;g:-15.61,15.29,0.75;g:-15.41,14.55,0.75;g:-16.06,14.82,0.75;g:-14.46,15.1,0.75;g:-14.31,14.6,0.75;g:-15.26,15.15,0.75;g:-13.36,15.15,0.75;g:-14.86,16.02,0.75;g:-15.08,15.81,0.75;g:-13.98,16.65,0.75;g:-13.19,14.02,0.75;g:-14.14,14.57,0.75;g:-12.24,14.57,0.75;g:-13.08,16.35,0.75;g:-13.96,16.81,0.75;g:-12.13,16.9,0.75;g:-11.04,16.37,0.75;g:-11.99,16.92,0.75;g:-10.09,16.92,0.75;g:-10.89,17.22,0.75;g:-11.84,17.77,0.75;g:-9.94,17.77,0.75;g:-11.48,15.2,0.75;g:-12.43,15.75,0.75;g:-10.53,15.75,0.75;g:-12.56,16.57,0.75;g:-13.51,17.12,0.75;g:-11.61,17.12,0.75;g:-12.15,15.18,0.75;g:-13.1,15.73,0.75;g:-11.2,15.73,0.75;g:-12.14,18.16,0.75;g:-12.52,17.91,0.75;g:-11.23,18.74,0.75;g:-10.56,19.13,0.75;g:-11.01,18.87,0.75;g:-9.63,19.61,0.75;g:-9.49,19.16,0.75;g:-10.22,19.31,0.75;g:-8.54,19.71,0.75;g:-8.51,18.29,0.75;g:-9.46,18.84,0.75;g:-7.56,18.84,0.75;g:-8.89,19.96,0.75;g:-9.45,19.7,0.75;g:-7.89,20.37,0.75;g:-8.23,19.01,0.75;g:-9.18,19.56,0.75;g:-7.28,19.56,0.75;g:-8.04,17.7,0.75;g:-8.99,18.25,0.75;g:-7.09,18.25,0.75;g:-9.24,19.8,0.75;g:-9.77,19.54,0.75;g:-8.28,20.22,0.75;g:-8.04,19.93,0.75;g:-8.78,20.01,0.75;g:-7.09,20.48,0.75;g:-7.54,19.78,0.75;g:-8.42,20.16,0.75;g:-6.59,20.33,0.75;g:-9.56,19.65,0.75;g:-10.07,19.39,0.75;g:-8.58,20.09,0.75;g:-10.63,19.09,0.75;g:-11.08,18.83,0.75;g:-9.69,19.58,0.75;g:-7.89,20.24,0.75;g:-8.55,20.11,0.75;g:-6.92,20.72,0.75;g:-6.53,20.85,0.75;g:-7.21,20.63,0.75;g:-5.52,21.14,0.75;g:-4.74,20.35,0.75;g:-5.69,20.9,0.75;g:-3.79,20.9,0.75;g:-4.14,19.04,0.75;g:-5.09,19.59,0.75;g:-3.19,19.59,0.75;g:-5.99,18.72,0.75;g:-6.94,19.27,0.75;g:-5.04,19.27,0.75;g:-5.36,20.05,0.75;g:-6.31,20.6,0.75;g:-4.41,20.6,0.75;g:-4.11,21.13,0.75;g:-4.96,21.28,0.75;g:-3.15,21.62,0.75;g:-3.01,19.93,0.75;g:-3.96,20.48,0.75;g:-2.06,20.48,0.75;g:-2.88,18.99,0.75;g:-3.83,19.54,0.75;g:-1.93,19.54,0.75;g:-3.18,21.05,0.75;g:-4.11,21.46,0.75;g:-2.23,21.6,0.75;g:-2.28,20.98,0.75;g:-3.23,21.53,0.75;g:-1.58,19.95,0.75;g:-2.53,20.5,0.75;g:-1.61,21.45,0.75;g:-2.53,21.7,0.75;g:-1.73,18.8,0.75;g:-1.79,18.05,0.75;g:-2.74,18.6,0.75;g:-2.15,15.18,0.75;g:-3.1,15.73,0.75;g:-1.2,15.73,0.75;g:-2.66,16.3,0.75;g:-3.61,16.85,0.75;g:-1.71,16.85,0.75;g:-2.49,17.06,0.75;g:-3.44,17.61,0.75;g:-1.54,17.61,0.75;g:-3.51,16.02,0.75;g:-4.46,16.57,0.75;g:-2.56,16.57,0.75;g:-3.98,14.2,0.75;g:-4.93,14.75,0.75;g:-3.03,14.75,0.75;g:-2.67,13.4,0.75;g:-3.62,13.95,0.75;g:-1.72,13.95,0.75;g:-4.87,14.83,0.75;g:-5.82,15.38,0.75;g:-3.92,15.38,0.75;g:-6.31,12.95,0.75;g:-7.26,13.5,0.75;g:-5.36,13.5,0.75;g:-6.51,12.71,0.75;g:-7.46,13.26,0.75;g:-5.56,13.26,0.75;g:-7.39,12.71,0.75;g:-8.34,13.26,0.75;g:-6.44,13.26,0.75;g:-5.12,13.9,0.75;g:-6.07,14.45,0.75;g:-4.17,14.45,0.75;g:-7.02,10.66,0.75;g:-7.97,11.21,0.75;g:-6.07,11.21,0.75;g:-5.53,10.86,0.75;g:-6.48,11.41,0.75;g:-4.58,11.41,0.75;g:-8.44,11.69,0.75;g:-9.39,12.24,0.75;g:-7.49,12.24,0.75;g:-13.79,12.66,0.75;g:-14.74,13.21,0.75;g:-12.84,13.21,0.75;g:-15.12,12.22,0.75;g:-16.07,12.77,0.75;g:-14.17,12.77,0.75;g:-15.29,11.35,0.75;g:-16.24,11.9,0.75;g:-14.34,11.9,0.75;g:-15.36,11.42,0.75;g:-16.31,11.97,0.75;g:-14.41,11.97,0.75;g:-14.38,12.67,0.75;g:-15.33,13.22,0.75;g:-13.43,13.22,0.75;g:-14.39,14.28,0.75;g:-15.34,14.83,0.75;g:-13.44,14.83,0.75;g:-15.15,13.32,0.75;g:-16.1,13.87,0.75;g:-14.2,13.87,0.75;g:-14.28,12.73,0.75;g:-15.23,13.28,0.75;g:-13.33,13.28,0.75;g:-14.89,9.61,0.75;g:-15.84,10.16,0.75;g:-13.94,10.16,0.75;g:-15.88,9.19,0.75;g:-16.83,9.74,0.75;g:-14.93,9.74,0.75;g:-16.56,9.5,0.75;g:-17.51,10.05,0.75;g:-15.61,10.05,0.75;g:-17.53,8.8,0.75;g:-18.48,9.35,0.75;g:-16.58,9.35,0.75;g:-18.53,6.17,0.75;g:-19.48,6.72,0.75;g:-17.58,6.72,0.75;g:-18.76,5.89,0.75;g:-19.71,6.44,0.75;g:-17.81,6.44,0.75;g:-19.04,-4.16,0.75;g:-17.14,-4.16,0.75;g:-17.59,-2.45,0.75;g:-18.54,-1.9,0.75;g:-16.64,-1.9,0.75;g:-17.11,-1.46,0.75;g:-18.06,-0.91,0.75;g:-16.16,-0.91,0.75;g:-15.62,-2.23,0.75;g:-16.57,-1.68,0.75;g:-14.67,-1.68,0.75;g:-15.97,-3.74,0.75;g:-14.07,-3.74,0.75;B:-16.56,-3.48,0.75;l:-17.93,-4.21,1.5;r:-20.34,-3.66,1.5;r:-20.34,-3.73,1.5;r:-20.25,-3.02,1.5;r:-19.89,-1.62,1.5;r:-20.32,-2.95,1.5;r:-20.42,-2.04,1.5;r:-20.31,-0.67,1.5;r:-20.68,0.05,1.5;r:-20.77,0.56,1.5;r:-20.49,1.38,1.5;r:-20.73,1.77,1.5;r:-20.27,2.89,1.5;r:-20.47,4.86,1.5;r:-20.23,3.38,1.5;r:-20.56,2.61,1.5;r:-20.5,3.31,1.5;r:-20.62,3.56,1.5;r:-20.34,-1.63,1.25;r:-19.86,-1.05,1.25;r:-19.83,-1.66,1.25;r:-19.53,-0.11,1.25;r:-19.95,-0.03,1.25;r:-19.52,0.94,1.25;r:-19.65,1.71,1.25;r:-19.47,2.2,1.25;r:-19.57,2.47,1.25;r:-19.77,2.55,1.25;r:-19.99,1.42,1.25;r:-20.14,-1.13,1.25;r:-20.59,-2.85,1.25;r:-21.01,-4.66,1.25;r:-20.74,-5.55,1.25;r:-21.12,-4.27,1.25;r:-21.73,-2.26,1.25;r:-21.5,-2.32,1.25;r:-21.69,-2.66,1.25;g:-20.73,-4.12,0.75;g:-21.56,-3.55,0.75;g:-19.78,-3.57,0.75;g:-20.07,-2.78,0.75;g:-21.02,-2.23,0.75;g:-19.12,-2.23,0.75;g:-20,-1.66,0.75;g:-20.95,-1.11,0.75;g:-19.05,-1.11,0.75;g:-19.89,-0.93,0.75;g:-20.84,-0.38,0.75;g:-18.94,-0.38,0.75;g:-20.3,-3.02,0.75;g:-21.25,-2.47,0.75;g:-19.35,-2.47,0.75;g:-20.85,-2.16,0.75;g:-21.79,-1.61,0.75;g:-19.9,-1.61,0.75;g:-20.44,-0.43,0.75;g:-21.39,0.12,0.75;g:-19.49,0.12,0.75;g:-20.13,0.58,0.75;g:-21.08,1.13,0.75;g:-19.18,1.13,0.75;g:-19.96,0.17,0.75;g:-20.91,0.72,0.75;g:-19.01,0.72,0.75;g:-20.12,0.92,0.75;g:-21.07,1.47,0.75;g:-19.17,1.47,0.75;g:-19.98,2.05,0.75;g:-20.93,2.6,0.75;g:-19.03,2.6,0.75;g:-19.88,2.97,0.75;g:-20.83,3.52,0.75;g:-18.93,3.52,0.75;g:-20.29,2.74,0.75;g:-21.24,3.29,0.75;g:-19.34,3.29,0.75;g:-20.3,3.33,0.75;g:-21.25,3.88,0.75;g:-19.35,3.88,0.75;g:-20.3,4.31,0.75;g:-21.25,4.86,0.75;g:-19.35,4.86,0.75;g:-20.32,2.8,0.75;g:-21.27,3.35,0.75;g:-19.37,3.35,0.75;g:-20.55,1.11,0.75;g:-21.5,1.66,0.75;g:-19.6,1.66,0.75;r:-20.91,-5.94,0.75;r:-20.3,-6.37,0.75;r:-19.73,-4.78,0.75;r:-20.15,-5.3,0.75;r:-20.02,-5.92,0.75;r:-18.83,-4.46,0.75;r:-19.2,-4.36,0.75;r:-19.44,-5.08,0.75;r:-20.12,-5.57,0.75;r:-19.74,-4.75,1.5;r:-19.62,-4.46,1.5;r:-19.45,-4.43,1.5;r:-19.68,-5.15,1.5;r:-19.15,-4.25,1.5;r:-19.47,-4.43,1.5;r:-19.67,-4.11,1.5;r:-20.1,-4.15,1.5;r:-19.96,-5.49,1.5;r:-21.36,-3.15,1.5;r:-21.05,-2.35,1.5;r:-20.53,0.05,1.5;r:-20.76,-2.92,1.5;o:-16.96,-7,1.5;g:-14.74,-7.31,1.25;g:-13.79,-6.76,1.25;g:-13.92,-5.62,1.25;g:-12.97,-5.07,1.25;g:-13.17,-4.76,1.25;g:-14.24,-4.72,1.25;g:-13.29,-4.17,1.25;g:-14.16,-4.47,1.25;g:-15.11,-3.92,1.25;g:-13.21,-3.92,1.25;g:-13.94,-5.24,1.25;g:-12.99,-4.69,1.25;g:-20.45,-5.28,1.25;g:-19.55,-5.18,1.25;g:-20.5,-4.63,1.25;g:-19.42,-5.05,1.25;g:-20.37,-4.5,1.25;g:-19.41,-4.41,1.25;g:-20.36,-3.86,1.25;g:-18.46,-3.86,1.25;g:-19.41,-4.72,1.25;g:-20.36,-4.17,1.25;g:-18.46,-4.17,1.25;g:-19.22,-4.95,1.25;g:-20.17,-4.4,1.25;g:-19.54,-5.69,1.25;g:-20.49,-5.14,1.25;g:-19.95,-5.86,1.25;g:-20.9,-5.31,1.25;g:-16.4,-7.45,1.25;g:-17.49,-7.49,1.25;g:-18.16,-7.76,1.25;g:-17.21,-7.21,1.25;g:-18.91,-7.62,1.25;g:-19.86,-7.07,1.25;g:-19.72,-6.19,1.25;g:-20.05,-5.84,1.25;g:-20.26,-6.27,1.25;a:-16.85,-4.77,1.5;g:-16.75,-3.79,1.5;b:-15.7,-8.09,1.5;b:-14.1,-6.84,1.5;b:-17.51,-8.67,1.5;b:-18.69,-8.65,1.5;b:-14.31,-7.13,1.5;b:-14.24,-6.17,1.5;g:-15.56,-6.04,0.75;g:-15.61,-5.43,0.75;g:-17.37,-6.93,0.75;b:-19.32,-7.4,1.25;b:-19.39,-6.66,1.25;b:-19.35,-6.5,1.25;b:-18.95,-5.97,1.25;g:-13.62,-15.93,1.25;g:-13.75,-14.4,1.25;g:-14.33,-13.69,1.25;g:-14.79,-12.97,1.25;g:-15.57,-14.67,1.25;g:-15.75,-13,1.25;g:-16.23,-12.85,1.25;g:-16.28,-12.62,1.25;g:-14.34,-12.04,1.25;g:-13.73,-12.45,1.25;g:-14.87,-11.59,1.25;g:-16.14,-12.13,1.25;g:-17.2,-11.88,1.25;g:-17.65,-11.76,1.25;g:-17.94,-11.94,1.25;g:-18.32,-11.49,1.25;g:-18.59,-11.09,1.25;g:-18.65,-10.84,1.25;g:-1.28,-21.45,1.25;g:-1.55,-20.58,1.25;g:-2.1,-21.22,1.25;g:-2.22,-21.74,1.25;g:-2.82,-21.22,1.25;g:-3.27,-20.61,1.25;g:-3.9,-21.32,1.25;g:-4.5,-21.06,1.25;g:-4.75,-20.67,1.25;g:-5.54,-20.8,1.25;g:-6.52,-20.77,1.25;g:-6.92,-20.55,1.25;g:-7.57,-20.46,1.25;g:-7.98,-20.34,1.25;g:-1.59,-19.81,0.75;g:-2.97,-20,0.75;g:-3.55,-20,0.75;g:-3.89,-20.46,0.75;g:-4.41,-20.11,0.75;g:-5.97,-20.35,0.75;g:-6.43,-20.11,0.75;g:-6.39,-19.66,0.75;g:-5.96,-20.28,0.75;g:-3.71,-20.75,0.75;g:-6.4,-20.07,0.75;g:-6.95,-20.14,0.75;g:-7.53,-20.51,0.75;g:-7.72,-20.43,0.75;g:-5.07,-20.46,0.75;g:-5.49,-20.18,0.75;g:-1.14,-20,0.75;g:-1.03,-20,0.75;g:-3.43,-20.25,0.75;g:5.19,-19.34,0.75;g:4.75,-19.35,0.75;g:5.01,-18.41,0.75;g:5.76,-18.44,0.75;g:5.88,-19.41,0.75;g:6.88,-20.1,0.75;g:3.66,-20.2,0.75;g:3.94,-21.2,0.75;g:4.96,-20.7,0.75;g:5.23,-20.81,0.75;g:6.83,-20.74,0.75;g:6.32,-20.47,0.75;g:6.25,-20.53,0.75;g:5.9,-20.7,0.75;g:5.77,-20.57,0.75;g:4.74,-20.57,0.75;g:4.73,-21.05,0.75;g:5.05,-17.91,0.75;g:0.25,-20.5,0.75;g:0.22,-21.38,0.75;g:0.15,-21.85,0.75;g:0.24,-20.23,0.75;g:0.15,-20.3,0.75;g:-0.11,-20.94,0.75;g:-0.44,-20.09,0.75;g:-0.22,-19.4,0.75;g:0.3,-20.4,0.75;s:0.66,-19.3,0.75;L:-0.56,-21.74,0.75;L:4.6,-21.02,0.75;b:15.05,7.59,0.75;b:15.78,9.4,0.75;b:14.45,4.8,0.75;b:15.62,4.37,0.75;b:14.26,4.39,0.75;b:14.43,4.97,0.75;b:13.53,4.66,0.75;b:11.94,5.31,0.75;b:11.25,5.17,0.75;b:10.5,4.83,0.75;b:12.71,4.73,0.75;g:14.06,4.73,1.25;g:14.18,5.39,1.25;g:12.92,5.33,1.25;g:11.99,5.36,0.75;g:11.59,5.74,0.75;g:10.94,5.54,0.75;g:10.42,5.01,0.75;g:12.25,3.94,1.25;g:11.62,4.06,1.25;g:10.42,4.16,1.25;g:13.12,4,1.25","southForest":"g:-3.47,-19.7,0.75;g:-4.98,-19.19,0.75;g:-5.9,-18.35,0.75;g:-6.27,-18.54,0.75;g:-7.69,-18.32,0.75;g:-8.09,-19.09,0.75;g:-8.64,-18.26,0.75;g:-8.8,-17.66,0.75;g:-9.65,-18.6,0.75;g:-7.92,-19.82,0.75;g:-9.37,-18.32,0.75;g:-6.55,-19.73,0.75;g:-4.57,-19.35,0.75;g:-6.16,-16.74,0.75;g:-7.41,-16.93,0.75;g:-5.81,-16.32,0.75;g:-5,-15.9,0.75;g:-5.26,-14.65,0.75;g:-6.61,-15.3,0.75;g:-5.27,-17.81,0.75;g:-4.22,-17.93,0.75;g:-3.04,-17.69,0.75;g:-4.95,-16.15,0.75;g:-4.74,-18.32,0.75;g:-4.3,-19.29,0.75;g:-4.64,-19.32,0.75;g:-4.31,-17.04,0.75;g:-4.73,-17.15,0.75;g:-3.68,-18.72,0.75;g:-3.91,-18.05,0.75;g:-2.77,-17.84,0.75;g:-4.16,-17.52,0.75;g:-3.35,-15.95,0.75;g:-4.16,-15.47,0.75;g:-4.93,-17.08,0.75;g:-5.88,-16.53,0.75;g:-3.98,-16.53,0.75;g:-4.26,-16.83,0.75;g:-5.21,-16.28,0.75;g:-3.31,-16.28,0.75;g:-2.89,-18.32,0.75;g:-3.84,-17.77,0.75;g:-1.94,-17.77,0.75;g:-3.49,-16.97,0.75;g:-4.44,-16.42,0.75;g:-2.54,-16.42,0.75;g:-4.09,-16.87,0.75;g:-5.04,-16.32,0.75;g:-3.14,-16.32,0.75;g:-3.34,-17.45,0.75;g:-4.29,-16.9,0.75;g:-2.39,-16.9,0.75;g:-3.69,-16.65,0.75;g:-4.64,-16.1,0.75;g:-2.74,-16.1,0.75;g:-4.77,-15.98,0.75;g:-5.72,-15.43,0.75;g:-3.82,-15.43,0.75;g:-5.71,-14.48,0.75;g:-6.66,-13.93,0.75;g:-4.76,-13.93,0.75;g:-6.97,-14.42,0.75;g:-7.92,-13.87,0.75;g:-6.02,-13.87,0.75;g:-5.39,-14.2,0.75;g:-6.34,-13.65,0.75;g:-4.44,-13.65,0.75;g:-3.47,-13.59,0.75;g:-4.42,-13.04,0.75;g:-2.52,-13.04,0.75;g:-5.24,-12.97,0.75;g:-6.19,-12.42,0.75;g:-4.29,-12.42,0.75;g:-6.21,-12.21,0.75;g:-7.16,-11.66,0.75;g:-5.26,-11.66,0.75;g:-6.68,-12.45,0.75;g:-7.63,-11.9,0.75;g:-5.73,-11.9,0.75;g:-5.49,-11.93,0.75;g:-6.44,-11.38,0.75;g:-4.54,-11.38,0.75;g:-5.12,-11.51,0.75;g:-6.07,-10.96,0.75;g:-4.17,-10.96,0.75;g:-4.35,-11.45,0.75;g:-5.3,-10.9,0.75;g:-3.4,-10.9,0.75;g:-4.55,-11.72,0.75;g:-5.5,-11.17,0.75;g:-3.6,-11.17,0.75;g:-4.96,-11.8,0.75;g:-5.91,-11.25,0.75;g:-4.01,-11.25,0.75;g:-4.17,-12.35,0.75;g:-5.12,-11.8,0.75;g:-3.22,-11.8,0.75;g:-6.07,-13.09,0.75;g:-7.02,-12.54,0.75;g:-5.12,-12.54,0.75;g:-7.14,-12.54,0.75;g:-8.09,-11.99,0.75;g:-6.19,-11.99,0.75;g:-8.35,-12.46,0.75;g:-9.3,-11.91,0.75;g:-7.4,-11.91,0.75;g:-9.16,-11.91,0.75;g:-10.11,-11.36,0.75;g:-8.21,-11.36,0.75;g:-10.39,-12.05,0.75;g:-11.34,-11.5,0.75;g:-9.44,-11.5,0.75;g:-10.38,-12.15,0.75;g:-11.33,-11.6,0.75;g:-9.43,-11.6,0.75;g:-11.44,-12.49,0.75;g:-12.39,-11.94,0.75;g:-10.49,-11.94,0.75;g:-12.05,-13.28,0.75;g:-13,-12.73,0.75;g:-11.1,-12.73,0.75;g:-13.23,-13.85,0.75;g:-14.18,-13.3,0.75;g:-12.28,-13.3,0.75;g:-12.79,-15.13,0.75;g:-13.74,-14.58,0.75;g:-11.84,-14.58,0.75;g:-14.59,-13.65,0.75;g:-15.54,-13.1,0.75;g:-13.64,-13.1,0.75;g:-15.07,-13.46,0.75;g:-16.02,-12.91,0.75;g:-14.12,-12.91,0.75;g:-14.84,-14.09,0.75;g:-15.79,-13.54,0.75;g:-13.89,-13.54,0.75;g:-15.86,-13.6,0.75;g:-16.81,-13.05,0.75;g:-14.91,-13.05,0.75;g:-16.28,-12.14,0.75;g:-17.23,-11.59,0.75;g:-15.33,-11.59,0.75;g:-16.69,-11.8,0.75;g:-17.64,-11.25,0.75;g:-15.74,-11.25,0.75;g:-16.79,-11.24,0.75;g:-17.74,-10.69,0.75;g:-15.84,-10.69,0.75;g:-16.84,-10.94,0.75;g:-17.79,-10.39,0.75;g:-15.89,-10.39,0.75;g:-16.42,-11.29,0.75;g:-17.37,-10.74,0.75;g:-15.47,-10.74,0.75;g:-16.37,-11.03,0.75;g:-17.32,-10.48,0.75;g:-15.42,-10.48,0.75;g:-16.59,-10.47,0.75;g:-17.54,-9.92,0.75;g:-15.64,-9.92,0.75;g:-16.24,-9.88,0.75;g:-17.19,-9.33,0.75;g:-15.29,-9.33,0.75;g:-15.44,-9.68,0.75;g:-16.39,-9.13,0.75;g:-14.49,-9.13,0.75;g:-15.23,-9.62,0.75;g:-16.18,-9.07,0.75;g:-14.28,-9.07,0.75;g:-14.62,-10.54,0.75;g:-15.57,-9.99,0.75;g:-13.67,-9.99,0.75;g:-14.19,-11.03,0.75;g:-15.14,-10.48,0.75;g:-13.24,-10.48,0.75;g:-12.53,-11.7,0.75;g:-13.48,-11.15,0.75;g:-11.58,-11.15,0.75;g:-10.6,-12.26,0.75;g:-11.55,-11.71,0.75;g:-9.65,-11.71,0.75;g:-9.93,-11.63,0.75;g:-10.88,-11.08,0.75;g:-8.98,-11.08,0.75;g:-9.62,-11.24,0.75;g:-10.57,-10.69,0.75;g:-8.67,-10.69,0.75;g:-7.91,-11.18,0.75;g:-8.86,-10.63,0.75;g:-6.96,-10.63,0.75;g:-6.99,-9.94,0.75;g:-7.94,-9.39,0.75;g:-6.04,-9.39,0.75;g:-7.18,-9.56,0.75;g:-8.13,-9.01,0.75;g:-6.23,-9.01,0.75;g:-6.09,-10.08,0.75;g:-7.04,-9.53,0.75;g:-5.14,-9.53,0.75;g:-5.57,-9.48,0.75;g:-6.52,-8.93,0.75;g:-4.62,-8.93,0.75;g:-6.88,-8.68,0.75;g:-7.83,-8.13,0.75;g:-5.93,-8.13,0.75;g:-7.3,-9.17,0.75;g:-8.25,-8.62,0.75;g:-6.35,-8.62,0.75;g:-7.47,-8.48,0.75;g:-8.42,-7.93,0.75;g:-6.52,-7.93,0.75;g:-8.78,-9.12,0.75;g:-9.73,-8.57,0.75;g:-7.83,-8.57,0.75;g:-9.02,-9.09,0.75;g:-9.97,-8.54,0.75;g:-8.07,-8.54,0.75;g:-10.38,-8.52,0.75;g:-11.33,-7.97,0.75;g:-9.43,-7.97,0.75;g:-10.54,-7.48,0.75;g:-11.49,-6.93,0.75;g:-9.59,-6.93,0.75;g:-9.2,-6.77,0.75;g:-10.15,-6.22,0.75;g:-8.25,-6.22,0.75;g:-8.19,-6.25,0.75;g:-9.14,-5.7,0.75;g:-7.24,-5.7,0.75;g:-8.63,-6,0.75;g:-9.58,-5.45,0.75;g:-7.68,-5.45,0.75;g:-8.47,-7.29,0.75;g:-9.42,-6.74,0.75;g:-7.52,-6.74,0.75;g:-6.51,-7.51,0.75;g:-7.46,-6.96,0.75;g:-5.56,-6.96,0.75;g:-4.95,-7.22,0.75;g:-5.9,-6.67,0.75;g:-4,-6.67,0.75;g:-3.72,-7.34,0.75;g:-4.67,-6.79,0.75;g:-2.77,-6.79,0.75;g:-3.45,-8,0.75;g:-4.4,-7.45,0.75;g:-2.5,-7.45,0.75;g:-3.05,-7.6,0.75;g:-4,-7.05,0.75;g:-2.1,-7.05,0.75;g:-2.28,-8.96,0.75;g:-3.23,-8.41,0.75;g:-1.33,-8.41,0.75;g:-3.33,-9.97,0.75;g:-4.28,-9.42,0.75;g:-2.38,-9.42,0.75;g:-3.98,-9.3,0.75;g:-4.93,-8.75,0.75;g:-3.03,-8.75,0.75;g:-3.68,-8.1,0.75;g:-4.63,-7.55,0.75;g:-2.73,-7.55,0.75;g:-3.19,-6.38,0.75;g:-4.14,-5.83,0.75;g:-2.24,-5.83,0.75;g:-1.98,-5.28,0.75;g:-2.93,-4.73,0.75;g:-1.03,-4.73,0.75;g:-2.97,-5.11,0.75;g:-3.92,-4.56,0.75;g:-2.02,-4.56,0.75;g:-4.32,-5.18,0.75;g:-5.27,-4.63,0.75;g:-3.37,-4.63,0.75;g:-3.84,-5.51,0.75;g:-4.79,-4.96,0.75;g:-2.89,-4.96,0.75;g:-2.78,-4.92,0.75;g:-3.73,-4.37,0.75;g:-1.83,-4.37,0.75;g:-2.75,-3.78,0.75;g:-3.7,-3.23,0.75;g:-4.02,-4.09,0.75;g:-4.97,-3.54,0.75;g:-3.07,-3.54,0.75;g:-4.13,-4.33,0.75;g:-5.08,-3.78,0.75;g:-3.18,-3.78,0.75;g:-2.77,-3.85,0.75;g:-3.72,-3.3,0.75;g:-1.82,-3.3,0.75;g:-2.02,-3.7,0.75;g:-2.97,-3.15,0.75;g:-2.1,-5.68,0.75;g:-3.05,-5.13,0.75;g:-1.15,-5.13,0.75;g:-1.82,-6.59,0.75;g:-2.77,-6.04,0.75;g:-0.87,-6.04,0.75;g:-1.06,-5.44,0.75;g:-2.01,-4.89,0.75;g:-0.91,-5.03,0.75;g:-1.86,-4.48,0.75;g:-1.72,-5.87,0.75;g:-2.67,-5.32,0.75;g:-0.77,-5.32,0.75;g:4.89,-7.94,0.75;g:3.94,-7.39,0.75;g:5.84,-7.39,0.75;g:5.12,-8.34,0.75;g:4.17,-7.79,0.75;g:6.07,-7.79,0.75;g:5.21,-8.7,0.75;g:4.26,-8.15,0.75;g:6.16,-8.15,0.75;g:4.35,-8.16,0.75;g:3.4,-7.61,0.75;g:5.3,-7.61,0.75;g:4.35,-8.73,0.75;g:3.4,-8.18,0.75;g:5.3,-8.18,0.75;g:4.2,-8.52,0.75;g:3.25,-7.97,0.75;g:5.15,-7.97,0.75;g:4.38,-7.66,0.75;g:3.43,-7.11,0.75;g:5.33,-7.11,0.75;g:4.48,-5.9,0.75;g:3.53,-5.35,0.75;g:5.43,-5.35,0.75;g:4.57,-5.21,0.75;g:3.62,-4.66,0.75;g:5.52,-4.66,0.75;g:4.48,-5.52,0.75;g:3.53,-4.97,0.75;g:5.43,-4.97,0.75;g:4.34,-6.71,0.75;g:3.39,-6.16,0.75;g:5.29,-6.16,0.75;g:4.01,-7.26,0.75;g:3.06,-6.71,0.75;g:4.96,-6.71,0.75;g:4,-8.77,0.75;g:3.05,-8.22,0.75;g:4.95,-8.22,0.75;g:3.59,-9.16,0.75;g:2.64,-8.61,0.75;g:4.54,-8.61,0.75;g:4.14,-10.02,0.75;g:3.19,-9.47,0.75;g:5.09,-9.47,0.75;g:3.84,-10.45,0.75;g:2.89,-9.9,0.75;g:4.79,-9.9,0.75;g:3.9,-11.2,0.75;g:2.95,-10.65,0.75;g:4.85,-10.65,0.75;g:6.14,-12.66,0.75;g:5.19,-12.11,0.75;g:7.09,-12.11,0.75;g:6.56,-13.55,0.75;g:5.61,-13,0.75;g:7.51,-13,0.75;g:5.33,-16.43,0.75;g:4.38,-15.88,0.75;g:6.28,-15.88,0.75;g:4.11,-15.25,0.75;g:3.16,-14.7,0.75;g:5.06,-14.7,0.75;g:4.16,-14.13,0.75;g:3.21,-13.58,0.75;g:5.11,-13.58,0.75;g:3.8,-14.58,0.75;g:2.85,-14.03,0.75;g:4.75,-14.03,0.75;g:3.85,-15.78,0.75;g:2.9,-15.23,0.75;g:4.8,-15.23,0.75;g:4.14,-17.19,0.75;g:3.19,-16.64,0.75;g:5.09,-16.64,0.75;g:8.13,-14.98,0.75;g:7.18,-14.43,0.75;g:9.08,-14.43,0.75;g:10.91,-15.03,0.75;g:9.96,-14.48,0.75;g:11.86,-14.48,0.75;g:10.38,-15.4,0.75;g:9.43,-14.85,0.75;g:11.33,-14.85,0.75;g:10,-15.24,0.75;g:9.05,-14.69,0.75;g:10.95,-14.69,0.75;g:9.89,-12.89,0.75;g:8.94,-12.34,0.75;g:10.84,-12.34,0.75;g:9.65,-11.44,0.75;g:8.7,-10.89,0.75;g:10.6,-10.89,0.75;g:9.27,-10.47,0.75;g:8.32,-9.92,0.75;g:10.22,-9.92,0.75;g:7.54,-10.44,0.75;g:6.59,-9.89,0.75;g:8.49,-9.89,0.75;g:6.97,-9.19,0.75;g:6.02,-8.64,0.75;g:7.92,-8.64,0.75;g:7.44,-9.48,0.75;g:6.49,-8.93,0.75;g:8.39,-8.93,0.75;g:12.95,-14.2,0.75;g:12,-13.65,0.75;g:13.9,-13.65,0.75;g:13.88,-12.14,0.75;g:12.93,-11.59,0.75;g:14.83,-11.59,0.75;g:14.52,-12,0.75;g:13.57,-11.45,0.75;g:15.47,-11.45,0.75;g:14.75,-12.87,0.75;g:13.8,-12.32,0.75;g:15.7,-12.32,0.75;g:15.15,-12.33,0.75;g:14.2,-11.78,0.75;g:16.1,-11.78,0.75;g:15.04,-10.91,0.75;g:14.09,-10.36,0.75;g:15.99,-10.36,0.75;g:14.13,-10.14,0.75;g:13.18,-9.59,0.75;g:15.08,-9.59,0.75;g:14.03,-10.11,0.75;g:13.08,-9.56,0.75;g:14.98,-9.56,0.75;g:14.87,-11.35,0.75;g:13.92,-10.8,0.75;g:15.82,-10.8,0.75;g:16.23,-12.57,0.75;g:15.28,-12.02,0.75;g:17.18,-12.02,0.75;g:16.64,-11.67,0.75;g:15.69,-11.12,0.75;g:17.59,-11.12,0.75;g:17.34,-12.1,0.75;g:16.39,-11.55,0.75;g:18.05,-11.4,0.75;g:11.01,-10,0.75;g:10.06,-9.45,0.75;g:11.96,-9.45,0.75;g:10.3,-8.65,0.75;g:9.35,-8.1,0.75;g:11.25,-8.1,0.75;g:9.99,-8.35,0.75;g:9.04,-7.8,0.75;g:10.94,-7.8,0.75;g:9.5,-7.57,0.75;g:8.55,-7.02,0.75;g:10.45,-7.02,0.75;g:9.19,-7.72,0.75;g:8.24,-7.17,0.75;g:10.14,-7.17,0.75;g:8.83,-7.99,0.75;g:7.88,-7.44,0.75;g:9.78,-7.44,0.75;g:7.69,-7.35,0.75;g:6.74,-6.8,0.75;g:8.64,-6.8,0.75;g:6.96,-6.59,0.75;g:6.01,-6.04,0.75;g:7.91,-6.04,0.75;g:7.63,-6.34,0.75;g:6.68,-5.79,0.75;g:8.58,-5.79,0.75;g:8.12,-5.36,0.75;g:7.17,-4.81,0.75;g:9.07,-4.81,0.75;g:7.43,-5.35,0.75;g:6.48,-4.8,0.75;g:8.38,-4.8,0.75;g:6.05,-4.78,0.75;g:5.1,-4.23,0.75;g:7,-4.23,0.75;g:5.41,-3.54,0.75;g:4.46,-2.99,0.75;g:6.36,-2.99,0.75;g:5.98,-2.63,0.75;g:5.03,-2.08,0.75;g:6.93,-2.08,0.75;g:4.34,-2.01,0.75;g:3.39,-1.46,0.75;g:5.29,-1.46,0.75;g:3.14,-1.53,0.75;g:2.19,-0.98,0.75;g:4.09,-0.98,0.75;g:1.85,-0.78,0.75;g:0.9,-0.23,0.75;g:2.8,-0.23,0.75;g:1.54,0.2,0.75;g:0.59,0.75,0.75;g:2.49,0.75,0.75;g:1.45,0.62,0.75;g:0.5,1.17,0.75;g:2.4,1.17,0.75;g:3.7,0.26,0.75;g:2.75,0.81,0.75;g:4.65,0.81,0.75;g:4.87,0.36,0.75;g:3.92,0.91,0.75;g:5.82,0.91,0.75;g:5.73,0.33,0.75;g:4.78,0.88,0.75;g:5.73,0.56,0.75;g:4.78,1.11,0.75;g:5.62,0.94,0.75;g:4.67,1.49,0.75;g:7,-0.47,0.75;g:6.05,0.08,0.75;g:8.23,-1.8,0.75;g:7.28,-1.25,0.75;g:5.93,0.81,0.75;g:4.98,1.36,0.75;g:5.53,0.92,0.75;g:4.58,1.47,0.75;g:5.74,1.03,0.75;g:4.79,1.58,0.75;g:5.63,1.63,0.75;g:1.73,0.87,0.75;g:0.78,1.42,0.75;g:2.68,1.42,0.75;g:2.24,0.97,0.75;g:1.29,1.52,0.75;g:3.19,1.52,0.75;g:4.55,-3.07,0.75;g:3.6,-2.52,0.75;g:5.5,-2.52,0.75;g:4.19,-3.79,0.75;g:3.24,-3.24,0.75;g:5.14,-3.24,0.75;g:4.7,-5.23,0.75;g:3.75,-4.68,0.75;g:5.65,-4.68,0.75;g:5.06,-5.97,0.75;g:4.11,-5.42,0.75;g:6.01,-5.42,0.75;g:4.24,-5.07,0.75;g:3.29,-4.52,0.75;g:5.19,-4.52,0.75;g:3.43,-4.08,0.75;g:2.48,-3.53,0.75;g:4.38,-3.53,0.75;g:3.24,-4.2,0.75;g:2.29,-3.65,0.75;g:4.19,-3.65,0.75;g:3.03,-2.83,0.75;g:2.08,-2.28,0.75;g:3.98,-2.28,0.75;g:-1.9,-4.17,0.75;g:-2.85,-3.62,0.75;g:-0.91,-4.58,0.75;g:-1.86,-4.03,0.75;g:-4.08,-2.22,0.75;g:-8.23,-0.33,0.75;g:-9.18,0.22,0.75;g:-7.28,0.22,0.75;g:-7.7,0.35,0.75;g:-8.65,0.9,0.75;g:-6.75,0.9,0.75;g:-7.29,2.76,0.75;g:-8.24,3.31,0.75;g:-6.34,3.31,0.75;g:-6.14,3.98,0.75;g:-7.09,4.53,0.75;g:-5.19,4.53,0.75;g:-5.81,5.37,0.75;g:-6.76,5.92,0.75;g:-4.86,5.92,0.75;g:-6.16,6.31,0.75;g:-7.11,6.86,0.75;g:-5.21,6.86,0.75;g:-8.94,7.45,0.75;g:-9.89,8,0.75;g:-7.99,8,0.75;g:-8.42,4.96,0.75;g:-9.37,5.51,0.75;g:-7.47,5.51,0.75;g:-10.06,1.58,0.75;g:-11.01,2.13,0.75;g:-9.11,2.13,0.75;g:-10.96,-0.56,0.75;g:-11.91,-0.01,0.75;g:-10.01,-0.01,0.75;g:-13.53,-0.6,0.75;g:-14.48,-0.05,0.75;g:-12.58,-0.05,0.75;g:-14.11,-0.18,0.75;g:-15.06,0.37,0.75;g:-13.16,0.37,0.75;g:-15.57,-0.68,0.75;g:-16.52,-0.13,0.75;g:-14.62,-0.13,0.75;g:-16.88,-0.12,0.75;g:-17.83,0.43,0.75;g:-15.93,0.43,0.75;g:-18.64,1.94,0.75;g:-19.59,2.49,0.75;g:-17.69,2.49,0.75;g:-19.24,2.15,0.75;g:-20.19,2.7,0.75;g:-18.29,2.7,0.75;g:-19.32,4.25,0.75;g:-20.27,4.8,0.75;g:-18.37,4.8,0.75;g:-19.04,5.58,0.75;g:-19.99,6.13,0.75;g:-18.09,6.13,0.75;g:-17.69,3.84,0.75;g:-18.64,4.39,0.75;g:-16.74,4.39,0.75;g:-18.89,3.96,0.75;g:-19.84,4.51,0.75;g:-17.94,4.51,0.75;g:-19.67,5.05,0.75;g:-20.6,5.59,0.75;g:-18.72,5.6,0.75;g:-18.51,3.47,0.75;g:-19.46,4.02,0.75;g:-17.56,4.02,0.75;g:-18.85,3.73,0.75;g:-19.8,4.28,0.75;g:-17.9,4.28,0.75;g:-19.64,4.29,0.75;g:-20.59,4.84,0.75;g:-18.69,4.84,0.75;g:-19.22,5.48,0.75;g:-20.17,6.03,0.75;g:-18.27,6.03,0.75;g:-17.97,6.12,0.75;g:-18.92,6.67,0.75;g:-17.02,6.67,0.75;g:-17.17,7.16,0.75;g:-18.12,7.71,0.75;g:-16.22,7.71,0.75;g:-16.84,8.67,0.75;g:-17.79,9.22,0.75;g:-15.89,9.22,0.75;g:-16.76,9.53,0.75;g:-17.71,10.08,0.75;g:-15.81,10.08,0.75;g:-16.44,8.22,0.75;g:-17.39,8.77,0.75;g:-15.49,8.77,0.75;g:-15.2,5.43,0.75;g:-16.15,5.98,0.75;g:-14.25,5.98,0.75;g:-15.51,7.12,0.75;g:-16.46,7.67,0.75;g:-14.56,7.67,0.75;g:-16.71,10.26,0.75;g:-17.66,10.81,0.75;g:-15.76,10.81,0.75;g:-15.77,10.9,0.75;g:-16.72,11.45,0.75;g:-14.82,11.45,0.75;g:-15.53,12.27,0.75;g:-16.48,12.82,0.75;g:-14.58,12.82,0.75;g:-15.44,11.6,0.75;g:-16.39,12.15,0.75;g:-14.49,12.15,0.75;g:-16.59,12.17,0.75;g:-17.28,12.54,0.75;g:-15.64,12.72,0.75;g:-16.3,13.78,0.75;g:-16.42,13.65,0.75;g:-15.63,14.54,0.75;g:-15.62,14.55,0.75;g:-15.77,14.39,0.75;g:-14.92,15.27,0.75;g:-16.48,13.13,0.75;g:-16.79,13.18,0.75;g:-15.53,13.68,0.75;g:-16.68,11.47,0.75;g:-17.63,12.02,0.75;g:-15.73,12.02,0.75;g:-17.49,11.53,0.75;g:-17.86,11.7,0.75;g:-16.54,12.08,0.75;g:-17.85,11.71,0.75;g:-17.88,11.66,0.75;g:-16.98,12.31,0.75;g:-17.93,11.25,0.75;g:-18.1,11.32,0.75;g:-16.98,11.8,0.75;g:-17.72,10.73,0.75;g:-18.27,11.04,0.75;g:-16.77,11.28,0.75;g:-16.16,12.78,0.75;g:-16.84,13.12,0.75;g:-15.21,13.33,0.75;g:-14.86,11.44,0.75;g:-15.81,11.99,0.75;g:-13.91,11.99,0.75;g:-14.84,12.14,0.75;g:-15.79,12.69,0.75;g:-13.89,12.69,0.75;g:-14.2,10.01,0.75;g:-15.15,10.56,0.75;g:-13.25,10.56,0.75;g:-15.2,6.95,0.75;g:-16.15,7.5,0.75;g:-14.25,7.5,0.75;g:-14.89,7.4,0.75;g:-15.84,7.95,0.75;g:-13.94,7.95,0.75;g:-14.09,9.7,0.75;g:-15.04,10.25,0.75;g:-13.14,10.25,0.75;g:-11.36,9.45,0.75;g:-12.31,10,0.75;g:-10.41,10,0.75;g:-9.92,9.06,0.75;g:-10.87,9.61,0.75;g:-8.97,9.61,0.75;g:-8.72,6.68,0.75;g:-9.67,7.23,0.75;g:-7.77,7.23,0.75;g:-7.79,6.72,0.75;g:-8.74,7.27,0.75;g:-6.84,7.27,0.75;g:-8.26,8.22,0.75;g:-9.21,8.77,0.75;g:-7.31,8.77,0.75;g:-10.08,9.48,0.75;g:-11.03,10.03,0.75;g:-9.13,10.03,0.75;g:-10.15,11.34,0.75;g:-11.1,11.89,0.75;g:-9.2,11.89,0.75;g:-9.98,11.1,0.75;g:-10.93,11.65,0.75;g:-9.03,11.65,0.75;g:-9.52,9.09,0.75;g:-10.47,9.64,0.75;g:-8.57,9.64,0.75;g:-7.66,7.86,0.75;g:-8.61,8.41,0.75;g:-6.71,8.41,0.75;g:-6.89,10.21,0.75;g:-7.84,10.76,0.75;g:-5.94,10.76,0.75;g:-6.43,8.02,0.75;g:-7.38,8.57,0.75;g:-5.48,8.57,0.75;g:-5.58,7.39,0.75;g:-6.53,7.94,0.75;g:-4.63,7.94,0.75;g:-5.16,6.03,0.75;g:-6.11,6.58,0.75;g:-4.21,6.58,0.75;g:-5.82,6.78,0.75;g:-6.77,7.33,0.75;g:-4.87,7.33,0.75;g:-5.55,6.15,0.75;g:-6.5,6.7,0.75;g:-4.6,6.7,0.75;g:-3.57,7.05,0.75;g:-4.52,7.6,0.75;g:-2.98,5.13,0.75;g:-3.93,5.68,0.75;g:-3.44,6.87,0.75;g:-4.39,7.42,0.75;g:-5.37,7.51,0.75;g:-6.32,8.06,0.75;g:-4.42,8.06,0.75;g:-6.26,7.65,0.75;g:-7.21,8.2,0.75;g:-5.31,8.2,0.75;g:-5.29,7.98,0.75;g:-6.24,8.53,0.75;g:-4.34,8.53,0.75;g:-4.61,8.35,0.75;g:-5.56,8.9,0.75;g:-3.8,7.16,0.75;g:-4.75,7.71,0.75;g:-3.72,6.14,0.75;g:-4.67,6.69,0.75;g:-5.81,9.87,0.75;g:-6.76,10.42,0.75;g:-5.71,9.77,0.75;g:-6.66,10.32,0.75;g:-6.64,10.3,0.75;g:-7.59,10.85,0.75;g:-5.69,10.85,0.75;g:-6.8,10.58,0.75;g:-7.75,11.13,0.75;g:-5.85,11.13,0.75;g:-7.26,11.2,0.75;g:-8.21,11.75,0.75;g:-6.31,11.75,0.75;g:-7.77,11.14,0.75;g:-8.72,11.69,0.75;g:-6.82,11.69,0.75;g:-2.6,13.42,0.75;g:-3.55,13.97,0.75;g:-1.65,13.97,0.75;g:-2.41,14.65,0.75;g:-3.36,15.2,0.75;g:-1.46,15.2,0.75;g:-2.25,14.99,0.75;g:-3.2,15.54,0.75;g:-1.3,15.54,0.75;g:-1.75,15.15,0.75;g:-2.7,15.7,0.75;g:-0.8,15.7,0.75;g:-2.57,16.31,0.75;g:-3.52,16.86,0.75;g:-1.62,16.86,0.75;g:-2.76,16.86,0.75;g:-3.71,17.41,0.75;g:-1.81,17.41,0.75;g:-3.27,16.13,0.75;g:-4.22,16.68,0.75;g:-2.32,16.68,0.75;g:-3.87,15.19,0.75;g:-4.82,15.74,0.75;g:-2.92,15.74,0.75;g:-4.17,15.54,0.75;g:-5.12,16.09,0.75;g:-3.22,16.09,0.75;g:-3.46,18.01,0.75;g:-4.41,18.56,0.75;g:-2.51,18.56,0.75;g:-3.36,17.54,0.75;g:-4.31,18.09,0.75;g:-2.41,18.09,0.75;g:-4.26,18.31,0.75;g:-5.21,18.86,0.75;g:-3.31,18.86,0.75;g:-4.95,18.36,0.75;g:-5.9,18.91,0.75;g:-4,18.91,0.75;g:-5.02,18.58,0.75;g:-5.97,19.13,0.75;g:-4.07,19.13,0.75;g:-5.1,18.48,0.75;g:-6.05,19.03,0.75;g:-4.15,19.03,0.75;g:-5.5,18.62,0.75;g:-6.45,19.17,0.75;g:-4.55,19.17,0.75;g:-6.16,17.52,0.75;g:-7.11,18.07,0.75;g:-5.21,18.07,0.75;g:-7.13,17.78,0.75;g:-8.08,18.33,0.75;g:-6.18,18.33,0.75;g:-8.42,16.66,0.75;g:-9.37,17.21,0.75;g:-7.47,17.21,0.75;g:-8.68,16.34,0.75;g:-9.63,16.89,0.75;g:-7.73,16.89,0.75;g:-9.36,16.16,0.75;g:-10.31,16.71,0.75;g:-8.41,16.71,0.75;g:-8.26,17.13,0.75;g:-9.21,17.68,0.75;g:-7.31,17.68,0.75;g:-8.73,17.05,0.75;g:-9.68,17.6,0.75;g:-7.78,17.6,0.75;g:-4.42,19.63,0.75;g:-5.37,20.18,0.75;g:-3.47,20.18,0.75;g:-5.05,19.78,0.75;g:-6,20.33,0.75;g:-4.1,20.33,0.75;g:-5.58,20.08,0.75;g:-6.44,20.36,0.75;g:-4.63,20.63,0.75;g:-5.35,20.67,0.75;g:-6.07,20.47,0.75;g:-4.34,20.9,0.75;g:-4.6,20.85,0.75;g:-5.35,20.67,0.75;g:-3.59,21.05,0.75;g:-3.57,21.05,0.75;g:-4.36,20.9,0.75;g:-2.57,21.19,0.75;g:-3.46,21.07,0.75;g:-4.26,20.92,0.75;g:-2.48,21.21,0.75;g:-6,20.19,0.75;g:-6.78,20.24,0.75;g:-5.05,20.74,0.75;g:-6.84,19.57,0.75;g:-7.7,19.91,0.75;g:-5.89,20.12,0.75;g:-7.82,19.01,0.75;g:-8.73,19.48,0.75;g:-6.87,19.56,0.75;g:-8.66,18.49,0.75;g:-9.61,19.04,0.75;g:-7.71,19.04,0.75;g:-9.12,17.86,0.75;g:-10.07,18.41,0.75;g:-8.17,18.41,0.75;g:-10.02,16.89,0.75;g:-10.97,17.44,0.75;g:-9.07,17.44,0.75;g:-9.76,15.73,0.75;g:-10.71,16.28,0.75;g:-8.81,16.28,0.75;g:-8.68,17.08,0.75;g:-9.63,17.63,0.75;g:-7.73,17.63,0.75;g:-8.34,18.8,0.75;g:-9.24,19.25,0.75;g:-7.39,19.35,0.75;g:-9.34,17.78,0.75;g:-10.29,18.33,0.75;g:-8.39,18.33,0.75;g:-9.05,17.57,0.75;g:-10,18.12,0.75;g:-8.1,18.12,0.75;g:-9.94,16.77,0.75;g:-10.89,17.32,0.75;g:-8.99,17.32,0.75;g:-10.8,16.67,0.75;g:-11.75,17.22,0.75;g:-9.85,17.22,0.75;g:-11.53,16.14,0.75;g:-12.48,16.69,0.75;g:-10.58,16.69,0.75;g:-12.04,17.08,0.75;g:-12.67,17.19,0.75;g:-11.09,17.63,0.75;g:-12.1,17.33,0.75;g:-12.59,17.24,0.75;g:-11.15,17.88,0.75;g:-11.15,17.99,0.75;g:-11.67,17.88,0.75;g:-10.2,18.54,0.75;g:-11.09,15.79,0.75;g:-12.04,16.34,0.75;g:-10.14,16.34,0.75;g:-11.03,15.16,0.75;g:-11.98,15.71,0.75;g:-10.08,15.71,0.75;g:-10.66,15.33,0.75;g:-11.61,15.88,0.75;g:-9.71,15.88,0.75;g:4.27,18.44,0.75;g:3.32,18.99,0.75;g:5.22,18.99,0.75;g:2.83,18.22,0.75;g:1.88,18.77,0.75;g:3.78,18.77,0.75;g:2.8,19.67,0.75;g:1.85,20.22,0.75;g:3.75,20.22,0.75;g:3.99,19.62,0.75;g:3.04,20.17,0.75;g:4.94,20.17,0.75;g:1.92,19.92,0.75;g:0.97,20.47,0.75;g:2.87,20.47,0.75;g:3.02,20.19,0.75;g:2.07,20.74,0.75;g:3.97,20.74,0.75;g:2.2,18.49,0.75;g:1.25,19.04,0.75;g:3.15,19.04,0.75;g:1.51,18.86,0.75;g:0.56,19.41,0.75;g:2.46,19.41,0.75;g:3.47,16.93,0.75;g:2.52,17.48,0.75;g:4.42,17.48,0.75;g:3.33,16.1,0.75;g:2.38,16.65,0.75;g:4.28,16.65,0.75;g:3.16,15.66,0.75;g:2.21,16.21,0.75;g:4.11,16.21,0.75;g:4.11,19.08,0.75;g:3.16,19.63,0.75;g:5.06,19.63,0.75;g:6.78,17.75,0.75;g:5.83,18.3,0.75;g:7.73,18.3,0.75;g:6.63,17.14,0.75;g:5.68,17.69,0.75;g:7.58,17.69,0.75;g:6.23,17.29,0.75;g:5.28,17.84,0.75;g:7.18,17.84,0.75;g:6.57,19.16,0.75;g:5.62,19.71,0.75;g:7.52,19.71,0.75;g:6.84,19.92,0.75;g:5.89,20.47,0.75;g:7.59,19.96,0.75;g:7.67,18.96,0.75;g:6.72,19.51,0.75;g:8.62,19.51,0.75;g:8.24,18.17,0.75;g:7.29,18.72,0.75;g:9.19,18.72,0.75;g:8.83,17.14,0.75;g:7.88,17.69,0.75;g:9.78,17.69,0.75;g:8.72,16.36,0.75;g:7.77,16.91,0.75;g:9.67,16.91,0.75;g:9.38,19.11,0.75;g:8.41,19.62,0.75;g:9.93,18.9,0.75;g:10.36,17.6,0.75;g:9.41,18.15,0.75;g:11.29,18.12,0.75;g:10,16.21,0.75;g:9.05,16.76,0.75;g:10.95,16.76,0.75;g:8.56,15.63,0.75;g:7.61,16.18,0.75;g:9.51,16.18,0.75;g:7.62,15.17,0.75;g:6.67,15.72,0.75;g:8.57,15.72,0.75;g:6.22,15.34,0.75;g:5.27,15.89,0.75;g:7.17,15.89,0.75;g:4.92,14.73,0.75;g:3.97,15.28,0.75;g:5.87,15.28,0.75;g:4.55,15.54,0.75;g:3.6,16.09,0.75;g:5.5,16.09,0.75;g:5.4,15.33,0.75;g:4.45,15.88,0.75;g:6.35,15.88,0.75;g:4.97,15.92,0.75;g:4.02,16.47,0.75;g:5.92,16.47,0.75;g:3.78,16.21,0.75;g:2.83,16.76,0.75;g:4.73,16.76,0.75;g:3.88,18.02,0.75;g:2.93,18.57,0.75;g:4.83,18.57,0.75;g:3.84,17.23,0.75;g:2.89,17.78,0.75;g:4.79,17.78,0.75;g:10.34,16.63,0.75;g:9.39,17.18,0.75;g:11.29,17.18,0.75;g:11.02,13,0.75;g:10.07,13.55,0.75;g:11.97,13.55,0.75;g:13.19,13.17,0.75;g:12.24,13.72,0.75;g:14.14,13.72,0.75;g:14.08,12.98,0.75;g:13.13,13.53,0.75;g:15.03,13.53,0.75;g:14.23,12.86,0.75;g:13.28,13.41,0.75;g:15.18,13.41,0.75;g:13.55,14.35,0.75;g:12.6,14.9,0.75;g:14.5,14.9,0.75;g:13.6,15.16,0.75;g:12.65,15.71,0.75;g:14.51,15.66,0.75;g:12.59,16.28,0.75;g:11.64,16.83,0.75;g:13.38,16.63,0.75;g:11.78,16.39,0.75;g:10.83,16.94,0.75;g:12.73,16.94,0.75;g:11.16,17.53,0.75;g:10.21,18.08,0.75;g:11.88,17.74,0.75;g:12.19,16.66,0.75;g:11.24,17.21,0.75;g:12.96,16.97,0.75;g:12.04,14.28,0.75;g:11.09,14.83,0.75;g:12.99,14.83,0.75;g:10.76,15.4,0.75;g:9.81,15.95,0.75;g:11.71,15.95,0.75;g:13.89,15.3,0.75;g:12.94,15.85,0.75;g:14.59,15.59,0.75;g:14.09,15.47,0.75;g:13.14,16.02,0.75;g:14.62,15.56,0.75;g:14.65,14.12,0.75;g:13.7,14.67,0.75;g:15.56,14.62,0.75;g:15.08,13.06,0.75;g:14.13,13.61,0.75;g:16.03,13.61,0.75;g:14.64,13.33,0.75;g:13.69,13.88,0.75;g:15.59,13.88,0.75;g:14.69,12.92,0.75;g:13.74,13.47,0.75;g:15.64,13.47,0.75;g:15.12,11.54,0.75;g:14.17,12.09,0.75;g:16.07,12.09,0.75;g:15.98,10.25,0.75;g:15.03,10.8,0.75;g:16.93,10.8,0.75;g:17.04,9.39,0.75;g:16.09,9.94,0.75;g:17.99,9.94,0.75;g:17.49,9.62,0.75;g:16.54,10.17,0.75;g:18.44,10.17,0.75;g:15.69,12.54,0.75;g:14.74,13.09,0.75;g:16.64,13.09,0.75;g:5.63,12,0.75;g:4.68,12.55,0.75;g:6.58,12.55,0.75;g:17.61,9.41,0.75;g:16.66,9.96,0.75;g:18.56,9.96,0.75;g:15.64,10.7,0.75;g:14.69,11.25,0.75;g:16.59,11.25,0.75;g:17.22,8.16,0.75;g:16.27,8.71,0.75;g:18.17,8.71,0.75;g:14.48,9,0.75;g:13.53,9.55,0.75;g:15.43,9.55,0.75;g:14.22,8.74,0.75;g:13.27,9.29,0.75;g:15.17,9.29,0.75;g:15.1,8.61,0.75;g:14.15,9.16,0.75;g:16.05,9.16,0.75;g:16.12,9.22,0.75;g:15.17,9.77,0.75;g:17.07,9.77,0.75;g:15.73,9.81,0.75;g:14.78,10.36,0.75;g:16.68,10.36,0.75;g:13.11,11.06,0.75;g:12.16,11.61,0.75;g:14.06,11.61,0.75;g:10.86,10.43,0.75;g:9.91,10.98,0.75;g:11.81,10.98,0.75;g:10.06,10.1,0.75;g:9.11,10.65,0.75;g:11.01,10.65,0.75;g:9.74,9.93,0.75;g:8.79,10.48,0.75;g:10.69,10.48,0.75;g:9.08,10.62,0.75;g:8.13,11.17,0.75;g:10.03,11.17,0.75;g:8.95,10.78,0.75;g:8,11.33,0.75;g:9.9,11.33,0.75;g:6.29,11,0.75;g:5.34,11.55,0.75;g:7.24,11.55,0.75;g:4.56,11.28,0.75;g:3.61,11.83,0.75;g:5.51,11.83,0.75;g:5.09,11.1,0.75;g:4.14,11.65,0.75;g:6.04,11.65,0.75;g:3.56,12.35,0.75;g:2.61,12.9,0.75;g:4.51,12.9,0.75;g:3.68,11.04,0.75;g:2.73,11.59,0.75;g:4.63,11.59,0.75;g:3.33,9.64,0.75;g:2.38,10.19,0.75;g:4.28,10.19,0.75;g:2.8,9.25,0.75;g:1.85,9.8,0.75;g:3.75,9.8,0.75;g:4.33,9.27,0.75;g:3.38,9.82,0.75;g:5.28,9.82,0.75;g:4.25,8.04,0.75;g:3.3,8.59,0.75;g:5.2,8.59,0.75;g:3.55,7.44,0.75;g:2.6,7.99,0.75;g:4.5,7.99,0.75;g:2.48,7.62,0.75;g:1.53,8.17,0.75;g:3.43,8.17,0.75;g:2.02,8.2,0.75;g:1.07,8.75,0.75;g:2.97,8.75,0.75;g:1.85,8.78,0.75;g:0.9,9.33,0.75;g:2.8,9.33,0.75;g:1.37,8.69,0.75;g:0.42,9.24,0.75;g:2.32,9.24,0.75;g:1.65,7.81,0.75;g:0.7,8.36,0.75;g:2.6,8.36,0.75;g:1.99,6.31,0.75;g:1.04,6.86,0.75;g:2.94,6.86,0.75;g:1.99,6.64,0.75;g:1.04,7.19,0.75;g:2.94,7.19,0.75;g:1.36,5.66,0.75;g:0.41,6.21,0.75;g:2.31,6.21,0.75;g:4.36,7.48,0.75;g:3.41,8.03,0.75;g:5.31,8.03,0.75;g:5.91,9.03,0.75;g:4.96,9.58,0.75;g:6.86,9.58,0.75;g:7.93,10.03,0.75;g:6.98,10.58,0.75;g:8.88,10.58,0.75;g:10.29,9.66,0.75;g:9.34,10.21,0.75;g:11.24,10.21,0.75;g:11.56,8.25,0.75;g:10.61,8.8,0.75;g:12.51,8.8,0.75;g:11.07,6.75,0.75;g:10.12,7.3,0.75;g:12.02,7.3,0.75;g:10.58,6.57,0.75;g:9.63,7.12,0.75;g:11.53,7.12,0.75;g:10.09,8.2,0.75;g:9.14,8.75,0.75;g:11.04,8.75,0.75;g:9.85,7.38,0.75;g:8.9,7.93,0.75;g:10.8,7.93,0.75;g:8.91,6.38,0.75;g:7.96,6.93,0.75;g:9.86,6.93,0.75;g:8.38,6.61,0.75;g:7.43,7.16,0.75;g:9.33,7.16,0.75;g:16.32,8.32,0.75;g:15.37,8.87,0.75;g:17.27,8.87,0.75;g:16.55,6.23,0.75;g:15.6,6.78,0.75;g:17.5,6.78,0.75;g:16.53,4.24,0.75;g:15.58,4.79,0.75;g:17.48,4.79,0.75;g:15.88,3.81,0.75;g:14.93,4.36,0.75;g:16.83,4.36,0.75;g:15.13,5.34,0.75;g:14.18,5.89,0.75;g:16.08,5.89,0.75;g:14.63,6.1,0.75;g:13.68,6.65,0.75;g:15.58,6.65,0.75;g:13.93,6.51,0.75;g:12.98,7.06,0.75;g:14.88,7.06,0.75;g:15.02,6.95,0.75;g:14.07,7.5,0.75;g:15.97,7.5,0.75;g:17.86,4.8,0.75;g:16.91,5.35,0.75;g:18.81,5.35,0.75;g:13.43,4.85,0.75;g:12.48,5.4,0.75;g:14.38,5.4,0.75;g:14.02,3.73,0.75;g:13.07,4.28,0.75;g:14.97,4.28,0.75;g:13.84,3.91,0.75;g:12.89,4.46,0.75;g:14.79,4.46,0.75;g:13.88,4.59,0.75;g:12.93,5.14,0.75;g:14.83,5.14,0.75;g:13.63,5.48,0.75;g:12.68,6.03,0.75;g:14.58,6.03,0.75;g:14.49,4.56,0.75;g:13.54,5.11,0.75;g:15.44,5.11,0.75;g:19.61,3.44,0.75;g:18.66,3.99,0.75;g:20.56,3.99,0.75;g:20.47,2.83,0.75;g:19.52,3.38,0.75;g:21.09,3.33,0.75;g:20.65,2.93,0.75;g:19.7,3.48,0.75;g:21.08,3.39,0.75;g:20.97,3.08,0.75;g:20.02,3.63,0.75;g:21.06,3.49,0.75;g:21.04,2.65,0.75;g:20.09,3.2,0.75;g:21.13,3.07,0.75;g:20.75,0.84,0.75;g:19.8,1.39,0.75;g:21.31,1.36,0.75;g:20.1,0.17,0.75;g:19.15,0.72,0.75;g:21.05,0.72,0.75;g:20.29,0.2,0.75;g:19.34,0.75,0.75;g:21.24,0.75,0.75;g:20.28,0.82,0.75;g:19.33,1.37,0.75;g:21.23,1.37,0.75;g:21.3,-0.01,0.75;g:20.35,0.54,0.75;g:21.34,0.51,0.75;g:21.32,-1.05,0.75;g:20.53,-0.51,0.75;g:21.34,-0.49,0.75;g:21.29,-1.63,0.75;g:20.63,-1.1,0.75;g:21.32,-1.04,0.75;g:21.26,-1.91,0.75;g:20.47,-1.38,0.75;g:21.31,-1.31,0.75;g:21.15,-1.39,0.75;g:20.2,-0.84,0.75;g:21.33,-0.81,0.75;g:20.57,0.48,0.75;g:19.62,1.03,0.75;g:21.33,1.02,0.75;g:18.79,2.01,0.75;g:17.84,2.56,0.75;g:19.74,2.56,0.75;g:17.92,1.81,0.75;g:16.97,2.36,0.75;g:18.87,2.36,0.75;g:18.07,0.95,0.75;g:17.12,1.5,0.75;g:19.02,1.5,0.75;g:18.72,0.79,0.75;g:17.77,1.34,0.75;g:19.67,1.34,0.75;g:19.09,2.19,0.75;g:18.14,2.74,0.75;g:20.04,2.74,0.75;g:19.07,2.88,0.75;g:18.12,3.43,0.75;g:20.02,3.43,0.75;g:19.21,1.95,0.75;g:18.26,2.5,0.75;g:20.16,2.5,0.75;g:18.5,1.44,0.75;g:17.55,1.99,0.75;g:19.45,1.99,0.75;g:17.94,1.51,0.75;g:16.99,2.06,0.75;g:18.89,2.06,0.75;g:17.73,1.89,0.75;g:16.78,2.44,0.75;g:18.68,2.44,0.75;g:17.63,1.79,0.75;g:16.68,2.34,0.75;g:18.58,2.34,0.75;g:17.13,1.47,0.75;g:16.18,2.02,0.75;g:18.08,2.02,0.75;g:16.73,1.4,0.75;g:15.78,1.95,0.75;g:17.68,1.95,0.75;g:16.46,1.66,0.75;g:15.51,2.21,0.75;g:17.41,2.21,0.75;g:15.79,2.46,0.75;g:14.84,3.01,0.75;g:16.74,3.01,0.75;g:15.88,2.66,0.75;g:14.93,3.21,0.75;g:16.83,3.21,0.75;g:16.44,2.58,0.75;g:15.49,3.13,0.75;g:17.39,3.13,0.75;g:17.46,1.51,0.75;g:16.51,2.06,0.75;g:18.41,2.06,0.75;g:16.87,0.33,0.75;g:15.92,0.88,0.75;g:17.82,0.88,0.75;g:14.11,0.69,0.75;g:13.16,1.24,0.75;g:15.06,1.24,0.75;g:13.49,1.86,0.75;g:12.54,2.41,0.75;g:14.44,2.41,0.75;g:13.71,0,0.75;g:12.76,0.55,0.75;g:14.66,0.55,0.75;g:14.65,-2.19,0.75;g:13.7,-1.64,0.75;g:15.6,-1.64,0.75;g:14.77,-2.16,0.75;g:13.82,-1.61,0.75;g:15.72,-1.61,0.75;g:14.31,-2.96,0.75;g:13.36,-2.41,0.75;g:15.26,-2.41,0.75;g:16.47,-2.69,0.75;g:15.52,-2.14,0.75;g:17.42,-2.14,0.75;g:16.27,-1.29,0.75;g:15.32,-0.74,0.75;g:17.22,-0.74,0.75;g:13.55,-2.57,0.75;g:12.6,-2.02,0.75;g:14.5,-2.02,0.75;g:13.39,0.05,0.75;g:12.44,0.6,0.75;g:14.34,0.6,0.75;g:13.31,-0.13,0.75;g:12.36,0.42,0.75;g:14.26,0.42,0.75;g:13.78,-0.95,0.75;g:12.83,-0.4,0.75;g:14.73,-0.4,0.75;g:13.19,-0.29,0.75;g:12.24,0.26,0.75;g:14.14,0.26,0.75;g:12.61,0.28,0.75;g:11.66,0.83,0.75;g:13.56,0.83,0.75;g:12.04,1.45,0.75;g:11.09,2,0.75;g:12.99,2,0.75;g:11.99,1.5,0.75;g:11.04,2.05,0.75;g:12.94,2.05,0.75;g:17.18,0,0.75;g:16.23,0.55,0.75;g:18.13,0.55,0.75;g:16.65,-0.2,0.75;g:15.7,0.35,0.75;g:17.6,0.35,0.75;g:15.77,-1.07,0.75;g:14.82,-0.52,0.75;g:16.72,-0.52,0.75;g:15.8,-2.44,0.75;g:14.85,-1.89,0.75;g:16.75,-1.89,0.75;g:15.79,-2.76,0.75;g:14.84,-2.21,0.75;g:16.74,-2.21,0.75;g:14.22,-3.66,0.75;g:13.27,-3.11,0.75;g:15.17,-3.11,0.75;g:14.4,-4.48,0.75;g:13.45,-3.93,0.75;g:15.35,-3.93,0.75;g:14.11,-5,0.75;g:13.16,-4.45,0.75;g:15.06,-4.45,0.75;g:19.14,-2.73,0.75;g:18.19,-2.18,0.75;g:20.09,-2.18,0.75;g:19.93,-3.07,0.75;g:18.98,-2.52,0.75;g:20.88,-2.52,0.75;g:19.61,-2.53,0.75;g:18.66,-1.98,0.75;g:20.56,-1.98,0.75;g:19.14,-0.88,0.75;g:18.19,-0.33,0.75;g:20.09,-0.33,0.75;g:19.61,-0.93,0.75;g:18.66,-0.38,0.75;g:20.56,-0.38,0.75;g:21.12,-3.1,0.75;g:20.62,-2.61,0.75;g:21.21,-2.46,0.75;g:19.93,-3.28,0.75;g:18.98,-2.73,0.75;g:20.88,-2.73,0.75;g:17.71,-2.73,0.75;g:16.76,-2.18,0.75;g:18.66,-2.18,0.75;g:21,-3.85,0.75;g:20.12,-3.31,0.75;g:21.11,-3.17,0.75;g:19.19,-3.64,0.75;g:18.24,-3.09,0.75;g:20.14,-3.09,0.75;g:19.15,-4.24,0.75;g:18.2,-3.69,0.75;g:20.1,-3.69,0.75;g:20.19,-2.85,0.75;g:19.24,-2.3,0.75;g:21.14,-2.3,0.75;g:19.83,-3.46,0.75;g:18.88,-2.91,0.75;g:20.78,-2.91,0.75;g:19.67,-5.6,0.75;g:18.72,-5.05,0.75;g:20.62,-5.05,0.75;g:18.53,-4.95,0.75;g:17.58,-4.4,0.75;g:19.48,-4.4,0.75;g:19.23,-5.51,0.75;g:18.28,-4.96,0.75;g:20.18,-4.96,0.75;g:19.02,-5.91,0.75;g:18.07,-5.36,0.75;g:19.97,-5.36,0.75;g:19.46,-6.54,0.75;g:18.51,-5.99,0.75;g:20.41,-5.99,0.75;g:20.09,-6.53,0.75;g:19.02,-6.94,0.75;g:16.68,-5.92,0.75;g:15.73,-5.37,0.75;g:17.63,-5.37,0.75;g:17.16,-5.71,0.75;g:16.21,-5.16,0.75;g:18.11,-5.16,0.75;g:15.8,-12,0.75;g:14.85,-11.45,0.75;g:16.75,-11.45,0.75;g:15.73,-11.03,0.75;g:14.78,-10.48,0.75;g:16.68,-10.48,0.75;g:14.46,-12.02,0.75;g:13.51,-11.47,0.75;g:15.41,-11.47,0.75;g:12.79,-10.72,0.75;g:11.84,-10.17,0.75;g:13.74,-10.17,0.75;g:11.18,-10.66,0.75;g:10.23,-10.11,0.75;g:12.13,-10.11,0.75;g:9.58,-9.41,0.75;g:8.63,-8.86,0.75;g:10.53,-8.86,0.75;g:8.43,-8.18,0.75;g:7.48,-7.63,0.75;g:9.38,-7.63,0.75;g:7.28,-7.25,0.75;g:6.33,-6.7,0.75;g:8.23,-6.7,0.75;g:7.17,-7.76,0.75;g:6.22,-7.21,0.75;g:8.12,-7.21,0.75;g:7.74,-8.28,0.75;g:6.79,-7.73,0.75;g:8.69,-7.73,0.75;g:7.3,-4.53,0.75;g:6.35,-3.98,0.75;g:8.25,-3.98,0.75;g:7.59,-3.67,0.75;g:6.64,-3.12,0.75;g:8.54,-3.12,0.75;g:6.72,-2.18,0.75;g:5.77,-1.63,0.75;g:7.67,-1.63,0.75;g:6.2,-2.21,0.75;g:5.25,-1.66,0.75;g:7.15,-1.66,0.75;g:5.27,-1.17,0.75;g:4.32,-0.62,0.75;g:6.22,-0.62,0.75;g:4.43,-0.5,0.75;g:3.48,0.05,0.75;g:5.38,0.05,0.75;g:4.42,-1.98,0.75;g:3.47,-1.43,0.75;g:5.37,-1.43,0.75;g:3.17,-1.36,0.75;g:2.22,-0.81,0.75;g:4.12,-0.81,0.75;g:7.13,-17.06,0.75;g:6.18,-16.51,0.75;g:8.08,-16.51,0.75;p:-6.63,-3.1,1.5;p:-7.58,-2.55,1.5;p:-5.68,-2.55,1.5;p:-7.16,-2.06,1.5;p:-8.11,-1.51,1.5;p:-6.21,-1.51,1.5;p:-7.22,-0.9,1.5;p:-8.17,-0.35,1.5;p:-6.27,-0.35,1.5;p:-5.36,-1.83,1.5;p:-6.31,-1.28,1.5;p:-4.41,-1.28,1.5;p:-6.46,-3.52,0.75;p:-7.41,-2.97,0.75;p:-5.51,-2.97,0.75;p:-6.51,-4.15,0.75;p:-7.46,-3.6,0.75;p:-5.56,-3.6,0.75;p:-6.66,-4.43,0.75;p:-7.61,-3.88,0.75;p:-5.71,-3.88,0.75;p:-4.83,-3.73,0.75;p:-5.78,-3.18,0.75;p:-3.88,-3.18,0.75;p:-4.76,-3.47,0.75;p:-5.71,-2.92,0.75;p:-3.81,-2.92,0.75;p:-4.6,-3.27,0.75;p:-5.55,-2.72,0.75;p:-3.65,-2.72,0.75;p:-4.8,-3.84,0.75;p:-5.75,-3.29,0.75;p:-3.85,-3.29,0.75;p:-5.04,-4.2,0.75;p:-5.99,-3.65,0.75;p:-4.09,-3.65,0.75;p:-4.03,-3.18,0.75;p:-4.98,-2.63,0.75;p:-3.08,-2.63,0.75;p:-7.14,0.48,0.75;p:-8.09,1.03,0.75;p:-6.19,1.03,0.75;p:-7.08,-0.11,0.75;p:-8.03,0.44,0.75;p:-6.13,0.44,0.75;p:-8.63,0.08,0.75;p:-9.58,0.63,0.75;p:-7.68,0.63,0.75;p:-5.49,-1.09;p:-6.44,-0.54;p:-4.54,-0.54;p:-8.64,-2.66,0.75;p:-9.59,-2.11,0.75;p:-7.69,-2.11,0.75;p:-8.71,-1.54,0.75;p:-9.66,-0.99,0.75;p:-7.76,-0.99,0.75;p:-8.97,-0.59,0.75;p:-9.92,-0.04,0.75;p:-8.02,-0.04,0.75;p:-9.45,0.18,0.75;p:-10.4,0.73,0.75;p:-8.5,0.73,0.75;p:-9.03,-13.82,0.75;p:-9.98,-13.27,0.75;p:-8.08,-13.27,0.75;p:-8.59,-13.29,0.75;p:-9.54,-12.74,0.75;p:-7.64,-12.74,0.75;b:14.03,-3.38,0.75;b:13.08,-2.83,0.75;b:14.98,-2.83,0.75;b:20.05,-2.48,0.75;b:19.1,-1.93,0.75;b:21,-1.93,0.75;b:15.28,-0.51,0.75;b:14.33,0.04,0.75;b:16.23,0.04,0.75","northLake":"L:-15.02,-2.16,1.5;L:-12.64,-2.76,1.5;L:-10.09,-2.41,1.5;L:-16.68,-0.05,1.5;L:11.75,-1.77,1.5;L:14.55,-2.57,1.5;L:17.11,-2.67,1.5;b:11.31,-1.81,1.5;b:10.36,-1.26,1.5;b:12.26,-1.26,1.5;b:14.55,-1.94,1.5;b:13.6,-1.39,1.5;b:15.5,-1.39,1.5;b:16.73,-1.5,1.5;b:15.78,-0.95,1.5;b:17.68,-0.95,1.5;b:9.31,-1.8,1.5;b:8.36,-1.25,1.5;b:10.26,-1.25,1.5;g:12.56,-2.62,1.5;g:11.61,-2.07,1.5;g:13.51,-2.07,1.5;g:13.11,-2.23,1.5;g:12.16,-1.68,1.5;g:14.06,-1.68,1.5;g:12.69,-1.47,1.5;g:11.74,-0.92,1.5;g:13.64,-0.92,1.5;g:13.73,-1.35,1.5;g:12.78,-0.8,1.5;g:14.68,-0.8,1.5;g:16.72,-1.53,1.5;g:15.77,-0.98,1.5;g:17.67,-0.98,1.5;g:11.72,-1.78,1.5;g:10.77,-1.23,1.5;g:12.67,-1.23,1.5;g:10.37,-1.44,1.5;g:9.42,-0.89,1.5;g:11.32,-0.89,1.5;g:9.62,-0.74,1.5;g:8.67,-0.19,1.5;g:10.57,-0.19,1.5;g:9.35,-0.88,1.5;g:8.4,-0.33,1.5;g:10.3,-0.33,1.5;g:14.67,-0.88,1.5;g:13.72,-0.33,1.5;g:15.62,-0.33,1.5;g:16.38,-1.17,1.5;g:15.43,-0.62,1.5;g:17.33,-0.62,1.5;t:12.71,-2.4,1.5;t:16.68,-2.46,1.5;t:10.91,-2.31,1.5;t:-12.02,-1.63,1.5;t:-14.25,-2.09,1.5;t:-16.39,-0.34,1.5;t:-9.98,-2,1.5;g:-12.44,-1.36,1.25;g:-13.39,-0.81,1.25;g:-11.49,-0.81,1.25;g:-12.55,-1.85,1.25;g:-13.5,-1.3,1.25;g:-11.6,-1.3,1.25;g:-14.46,-0.29,1.25;g:-15.41,0.26,1.25;g:-13.51,0.26,1.25;g:-15.72,-0.17,1.25;g:-16.67,0.38,1.25;g:-14.77,0.38,1.25;g:-16.2,-0.05,1.25;g:-17.15,0.5,1.25;g:-15.25,0.5,1.25;g:-16.28,-0.02,1.25;g:-17.23,0.53,1.25;g:-15.33,0.53,1.25;g:-16.23,0.54,1.25;g:-17.18,1.09,1.25;g:-15.28,1.09,1.25;g:-15.44,-1.92,1.25;g:-16.39,-1.37,1.25;g:-14.49,-1.37,1.25;g:-10.62,-1.6,1.25;g:-11.57,-1.05,1.25;g:-9.67,-1.05,1.25;g:-9.85,-1.4,1.25;g:-10.8,-0.85,1.25;g:-8.9,-0.85,1.25;g:-9.46,-0.48,1.25;g:-10.41,0.07,1.25;g:-8.51,0.07,1.25;g:-8.8,-1.53,1.25;g:-9.75,-0.98,1.25;g:-7.85,-0.98,1.25;g:-10.93,1.86,0.75;g:-11.88,2.41,0.75;g:-9.98,2.41,0.75;g:-11.63,2.17,0.75;g:-12.58,2.72,0.75;g:-10.68,2.72,0.75;g:-13.14,3.27,0.75;g:-14.09,3.82,0.75;g:-12.19,3.82,0.75;g:-14.27,2.96,0.75;g:-15.22,3.51,0.75;g:-13.32,3.51,0.75;g:-13.18,1.1,0.75;g:-14.13,1.65,0.75;g:-12.23,1.65,0.75;g:-14.62,2.45,0.75;g:-15.57,3,0.75;g:-13.67,3,0.75;g:-15.49,3.17,0.75;g:-16.44,3.72,0.75;g:-14.54,3.72,0.75;g:-15.86,1.4,0.75;g:-16.81,1.95,0.75;g:-14.91,1.95,0.75;g:-15.95,2.91,0.75;g:-16.9,3.46,0.75;g:-15,3.46,0.75;g:-14.49,5.86,0.75;g:-15.44,6.41,0.75;g:-13.54,6.41,0.75;g:-13.08,6.82,0.75;g:-14.03,7.37,0.75;g:-12.13,7.37,0.75;g:-11.98,5.63,0.75;g:-12.93,6.18,0.75;g:-11.03,6.18,0.75;g:-12.11,4.39,0.75;g:-13.06,4.94,0.75;g:-11.16,4.94,0.75;g:-13.8,4.98,0.75;g:-14.75,5.53,0.75;g:-12.85,5.53,0.75;g:-14.87,3.95,0.75;g:-15.82,4.5,0.75;g:-13.92,4.5,0.75;g:-12.46,3.42,0.75;g:-13.41,3.97,0.75;g:-11.51,3.97,0.75;g:-10.9,6.03,0.75;g:-11.85,6.58,0.75;g:-9.95,6.58,0.75;g:-10.62,6.54,0.75;g:-11.57,7.09,0.75;g:-9.67,7.09,0.75;g:-12.64,8.1,0.75;g:-13.59,8.65,0.75;g:-11.69,8.65,0.75;g:-8.84,5.6,0.75;g:-9.79,6.15,0.75;g:-7.89,6.15,0.75;g:-8.57,3.41,0.75;g:-9.52,3.96,0.75;g:-7.62,3.96,0.75;g:-9.51,2.88,0.75;g:-10.46,3.43,0.75;g:-8.56,3.43,0.75;g:-9.26,2.46,0.75;g:-10.21,3.01,0.75;g:-8.31,3.01,0.75;g:-7.69,3.89,0.75;g:-8.64,4.44,0.75;g:-6.74,4.44,0.75;g:-7.14,4.2,0.75;g:-8.09,4.75,0.75;g:-6.19,4.75,0.75;g:-6.9,2.38,0.75;g:-7.85,2.93,0.75;g:-5.95,2.93,0.75;g:-6.42,0.78,0.75;g:-7.37,1.33,0.75;g:-5.47,1.33,0.75;g:-5.36,-0.31,0.75;g:-6.31,0.24,0.75;g:-4.41,0.24,0.75;g:-6.77,-2.04,0.75;g:-7.72,-1.49,0.75;g:-5.82,-1.49,0.75;g:-7.85,-0.06,0.75;g:-8.8,0.49,0.75;g:-6.9,0.49,0.75;g:-8.67,0.94,0.75;g:-9.62,1.49,0.75;g:-7.72,1.49,0.75;g:-9.22,1.53,0.75;g:-10.17,2.08,0.75;g:-8.27,2.08,0.75;g:-10.04,0.27,0.75;g:-10.99,0.82,0.75;g:-9.09,0.82,0.75;g:-11.45,-0.22,0.75;g:-12.4,0.33,0.75;g:-10.5,0.33,0.75;g:-11.59,-0.13,0.75;g:-12.54,0.42,0.75;g:-10.64,0.42,0.75;g:-9.44,4.38,0.75;g:-10.39,4.93,0.75;g:-8.49,4.93,0.75;g:-9.63,5.85,0.75;g:-10.58,6.4,0.75;g:-8.68,6.4,0.75;g:-10.29,7.21,0.75;g:-11.24,7.76,0.75;g:-9.34,7.76,0.75;g:-10.76,8.76,0.75;g:-11.71,9.31,0.75;g:-9.81,9.31,0.75;g:-10.8,9.38,0.75;g:-11.75,9.93,0.75;g:-9.85,9.93,0.75;g:-11.19,10.08,0.75;g:-12.14,10.63,0.75;g:-10.24,10.63,0.75;g:-11.4,10.56,0.75;g:-12.35,11.11,0.75;g:-10.45,11.11,0.75;g:-11.4,10.89,0.75;g:-12.35,11.44,0.75;g:-10.45,11.44,0.75;g:-11.59,11.26,0.75;g:-12.54,11.81,0.75;g:-10.64,11.81,0.75;g:-12.15,11.73,0.75;g:-13.03,12.2,0.75;g:-11.2,12.28,0.75;g:-12.37,11.97,0.75;g:-13.01,12.23,0.75;g:-11.42,12.52,0.75;g:-13.01,10.81,0.75;g:-13.84,11.27,0.75;g:-12.06,11.36,0.75;g:-13.96,10.01,0.75;g:-14.57,10.31,0.75;g:-13.01,10.56,0.75;g:-13.97,7.62,0.75;g:-14.92,8.17,0.75;g:-13.02,8.17,0.75;g:-13.88,6.61,0.75;g:-14.83,7.16,0.75;g:-12.93,7.16,0.75;g:-12.76,8.49,0.75;g:-13.71,9.04,0.75;g:-11.81,9.04,0.75;g:-12.44,10.18,0.75;g:-13.39,10.73,0.75;g:-11.49,10.73,0.75;g:-13.56,9.74,0.75;g:-14.51,10.29,0.75;g:-12.61,10.29,0.75;g:-12.7,10.95,0.75;g:-13.65,11.5,0.75;g:-11.75,11.5,0.75;g:-11.49,12.22,0.75;g:-12.44,12.77,0.75;g:-10.54,12.77,0.75;g:-10.61,11.95,0.75;g:-11.56,12.5,0.75;g:-9.66,12.5,0.75;g:-8.84,9.55,0.75;g:-9.79,10.1,0.75;g:-7.89,10.1,0.75;g:-7.54,8.76,0.75;g:-8.49,9.31,0.75;g:-6.59,9.31,0.75;g:-6.5,9.32,0.75;g:-7.45,9.87,0.75;g:-5.55,9.87,0.75;g:-6.35,10.14,0.75;g:-7.3,10.69,0.75;g:-5.4,10.69,0.75;g:-6.5,10.02,0.75;g:-7.45,10.57,0.75;g:-5.55,10.57,0.75;g:-6.81,10.74,0.75;g:-7.76,11.29,0.75;g:-5.86,11.29,0.75;g:-7.08,12.85,0.75;g:-8.03,13.4,0.75;g:-6.13,13.4,0.75;g:-7.49,12.79,0.75;g:-8.44,13.34,0.75;g:-6.54,13.34,0.75;g:-7.21,11.28,0.75;g:-6.26,11.83,0.75;g:-6.15,10.21,0.75;g:-7.1,10.76,0.75;g:-5.2,10.76,0.75;g:-5.26,9.35,0.75;g:-6.21,9.9,0.75;g:-4.31,9.9,0.75;g:-5.22,8.17,0.75;g:-6.17,8.72,0.75;g:-4.27,8.72,0.75;g:-9.1,8.38,0.75;g:-10.05,8.93,0.75;g:-8.15,8.93,0.75;g:-7.99,6.41,0.75;g:-8.94,6.96,0.75;g:-7.04,6.96,0.75;g:-8.51,7.69,0.75;g:-9.46,8.24,0.75;g:-7.56,8.24,0.75;g:-8.66,8.06,0.75;g:-9.61,8.61,0.75;g:-7.71,8.61,0.75;g:-2.1,9.5,0.75;g:-3.05,10.05,0.75;g:-1.15,10.05,0.75;g:-2.03,10.09,0.75;g:-2.98,10.64,0.75;g:-1.08,10.64,0.75;g:-1.52,10.86,0.75;g:-2.47,11.41,0.75;g:-0.57,11.41,0.75;g:-1.3,11.32,0.75;g:-2.25,11.87,0.75;g:-0.35,11.87,0.75;g:-4.58,12.9,0.75;g:-5.53,13.45,0.75;g:-3.63,13.45,0.75;g:-4.82,13.1,0.75;g:-5.77,13.65,0.75;g:-3.87,13.65,0.75;g:-4.82,11.56,0.75;g:-5.77,12.11,0.75;g:-3.87,12.11,0.75;g:-4.83,11.32,0.75;g:-5.78,11.87,0.75;g:-3.88,11.87,0.75;g:-4.42,13.37,0.75;g:-5.37,13.92,0.75;g:-3.47,13.92,0.75;g:-3.73,14.11,0.75;g:-4.68,14.66,0.75;g:-2.78,14.66,0.75;g:-3.09,13.83,0.75;g:-4.04,14.38,0.75;g:-2.14,14.38,0.75;g:0.83,13.08,0.75;g:-0.12,13.63,0.75;g:1.78,13.63,0.75;g:-0.91,14.55,0.75;g:-1.86,15.1,0.75;g:0.04,15.1,0.75;g:-1.96,15.44,0.75;g:-2.91,15.99,0.75;g:-1.01,15.99,0.75;g:-1.73,14.73,0.75;g:-2.68,15.28,0.75;g:-0.78,15.28,0.75;g:-1.39,15.5,0.75;g:-2.34,16.05,0.75;g:-0.44,16.05,0.75;g:-1.83,15.74,0.75;g:-2.78,16.29,0.75;g:-0.88,16.29,0.75;g:-2.54,16.35,0.75;g:-3.49,16.9,0.75;g:-1.59,16.9,0.75;g:-1.83,16.07,0.75;g:-2.78,16.62,0.75;g:-0.88,16.62,0.75;g:-0.4,15.48,0.75;g:-1.35,16.03,0.75;g:0.55,16.03,0.75;g:1.48,14.96,0.75;g:0.53,15.51,0.75;g:2.43,15.51,0.75;g:0.36,15.83,0.75;g:-0.59,16.38,0.75;g:1.31,16.38,0.75;g:0.71,16.08,0.75;g:-0.24,16.63,0.75;g:1.66,16.63,0.75;g:1.25,16.12,0.75;g:0.3,16.67,0.75;g:2.2,16.67,0.75;g:2.18,15.18,0.75;g:1.23,15.73,0.75;g:3.13,15.73,0.75;g:3.06,13.93,0.75;g:2.11,14.48,0.75;g:4.01,14.48,0.75;g:3.15,14.23,0.75;g:2.2,14.78,0.75;g:4.1,14.78,0.75;g:2.46,13.86,0.75;g:1.51,14.41,0.75;g:3.41,14.41,0.75;g:2.63,13.1,0.75;g:1.68,13.65,0.75;g:3.58,13.65,0.75;g:3.65,12.01,0.75;g:2.7,12.56,0.75;g:4.6,12.56,0.75;g:3.81,10.61,0.75;g:2.86,11.16,0.75;g:4.76,11.16,0.75;g:3.16,9.3,0.75;g:2.21,9.85,0.75;g:4.11,9.85,0.75;g:2.79,8.29,0.75;g:1.84,8.84,0.75;g:3.74,8.84,0.75;g:2.4,7.84,0.75;g:1.45,8.39,0.75;g:3.35,8.39,0.75;g:3.89,6.77,0.75;g:4.42,5.85,0.75;g:3.88,6.73,0.75;g:2.93,7.28,0.75;g:4.83,7.28,0.75;g:4.45,7.66,0.75;g:3.5,8.21,0.75;g:5.4,8.21,0.75;g:5.69,9.43,0.75;g:4.74,9.98,0.75;g:6.64,9.98,0.75;g:5.4,10.53,0.75;g:4.45,11.08,0.75;g:6.35,11.08,0.75;g:4.23,11.18,0.75;g:3.28,11.73,0.75;g:5.18,11.73,0.75;g:3.27,11.83,0.75;g:2.32,12.38,0.75;g:4.22,12.38,0.75;g:3.25,13.15,0.75;g:2.3,13.7,0.75;g:4.2,13.7,0.75;g:3.92,14.68,0.75;g:2.97,15.23,0.75;g:4.87,15.23,0.75;g:5.3,15.39,0.75;g:4.35,15.94,0.75;g:6.25,15.94,0.75;g:5.65,15.25,0.75;g:4.7,15.8,0.75;g:6.6,15.8,0.75;g:6.97,14.86,0.75;g:6.02,15.41,0.75;g:7.92,15.41,0.75;g:6.92,15.87,0.75;g:5.97,16.42,0.75;g:7.72,16.1,0.75;g:7.11,16.12,0.75;g:6.16,16.67,0.75;g:7.77,16.07,0.75;g:5.75,16.13,0.75;g:4.8,16.68,0.75;g:6.65,16.56,0.75;g:5.91,15.57,0.75;g:4.96,16.12,0.75;g:6.86,16.12,0.75;g:7.88,14.49,0.75;g:6.93,15.04,0.75;g:8.83,15.04,0.75;g:9.12,14.17,0.75;g:8.17,14.72,0.75;g:10.07,14.72,0.75;g:7.29,13.72,0.75;g:6.34,14.27,0.75;g:8.24,14.27,0.75;g:6.04,12.98,0.75;g:5.09,13.53,0.75;g:6.99,13.53,0.75;g:6.64,11.34,0.75;g:5.69,11.89,0.75;g:7.59,11.89,0.75;g:8.44,10.39,0.75;g:7.49,10.94,0.75;g:9.39,10.94,0.75;g:9.78,10.66,0.75;g:8.83,11.21,0.75;g:10.73,11.21,0.75;g:9.9,11.72,0.75;g:8.95,12.27,0.75;g:10.85,12.27,0.75;g:9.64,11.05,0.75;g:8.69,11.6,0.75;g:10.59,11.6,0.75;g:9.34,11.29,0.75;g:8.39,11.84,0.75;g:10.29,11.84,0.75;g:9.54,12.09,0.75;g:8.59,12.64,0.75;g:10.49,12.64,0.75;g:9.68,12.15,0.75;g:8.73,12.7,0.75;g:10.63,12.7,0.75;g:8.63,13.71,0.75;g:7.68,14.26,0.75;g:9.58,14.26,0.75;g:8.34,14.51,0.75;g:7.39,15.06,0.75;g:9.29,15.06,0.75;g:7.98,13.64,0.75;g:7.03,14.19,0.75;g:8.93,14.19,0.75;g:7.7,11.5,0.75;g:6.75,12.05,0.75;g:8.65,12.05,0.75;g:9.24,10.62,0.75;g:8.29,11.17,0.75;g:10.19,11.17,0.75;g:10.99,10.08,0.75;g:10.04,10.63,0.75;g:11.94,10.63,0.75;g:11.46,9.17,0.75;g:10.51,9.72,0.75;g:12.41,9.72,0.75;g:12.09,7.66,0.75;g:11.14,8.21,0.75;g:13.04,8.21,0.75;g:11.52,6.48,0.75;g:10.57,7.03,0.75;g:12.47,7.03,0.75;g:10.08,6.69,0.75;g:9.13,7.24,0.75;g:11.03,7.24,0.75;g:9.57,7.49,0.75;g:8.62,8.04,0.75;g:10.52,8.04,0.75;g:9.16,9.09,0.75;g:8.21,9.64,0.75;g:10.11,9.64,0.75;g:8.37,9.11,0.75;g:7.42,9.66,0.75;g:9.32,9.66,0.75;g:8.5,7.57,0.75;g:7.55,8.12,0.75;g:9.45,8.12,0.75;g:9.53,6.66,0.75;g:8.58,7.21,0.75;g:10.48,7.21,0.75;g:9.38,5.55,0.75;g:8.43,6.1,0.75;g:10.33,6.1,0.75;g:8.72,4.63,0.75;g:7.77,5.18,0.75;g:9.67,5.18,0.75;g:6.97,4.33,0.75;g:6.02,4.88,0.75;g:7.92,4.88,0.75;g:6.35,3.02,0.75;g:5.4,3.57,0.75;g:7.3,3.57,0.75;g:8.71,3.67,0.75;g:7.76,4.22,0.75;g:9.66,4.22,0.75;g:8.18,3.76,0.75;g:7.23,4.31,0.75;g:9.13,4.31,0.75;g:7.89,2.93,0.75;g:6.94,3.48,0.75;g:8.84,3.48,0.75;g:7.24,2.39,0.75;g:6.29,2.94,0.75;g:8.19,2.94,0.75;g:5.88,3.05,0.75;g:4.93,3.6,0.75;g:6.83,3.6,0.75;g:5.28,3.89,0.75;g:4.33,4.44,0.75;g:6.23,4.44,0.75;g:4.38,4.59,0.75;g:5.33,5.14,0.75;g:4.4,4.42,0.75;g:3.45,4.97,0.75;g:5.35,4.97,0.75;g:7.48,2.27,0.75;g:6.53,2.82,0.75;g:8.43,2.82,0.75;g:7.9,2.24,0.75;g:6.95,2.79,0.75;g:8.85,2.79,0.75;g:9.95,1.67,0.75;g:9,2.22,0.75;g:10.9,2.22,0.75;g:10.36,1.88,0.75;g:9.41,2.43,0.75;g:11.31,2.43,0.75;g:9.67,2.81,0.75;g:8.72,3.36,0.75;g:10.62,3.36,0.75;g:7.84,-0.16,0.75;g:6.89,0.39,0.75;g:8.79,0.39,0.75;g:7.42,0.54,0.75;g:6.47,1.09,0.75;g:8.37,1.09,0.75;g:7.09,0.78,0.75;g:6.14,1.33,0.75;g:8.04,1.33,0.75;g:7.97,0.48,0.75;g:7.02,1.03,0.75;g:8.92,1.03,0.75;g:8.49,-0.53,0.75;g:7.54,0.02,0.75;g:9.44,0.02,0.75;g:6.91,-0.5,0.75;g:5.96,0.05,0.75;g:7.86,0.05,0.75;g:6.56,-1.27,0.75;g:5.61,-0.72,0.75;g:7.51,-0.72,0.75;g:6.93,0.7,0.75;g:5.98,1.25,0.75;g:7.88,1.25,0.75;g:6.57,2.11,0.75;g:5.62,2.66,0.75;g:7.52,2.66,0.75;g:6.8,0.81,0.75;g:5.85,1.36,0.75;g:7.75,1.36,0.75;g:5.2,-1.55,0.75;g:4.25,-1,0.75;g:6.15,-1,0.75;g:4.53,-1.69,0.75;g:3.58,-1.14,0.75;g:5.48,-1.14,0.75;g:4.51,-1.73,0.75;g:3.56,-1.18,0.75;g:5.46,-1.18,0.75;g:7.59,1.74,0.75;g:6.64,2.29,0.75;g:8.54,2.29,0.75;g:7.7,4.16,0.75;g:6.75,4.71,0.75;g:8.65,4.71,0.75;g:11.14,4.72,0.75;g:10.19,5.27,0.75;g:12.09,5.27,0.75;g:11.73,3.8,0.75;g:10.78,4.35,0.75;g:12.68,4.35,0.75;g:11.2,2.36,0.75;g:10.25,2.91,0.75;g:12.15,2.91,0.75;g:12.37,1.42,0.75;g:11.42,1.97,0.75;g:13.32,1.97,0.75;g:11.58,0.69,0.75;g:10.63,1.24,0.75;g:12.53,1.24,0.75;g:13.14,1.88,0.75;g:12.19,2.43,0.75;g:14.09,2.43,0.75;g:14.1,2.37,0.75;g:13.15,2.92,0.75;g:15.05,2.92,0.75;g:14.39,3.02,0.75;g:13.44,3.57,0.75;g:15.34,3.57,0.75;g:13.3,4.28,0.75;g:12.35,4.83,0.75;g:14.25,4.83,0.75;g:14.01,5.75,0.75;g:13.06,6.3,0.75;g:14.96,6.3,0.75;g:14.34,6.96,0.75;g:13.39,7.51,0.75;g:15.29,7.51,0.75;g:14.51,7.8,0.75;g:13.56,8.35,0.75;g:15.46,8.35,0.75;g:15.32,7.79,0.75;g:14.37,8.34,0.75;g:15.88,8.15,0.75;g:14.13,9.35,0.75;g:13.18,9.9,0.75;g:14.92,9.8,0.75;g:13.89,10.05,0.75;g:12.94,10.6,0.75;g:14.52,10.38,0.75;g:13.69,10.97,0.75;g:12.74,11.52,0.75;g:14.03,11.04,0.75;g:12.99,12.25,0.75;g:12.26,12.98,0.75;g:13.14,12.08,0.75;g:12.16,13.07,0.75;g:11.41,13.73,0.75;g:12.37,12.87,0.75;g:11.1,13.98,0.75;g:10.3,14.58,0.75;g:11.37,13.76,0.75;g:10.28,14.33,0.75;g:9.33,14.88,0.75;g:10.75,14.25,0.75;g:8.34,14.25,0.75;g:7.39,14.8,0.75;g:9.29,14.8,0.75;g:6.99,15.16,0.75;g:6.04,15.71,0.75;g:7.94,15.71,0.75;g:-3.96,-0.91,0.75;g:-4.91,-0.36,0.75;g:-3.01,-0.36,0.75;g:-3.51,-1.1,0.75;g:-4.46,-0.55,0.75;g:-2.56,-0.55,0.75;g:-3.62,-2.07,0.75;g:-4.57,-1.52,0.75;g:-2.67,-1.52,0.75;g:-4.94,-1.58,0.75;g:-5.89,-1.03,0.75;g:-3.99,-1.03,0.75;g:-6.12,-0.46,0.75;g:-7.07,0.09,0.75;g:-5.17,0.09,0.75;g:-6.27,-0.03,0.75;g:-7.22,0.52,0.75;g:-5.32,0.52,0.75;g:-3.11,-1.84,1.5;g:-4.06,-1.29,1.5;g:-2.16,-1.29,1.5;g:-2.18,-1.52,1.5;g:-3.13,-0.97,1.5;g:-1.23,-0.97,1.5;g:-4.27,-1.71,1.5;g:-5.22,-1.16,1.5;g:-3.32,-1.16,1.5;g:-5.72,-2.11,1.5;g:-6.67,-1.56,1.5;g:-4.77,-1.56,1.5;g:-6.17,-1.74,1.5;g:-7.12,-1.19,1.5;g:-5.22,-1.19,1.5;g:-7.12,-3.01,1.5;g:-8.07,-2.46,1.5;g:-6.17,-2.46,1.5;g:-6.12,-4.3,1.5;g:-7.07,-3.75,1.5;g:-5.17,-3.75,1.5;g:-7.01,-3.56,1.5;g:-7.96,-3.01,1.5;g:-6.06,-3.01,1.5;g:-7.99,-2.24,1.5;g:-8.94,-1.69,1.5;g:-7.04,-1.69,1.5;g:-8.33,-1.91,1.5;g:-9.28,-1.36,1.5;g:-7.38,-1.36,1.5;g:-8.51,-2.97,1.5;g:-9.46,-2.42,1.5;g:-7.56,-2.42,1.5;g:7.49,-0.98,1.5;g:6.54,-0.43,1.5;g:8.44,-0.43,1.5;g:6.74,-1.87,1.5;g:5.79,-1.32,1.5;g:7.69,-1.32,1.5;g:5.61,-2.55,1.5;g:4.66,-2,1.5;g:6.56,-2,1.5;g:4.03,-1.97,1.5;g:3.08,-1.42,1.5;g:4.98,-1.42,1.5;g:4.34,-1.33,1.5;g:3.39,-0.78,1.5;g:5.29,-0.78,1.5;o:-8.17,15.87,1.5;o:-2.44,12.59,1.5;o:3.24,12.36,1.5;r:-1.26,13.23,0.75;r:-0.95,13.55,0.75;r:-0.94,14.01,0.75;r:-0.87,14.4,0.75;r:2.25,12.96,0.75;r:2.64,13.18,0.75;r:2.54,13.76,0.75;r:2.6,14.16,0.75;r:2.7,14.35,0.75;r:-0.53,11.64,0.75;r:-0.58,11.07,0.75;r:-0.87,10.04,0.75;r:-1.09,8.73,0.75;r:-1.13,8.08,0.75;r:1.86,11.1,0.75;r:1.63,10.77,0.75;r:1.66,11.58,0.75;r:1.11,9.76,0.75;r:1.4,7.94,0.75;r:-1.36,7.16,0.75;r:-1.01,6.18,0.75;r:-1.29,5.58,0.75;g:-1.49,7.81,0.75;g:-1.62,8.63,0.75;g:-1.82,7.13,0.75;g:-2.61,6.82,0.75;g:-2.6,8.14,0.75;g:-2.76,8.78,0.75;g:-3.34,7.76,0.75;g:-4.1,6.53,0.75;g:-5.35,5.84,0.75;g:-5.08,4.99,0.75;g:-3.75,7.83,0.75;g:-3.15,8.01,0.75;g:-3.78,5.52,0.75;g:-4.11,7.19,0.75;g:-3.57,8.19,0.75;g:-3.42,9.01,0.75;g:-2.65,8.73,0.75;g:-2.51,7.83,0.75;g:-3.2,5.96,0.75;a:0.01,8.76,1.5;t:7.65,-0.62,1.5;o:-7.11,-2.38,1.5;g:7.89,-0.27,1.5;g:6.94,0.28,1.5;g:8.84,0.28,1.5;g:8.63,-0.52,1.5;g:7.68,0.03,1.5;g:9.58,0.03,1.5;g:7.71,0.2;g:6.76,0.75;g:8.66,0.75;g:7.65,0.99;g:6.7,1.54;g:8.6,1.54;g:7.3,0.55,1.25;g:6.35,1.1,1.25;g:8.25,1.1,1.25;g:7.77,0.41,1.25;g:6.82,0.96,1.25;g:8.72,0.96,1.25;g:7.15,1.16;g:6.2,1.71;g:8.1,1.71;g:7.98,0.72;g:7.03,1.27;g:8.93,1.27;g:9.44,0.59;g:8.49,1.14;g:10.39,1.14;g:16.21,1.34;g:15.26,1.89;g:17.16,1.89;g:16.59,-0.19;g:15.64,0.36;g:17.54,0.36;g:16.69,0.16;g:15.74,0.71;g:17.64,0.71;g:16.14,0.97;g:15.19,1.52;g:17.09,1.52;g:14.52,1.36;g:13.57,1.91;g:15.47,1.91;g:13.95,0.35;g:13,0.9;g:14.9,0.9;g:2.33,3.01;g:1.38,3.56;g:3.28,3.56;g:14.43,0.01;g:13.48,0.56;g:15.38,0.56;g:16.91,1;g:15.96,1.55;g:17.78,1.55;g:16.57,1.88;g:15.62,2.43;g:17.52,2.43;g:16.27,2.6;g:15.32,3.15;g:17.22,3.15;g:16.4,3.31;g:15.45,3.86;g:17.35,3.86;g:16.33,4.57;g:15.38,5.12;g:17.11,5.07;g:15.7,6.31;g:14.75,6.86;g:16.51,6.8;g:15.34,7.38;g:14.39,7.93;g:16.05,7.81;g:15.12,7.87;g:14.17,8.42;g:15.81,8.28;g:14.17,9.17;g:13.22,9.72;g:15.02,9.65;g:12.75,9.63;g:11.8,10.18;g:13.7,10.18;g:-2.19,12.07;g:-3.14,12.62;g:-1.24,12.62;g:-2.71,13.69;g:-3.66,14.24;g:-1.76,14.24;g:-2.82,11.96;g:-3.77,12.51;g:-1.87,12.51;g:-4.65,15.21;g:-5.6,15.76;g:-3.7,15.76;g:-5.54,15.53;g:-6.49,16.08;g:-4.59,16.08;g:-6.01,16.23;g:-6.84,16.49;g:-5.06,16.78;g:-5.46,16.17;g:-6.39,16.67;g:-4.51,16.72;g:-8.89,14.11;g:-9.84,14.66;g:-7.94,14.66"};
+
+  PG1_WORLD_25D._buildBakedMapProps = function (zoneKey) {
+    const raw = PG1_BAKED_MAP_PROPS[zoneKey];
+    const group = this._getZoneGroupByKey(zoneKey);
+    if (!raw || !group || typeof THREE === "undefined") return 0;
+    if (group._bakedPropsBuilt) return 0;
+    group._bakedPropsBuilt = true;
+
+    const assets = global.PG1_FARM_DAWN_ASSETS || {};
+    const fAssets = global.PG1_FOREST_ASURIS_ASSETS || {};
+    const isNorthLake = zoneKey === "northLake";
+    const isSouthForest = zoneKey === "southForest";
+    const zCols = isNorthLake ? this._northLakeColliders : (isSouthForest ? this._southForestColliders : null);
+    const zObs = isNorthLake ? this._northLakeObstacles : (isSouthForest ? this._southForestObstacles : null);
+    const tokens = raw.split(";");
+    let built = 0;
+
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (!tok) continue;
+      const colonIdx = tok.indexOf(":");
+      if (colonIdx <= 0) continue;
+      const shortK = tok.slice(0, colonIdx);
+      const kind = PG1_BAKED_KIND_MAP[shortK];
+      if (!kind) continue;
+      const parts = tok.slice(colonIdx + 1).split(",");
+      const x = parseFloat(parts[0]);
+      const z = parseFloat(parts[1]);
+      const sc = parts.length > 2 ? parseFloat(parts[2]) : 1.0;
+      if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(sc)) continue;
+
+      const spec = MAP_EDITOR_CATALOG.find((c) => c.kind === kind);
+      if (!spec || spec.isEraser) continue;
+      const w = Math.round(spec.w * sc * 100) / 100;
+      const h = Math.round(spec.h * sc * 100) / 100;
+
+      if (spec.isBush16 && assets[spec.assetKey]) {
+        const bMat = new THREE.MeshStandardMaterial({
+          transparent: true, alphaTest: 0.35, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
+        });
+        if (typeof this._applyPropSnowShader === "function") {
+          this._applyPropSnowShader(bMat, { texelY: 1.0 / 64.0, minV: 0.28 });
+        }
+        const gGroup = new THREE.Group();
+        const bMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), bMat);
+        bMesh.position.y = h * 0.46;
+        bMesh.rotation.x = spec.tilt !== undefined ? spec.tilt : -0.22;
+        gGroup.add(bMesh);
+        gGroup.position.set(x, 0.0, z);
+        group.add(gGroup);
+        if (typeof this._prepareBush16Strip === "function") {
+          this._prepareBush16Strip(spec.assetKey, assets[spec.assetKey], (stripTex) => {
+            const instTex = stripTex.clone();
+            instTex.repeat.set(1 / 16, 1);
+            instTex.offset.set(0, 0);
+            instTex.needsUpdate = true;
+            bMat.map = instTex;
+            bMat.needsUpdate = true;
+          });
+        }
+        built++;
+        continue;
+      }
+
+      let key = spec.assetKey;
+      if (!assets[key] && !fAssets[key] && spec.fallbackKey) key = spec.fallbackKey;
+
+      let colRadius = 0;
+      let noCollide = true;
+      if (kind === "tree" || kind === "oak") {
+        colRadius = Math.round(0.75 * sc * 100) / 100;
+        noCollide = false;
+      } else if (kind === "lantern") {
+        colRadius = 0.42;
+        noCollide = false;
+      } else if (kind === "sign" || kind === "log" || kind === "bench") {
+        colRadius = 0.55;
+        noCollide = false;
+      } else if (kind === "rock" && sc >= 1.0) {
+        colRadius = 0.50;
+        noCollide = false;
+      }
+
+      const opts = {
+        noPop: true,
+        noCollide,
+        radius: colRadius,
+        tilt: spec.tilt !== undefined ? spec.tilt : -0.20,
+        noShadow: !!spec.noShadow,
+        inNorthLake: isNorthLake,
+        inSouthForest: isSouthForest
+      };
+      if (zCols) opts.zoneColliders = zCols;
+      if (zObs) opts.zoneObstacles = zObs;
+
+      const pivot = this._addProp(group, key, x, z, w, h, opts);
+      if (pivot && spec.hasGlow) {
+        this._addLanternGlow(group, this._sceneRef, x, z, 0xfbbf24, 1.95, 9.5);
+      }
+      if (pivot) built++;
+    }
+    return built;
+  };
+
+  // MAP OBJECT PLACER / EDITOR (v113n) — Interactive 2.5D Prop Placement
+  // =========================================================================
+  const MAP_EDITOR_STORAGE_KEY = "pg1_map_editor_v1";
+  const MAP_EDITOR_CATALOG = [
+    { kind: "grass",   label: "🌿 Césped",    assetKey: "clumped_tall_grass", w: 2.05, h: 1.68, tilt: -0.18, radius: 0,    noShadow: true },
+    { kind: "bush",    label: "🌺 Arbusto",   assetKey: "bush_red",           w: 2.25, h: 1.85, tilt: -0.22, radius: 0.70, isBush16: true },
+    { kind: "tree",    label: "🌳 Árbol",     assetKey: "tree",               w: 4.40, h: 5.40, tilt: -0.20, radius: 1.05 },
+    { kind: "oak",     label: "🌲 Roble",     assetKey: "forest_oak_tree",    fallbackKey: "tree", w: 5.20, h: 6.40, tilt: -0.20, radius: 1.20 },
+    { kind: "arch",    label: "🌿 Arco",      assetKey: "forest_arch_trees",  fallbackKey: "tree", w: 6.60, h: 4.50, tilt: -0.18, radius: 0.0 },
+    { kind: "rock",    label: "🪨 Roca",      assetKey: "forest_rock_moss",   fallbackKey: "rock1", w: 2.20, h: 1.90, tilt: -0.22, radius: 0.85 },
+    { kind: "lantern", label: "🏮 Farola",    assetKey: "lantern",            w: 1.45, h: 3.20, tilt: -0.20, radius: 0.42, hasGlow: true },
+    { kind: "sign",    label: "🪧 Cartel",    assetKey: "sign",               w: 1.45, h: 1.75, tilt: -0.22, radius: 0.55 },
+    { kind: "log",     label: "🪵 Tronco",    assetKey: "fallen_log",         w: 2.30, h: 1.50, tilt: -0.22, radius: 0.70 },
+    { kind: "barrel",  label: "🛢️ Barril",    assetKey: "barrel",             w: 1.35, h: 1.65, tilt: -0.22, radius: 0.60 },
+    { kind: "bench",   label: "🪑 Banca",     assetKey: "bench",              w: 2.40, h: 1.40, tilt: -0.22, radius: 0.80 },
+    { kind: "fence",   label: "🪵 Valla",     assetKey: "fence_h",            w: 3.30, h: 1.25, tilt: -0.22, radius: 0.90 },
+    { kind: "pebbles", label: "⚪ Piedritas", assetKey: "small_pebbles",      w: 1.60, h: 1.10, tilt: -0.45, radius: 0,    noShadow: true },
+    { kind: "erase",   label: "🗑️ Borrar",    isEraser: true }
+  ];
+
+  PG1_WORLD_25D._ensureMapEditorState = function () {
+    if (!this._mapEditor) {
+      this._mapEditor = {
+        active: false,
+        tool: "grass",
+        scale: 1.0,
+        brush: 1,
+        cleanView: false,
+        zones: { exterior: [], southForest: [], northLake: [] },
+        history: [],
+        _meshes: { exterior: new Map(), southForest: new Map(), northLake: new Map() },
+        _loadedStorage: false,
+        _seq: 1
+      };
+    }
+    if (!this._mapEditor._loadedStorage) {
+      this._mapEditor._loadedStorage = true;
+      try {
+        if (typeof localStorage !== "undefined") {
+          const raw = localStorage.getItem(MAP_EDITOR_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const curVer = (typeof global.__PG1_ASSET_VER__ === "string" ? global.__PG1_ASSET_VER__ : "v113n");
+            if (parsed && parsed.version !== curVer) {
+              // Items from prior editor session (e.g. v113n) are now baked into v113n; clear to prevent duplication.
+              localStorage.setItem(MAP_EDITOR_STORAGE_KEY, JSON.stringify({
+                version: curVer,
+                _seq: 1,
+                zones: { exterior: [], southForest: [], northLake: [] }
+              }));
+            } else if (parsed && parsed.zones) {
+              ["exterior", "southForest", "northLake"].forEach((zk) => {
+                if (Array.isArray(parsed.zones[zk])) {
+                  this._mapEditor.zones[zk] = parsed.zones[zk].map((it, idx) => ({
+                    id: it.id || ("ed_" + zk + "_" + (idx + 1)),
+                    kind: String(it.kind || "grass"),
+                    x: Number(it.x) || 0,
+                    z: Number(it.z) || 0,
+                    w: Number(it.w) || 2.0,
+                    h: Number(it.h) || 2.0,
+                    scale: Number(it.scale) || 1.0
+                  }));
+                }
+              });
+            }
+            if (typeof parsed._seq === "number" && parsed._seq > this._mapEditor._seq) {
+              this._mapEditor._seq = parsed._seq;
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    return this._mapEditor;
+  };
+
+  PG1_WORLD_25D._saveMapEditorStorage = function () {
+    const ed = this._ensureMapEditorState();
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(MAP_EDITOR_STORAGE_KEY, JSON.stringify({
+          version: (typeof global.__PG1_ASSET_VER__ === "string" ? global.__PG1_ASSET_VER__ : "v113n"),
+          _seq: ed._seq,
+          zones: ed.zones
+        }));
+      }
+    } catch (_) {}
+  };
+
+  PG1_WORLD_25D.getMapEditorCatalog = function () {
+    return MAP_EDITOR_CATALOG.map((c) => ({ kind: c.kind, label: c.label, isEraser: !!c.isEraser }));
+  };
+
+  PG1_WORLD_25D.getActiveZoneKey = function () {
+    if (this.northLakeActive) return "northLake";
+    if (this.southForestActive) return "southForest";
+    return "exterior";
+  };
+
+  PG1_WORLD_25D._getZoneGroupByKey = function (zoneKey) {
+    if (zoneKey === "northLake") return this.northLakeGroup || null;
+    if (zoneKey === "southForest") return this.southForestGroup || null;
+    return this.exteriorGroup || null;
+  };
+
+  PG1_WORLD_25D.getMapEditorState = function () {
+    const ed = this._ensureMapEditorState();
+    const zk = this.getActiveZoneKey();
+    return {
+      active: !!ed.active,
+      tool: ed.tool,
+      scale: ed.scale,
+      brush: ed.brush,
+      cleanView: !!ed.cleanView,
+      zoneKey: zk,
+      countInZone: (ed.zones[zk] || []).length,
+      counts: {
+        exterior: ed.zones.exterior.length,
+        southForest: ed.zones.southForest.length,
+        northLake: ed.zones.northLake.length
+      }
+    };
+  };
+
+  PG1_WORLD_25D.setMapEditorActive = function (on) {
+    const ed = this._ensureMapEditorState();
+    ed.active = !!on;
+    if (!ed.active && ed.cleanView) this.setMapEditorCleanView(false);
+    return ed.active;
+  };
+
+  PG1_WORLD_25D.setMapEditorTool = function (kind) {
+    const ed = this._ensureMapEditorState();
+    if (MAP_EDITOR_CATALOG.some((c) => c.kind === kind)) {
+      ed.tool = kind;
+    }
+    return ed.tool;
+  };
+
+  PG1_WORLD_25D.setMapEditorScale = function (s) {
+    const ed = this._ensureMapEditorState();
+    const v = Math.max(0.5, Math.min(2.5, Number(s) || 1.0));
+    ed.scale = Math.round(v * 100) / 100;
+    return ed.scale;
+  };
+
+  PG1_WORLD_25D.setMapEditorBrush = function (n) {
+    const ed = this._ensureMapEditorState();
+    ed.brush = (Number(n) === 3) ? 3 : 1;
+    return ed.brush;
+  };
+
+  PG1_WORLD_25D.setMapEditorCleanView = function (on) {
+    const ed = this._ensureMapEditorState();
+    ed.cleanView = !!on;
+    if (typeof document !== "undefined") {
+      const topLeft = document.getElementById("hudTopLeftPanel");
+      const topRight = document.getElementById("hudTopRightPanel");
+      const restoreBtn = document.getElementById("btnRestoreEditorHud");
+      if (topLeft) topLeft.classList.toggle("hidden", ed.cleanView);
+      if (topRight) topRight.classList.toggle("hidden", ed.cleanView);
+      if (restoreBtn) restoreBtn.classList.toggle("hidden", !ed.cleanView);
+    }
+    return ed.cleanView;
+  };
+
+  PG1_WORLD_25D._spawnMapEditorItem = function (zoneKey, item) {
+    const ed = this._ensureMapEditorState();
+    const group = this._getZoneGroupByKey(zoneKey);
+    if (!group || typeof THREE === "undefined") return null;
+    const meshMap = ed._meshes[zoneKey];
+    if (!meshMap || meshMap.has(item.id)) return null;
+
+    const spec = MAP_EDITOR_CATALOG.find((c) => c.kind === item.kind);
+    if (!spec || spec.isEraser) return null;
+
+    const assets = global.PG1_FARM_DAWN_ASSETS || {};
+    const fAssets = global.PG1_FOREST_ASURIS_ASSETS || {};
+    const w = Math.round((item.w || spec.w) * 100) / 100;
+    const h = Math.round((item.h || spec.h) * 100) / 100;
+    const x = item.x;
+    const z = item.z;
+    const extraNodes = [];
+    let mainPivot = null;
+
+    if (spec.isBush16 && assets[spec.assetKey]) {
+      const bMat = new THREE.MeshStandardMaterial({
+        transparent: true, alphaTest: 0.35, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
+      });
+      if (typeof this._applyPropSnowShader === "function") {
+        this._applyPropSnowShader(bMat, { texelY: 1.0 / 64.0, minV: 0.28 });
+      }
+      const gGroup = new THREE.Group();
+      const bMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), bMat);
+      bMesh.position.y = h * 0.46;
+      bMesh.rotation.x = spec.tilt !== undefined ? spec.tilt : -0.22;
+      gGroup.add(bMesh);
+      gGroup.position.set(x, 0.0, z);
+      group.add(gGroup);
+      if (typeof this._prepareBush16Strip === "function") {
+        this._prepareBush16Strip(spec.assetKey, assets[spec.assetKey], (stripTex) => {
+          const instTex = stripTex.clone();
+          instTex.repeat.set(1 / 16, 1);
+          instTex.offset.set(0, 0);
+          instTex.needsUpdate = true;
+          bMat.map = instTex;
+          bMat.needsUpdate = true;
+        });
+      }
+      mainPivot = gGroup;
+    } else {
+      let key = spec.assetKey;
+      if (!assets[key] && !fAssets[key] && spec.fallbackKey) key = spec.fallbackKey;
+      mainPivot = this._addProp(group, key, x, z, w, h, {
+        noPop: true,
+        noCollide: true,
+        tilt: spec.tilt !== undefined ? spec.tilt : -0.20,
+        noShadow: !!spec.noShadow,
+        inNorthLake: zoneKey === "northLake",
+        inSouthForest: zoneKey === "southForest"
+      });
+    }
+
+    if (mainPivot && spec.hasGlow && typeof THREE !== "undefined") {
+      const prevLen = Array.isArray(this.lanternLights) ? this.lanternLights.length : 0;
+      const prevChildCount = group.children ? group.children.length : 0;
+      this._addLanternGlow(group, this._sceneRef, x, z, 0xfbbf24, 1.95, 9.5);
+      if (Array.isArray(this.lanternLights) && this.lanternLights.length > prevLen) {
+        for (let i = prevLen; i < this.lanternLights.length; i++) {
+          extraNodes.push({ type: "lightEntry", entry: this.lanternLights[i] });
+        }
+      }
+      if (group.children && group.children.length > prevChildCount) {
+        for (let i = prevChildCount; i < group.children.length; i++) {
+          extraNodes.push({ type: "child", node: group.children[i] });
+        }
+      }
+    }
+
+    if (mainPivot) {
+      meshMap.set(item.id, { pivot: mainPivot, extraNodes, zoneKey, x, z });
+    }
+    return mainPivot;
+  };
+
+  PG1_WORLD_25D._despawnMapEditorItem = function (zoneKey, id) {
+    const ed = this._ensureMapEditorState();
+    const meshMap = ed._meshes[zoneKey];
+    const group = this._getZoneGroupByKey(zoneKey);
+    if (!meshMap || !meshMap.has(id)) return false;
+    const rec = meshMap.get(id);
+    if (group && rec.pivot && group.remove) {
+      group.remove(rec.pivot);
+    }
+    if (Array.isArray(rec.extraNodes)) {
+      rec.extraNodes.forEach((ex) => {
+        if (ex.type === "child" && group && ex.node && group.remove) {
+          group.remove(ex.node);
+        } else if (ex.type === "lightEntry" && ex.entry) {
+          if (group && ex.entry.light && group.remove) group.remove(ex.entry.light);
+          if (Array.isArray(this.lanternLights)) {
+            const idx = this.lanternLights.indexOf(ex.entry);
+            if (idx >= 0) this.lanternLights.splice(idx, 1);
+          }
+        }
+      });
+    }
+    if (Array.isArray(this.envProps)) {
+      for (let i = this.envProps.length - 1; i >= 0; i--) {
+        if (this.envProps[i] && this.envProps[i].popPivot === rec.pivot) {
+          if (this.envProps[i].shMesh && group && group.remove) {
+            group.remove(this.envProps[i].shMesh);
+          }
+          this.envProps.splice(i, 1);
+        }
+      }
+    }
+    meshMap.delete(id);
+    return true;
+  };
+
+  PG1_WORLD_25D._restoreMapEditorZone = function (zoneKey) {
+    const ed = this._ensureMapEditorState();
+    if (!ed.zones[zoneKey]) return 0;
+    const meshMap = ed._meshes[zoneKey];
+    if (meshMap) meshMap.clear();
+    let count = 0;
+    ed.zones[zoneKey].forEach((item) => {
+      if (this._spawnMapEditorItem(zoneKey, item)) count++;
+    });
+    return count;
+  };
+
+  PG1_WORLD_25D.placeEditorObjectWorld = function (zoneKey, kind, x, z, scale) {
+    const ed = this._ensureMapEditorState();
+    const zk = (zoneKey === "northLake" || zoneKey === "southForest") ? zoneKey : "exterior";
+    const spec = MAP_EDITOR_CATALOG.find((c) => c.kind === kind && !c.isEraser);
+    if (!spec) return null;
+    const R = (this._zoneRadii && this._zoneRadii[zk]) ? this._zoneRadii[zk] : 22.0;
+    let px = Number(x) || 0;
+    let pz = Number(z) || 0;
+    const dist = Math.hypot(px, pz);
+    const maxR = Math.max(2.0, R - 0.65);
+    if (dist > maxR && dist > 0.001) {
+      px = (px / dist) * maxR;
+      pz = (pz / dist) * maxR;
+    }
+    const sc = Math.max(0.5, Math.min(2.5, Number(scale) || ed.scale || 1.0));
+    const item = {
+      id: "ed_" + zk + "_" + (ed._seq++),
+      kind: spec.kind,
+      x: Math.round(px * 100) / 100,
+      z: Math.round(pz * 100) / 100,
+      w: Math.round(spec.w * sc * 100) / 100,
+      h: Math.round(spec.h * sc * 100) / 100,
+      scale: Math.round(sc * 100) / 100
+    };
+    ed.zones[zk].push(item);
+    ed.history.push({ zoneKey: zk, id: item.id });
+    this._spawnMapEditorItem(zk, item);
+    this._saveMapEditorStorage();
+    return item;
+  };
+
+  PG1_WORLD_25D.eraseNearestEditorObject = function (zoneKey, x, z, maxDist) {
+    const ed = this._ensureMapEditorState();
+    const zk = (zoneKey === "northLake" || zoneKey === "southForest") ? zoneKey : "exterior";
+    const list = ed.zones[zk] || [];
+    const limit = typeof maxDist === "number" ? maxDist : 2.5;
+    let bestIdx = -1;
+    let bestD = limit;
+    for (let i = 0; i < list.length; i++) {
+      const d = Math.hypot(list[i].x - x, list[i].z - z);
+      if (d <= bestD) {
+        bestD = d;
+        bestIdx = i;
+      }
+    }
+    if (bestIdx < 0) return null;
+    const removed = list.splice(bestIdx, 1)[0];
+    this._despawnMapEditorItem(zk, removed.id);
+    ed.history = ed.history.filter((h) => !(h.zoneKey === zk && h.id === removed.id));
+    this._saveMapEditorStorage();
+    return removed;
+  };
+
+  PG1_WORLD_25D.undoMapEditor = function () {
+    const ed = this._ensureMapEditorState();
+    const zk = this.getActiveZoneKey();
+    let idx = -1;
+    for (let i = ed.history.length - 1; i >= 0; i--) {
+      if (ed.history[i].zoneKey === zk) { idx = i; break; }
+    }
+    if (idx >= 0) {
+      const entry = ed.history.splice(idx, 1)[0];
+      const list = ed.zones[zk] || [];
+      const itemIdx = list.findIndex((it) => it.id === entry.id);
+      if (itemIdx >= 0) {
+        const removed = list.splice(itemIdx, 1)[0];
+        this._despawnMapEditorItem(zk, removed.id);
+        this._saveMapEditorStorage();
+        return removed;
+      }
+    }
+    const list = ed.zones[zk] || [];
+    if (list.length > 0) {
+      const removed = list.pop();
+      this._despawnMapEditorItem(zk, removed.id);
+      this._saveMapEditorStorage();
+      return removed;
+    }
+    return null;
+  };
+
+  PG1_WORLD_25D.clearMapEditorZone = function (zoneKey) {
+    const ed = this._ensureMapEditorState();
+    const zk = zoneKey || this.getActiveZoneKey();
+    const list = ed.zones[zk] || [];
+    const count = list.length;
+    list.forEach((it) => this._despawnMapEditorItem(zk, it.id));
+    ed.zones[zk] = [];
+    ed.history = ed.history.filter((h) => h.zoneKey !== zk);
+    this._saveMapEditorStorage();
+    return count;
+  };
+
+  PG1_WORLD_25D.placeEditorObjectScreen = function (clientX, clientY, camera, domEl) {
+    const ed = this._ensureMapEditorState();
+    if (!ed.active || !camera || !domEl || typeof THREE === "undefined") return null;
+    if (this.houseState && this.houseState.floor > 0) return null;
+    const rect = domEl.getBoundingClientRect ? domEl.getBoundingClientRect() : { left: 0, top: 0, width: 1280, height: 720 };
+    const ndcX = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    const ndcY = -(((clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hit = new THREE.Vector3();
+    if (!raycaster.ray.intersectPlane(groundPlane, hit)) return null;
+
+    const zk = this.getActiveZoneKey();
+    if (ed.tool === "erase") {
+      const erased = this.eraseNearestEditorObject(zk, hit.x, hit.z, 2.5);
+      return { action: "erase", zoneKey: zk, item: erased };
+    }
+    const isClusterable = (ed.tool === "grass" || ed.tool === "bush" || ed.tool === "pebbles");
+    const offsets = (ed.brush === 3 && isClusterable)
+      ? [[0, 0], [-0.95, 0.55], [0.95, 0.55]]
+      : [[0, 0]];
+    const placed = [];
+    offsets.forEach(([ox, oz]) => {
+      const it = this.placeEditorObjectWorld(zk, ed.tool, hit.x + ox, hit.z + oz, ed.scale);
+      if (it) placed.push(it);
+    });
+    return { action: "place", zoneKey: zk, items: placed };
+  };
+
+  PG1_WORLD_25D.exportMapEditorJson = function (onlyCurrentZone) {
+    const ed = this._ensureMapEditorState();
+    const ver = (typeof global.__PG1_ASSET_VER__ === "string" ? global.__PG1_ASSET_VER__ : "v113n");
+    const zk = this.getActiveZoneKey();
+    const stripItem = (it) => ({
+      kind: it.kind,
+      x: Math.round(it.x * 100) / 100,
+      z: Math.round(it.z * 100) / 100,
+      w: Math.round(it.w * 100) / 100,
+      h: Math.round(it.h * 100) / 100,
+      scale: Math.round((it.scale || 1) * 100) / 100
+    });
+    const outZones = {};
+    if (onlyCurrentZone) {
+      outZones[zk] = (ed.zones[zk] || []).map(stripItem);
+    } else {
+      ["exterior", "southForest", "northLake"].forEach((k) => {
+        if ((ed.zones[k] || []).length > 0 || k === zk) {
+          outZones[k] = (ed.zones[k] || []).map(stripItem);
+        }
+      });
+    }
+    return JSON.stringify({
+      version: ver,
+      activeZone: zk,
+      zones: outZones
+    }, null, 2);
   };
 
   global.PG1_WORLD_25D = PG1_WORLD_25D;
