@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 74,
   "family_title": "Voltorb & Electrode",
   "source_file": "IMG_2502.PNG",
@@ -10,12 +11,14 @@
       "gender": "neutral",
       "sheet_size": [
         332,
-        414
+        390
       ],
       "total_frames": 46,
       "detected_texts": [
-        "Idle Attack Special Attack",
+        "Idle/",
         "Movement",
+        "Attack",
+        "Special Attack",
         "Asleep",
         "Hurt",
         "Next"
@@ -36,42 +39,87 @@
         },
         "special_attack": {
           "raw_labels": [
-            "Idle Attack Special Attack"
+            "Idle/ Attack Special Attack"
           ],
           "x": 8,
           "y": 186,
           "cell_w": 20,
           "cell_h": 20,
           "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 15
+          "cols": 7,
+          "rows": 1,
+          "count": 7
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 264,
+          "y": 240,
           "cell_w": 20,
           "cell_h": 20,
           "gap": 4,
-          "cols": 2,
+          "cols": 6,
           "rows": 1,
-          "count": 2
+          "count": 6
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 318,
+          "y": 294,
           "cell_w": 36,
           "cell_h": 35,
           "gap": 4,
           "cols": 8,
           "rows": 2,
-          "count": 12
+          "count": 16
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            2,
+            0
+          ],
+          "W": [
+            5,
+            2,
+            0
+          ],
+          "E": [
+            7,
+            2,
+            0
+          ],
+          "SW": [
+            9,
+            2,
+            0
+          ],
+          "SE": [
+            11,
+            2,
+            0
+          ],
+          "NW": [
+            13,
+            2,
+            0
+          ],
+          "NE": [
+            15,
+            2,
+            0
+          ]
         }
       }
     },
@@ -82,21 +130,23 @@
       "gender": "neutral",
       "sheet_size": [
         260,
-        366
+        361
       ],
       "total_frames": 39,
       "detected_texts": [
+        "Idle/",
         "Special Attack",
-        "Idle Movement",
+        "Movement",
+        "Attack",
         "Asleep",
         "Hurt",
         "Ripped by redblueyellow",
         "No credit needed"
       ],
       "categories": {
-        "movement": {
+        "attack": {
           "raw_labels": [
-            "Idle Movement"
+            "Idle/ Movement Attack"
           ],
           "x": 8,
           "y": 83,
@@ -127,7 +177,7 @@
           "x": 8,
           "y": 251,
           "cell_w": 23,
-          "cell_h": 23,
+          "cell_h": 19,
           "gap": 4,
           "cols": 2,
           "rows": 1,
@@ -138,13 +188,58 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 308,
+          "y": 304,
           "cell_w": 36,
-          "cell_h": 36,
+          "cell_h": 35,
           "gap": 4,
           "cols": 5,
           "rows": 1,
           "count": 5
+        }
+      },
+      "dirs": {
+        "c": "attack",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            9,
+            3,
+            0
+          ],
+          "SW": [
+            12,
+            3,
+            0
+          ],
+          "SE": [
+            15,
+            3,
+            0
+          ],
+          "NW": [
+            18,
+            3,
+            0
+          ],
+          "NE": [
+            21,
+            3,
+            0
+          ]
         }
       }
     }

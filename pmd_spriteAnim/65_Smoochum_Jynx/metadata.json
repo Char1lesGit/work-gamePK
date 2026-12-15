@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 65,
   "family_title": "Smoochum & Jynx",
   "source_file": "IMG_2492.PNG",
@@ -10,10 +11,11 @@
       "gender": "neutral",
       "sheet_size": [
         260,
-        658
+        654
       ],
       "total_frames": 98,
       "detected_texts": [
+        "Idle",
         "Movement",
         "Attack",
         "Special Attack",
@@ -21,70 +23,128 @@
         "Hurt"
       ],
       "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 21,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
           "x": 8,
-          "y": 84,
+          "y": 142,
           "cell_w": 21,
           "cell_h": 27,
           "gap": 4,
           "cols": 8,
-          "rows": 5,
-          "count": 36
+          "rows": 3,
+          "count": 24
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
           "x": 8,
-          "y": 269,
-          "cell_w": 23,
+          "y": 265,
+          "cell_w": 21,
           "cell_h": 27,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 19
+          "rows": 2,
+          "count": 16
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
           "x": 8,
-          "y": 392,
+          "y": 357,
           "cell_w": 23,
           "cell_h": 28,
           "gap": 4,
           "cols": 8,
           "rows": 3,
-          "count": 21
+          "count": 24
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 518,
+          "y": 483,
           "cell_w": 21,
           "cell_h": 26,
           "gap": 4,
-          "cols": 6,
+          "cols": 8,
           "rows": 1,
-          "count": 6
+          "count": 8
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 578,
+          "y": 543,
           "cell_w": 23,
           "cell_h": 27,
           "gap": 4,
           "cols": 8,
-          "rows": 2,
-          "count": 16
+          "rows": 3,
+          "count": 23
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            9,
+            3,
+            0
+          ],
+          "SW": [
+            12,
+            3,
+            0
+          ],
+          "SE": [
+            15,
+            3,
+            0
+          ],
+          "NW": [
+            18,
+            3,
+            0
+          ],
+          "NE": [
+            21,
+            3,
+            0
+          ]
         }
       }
     },
@@ -95,15 +155,16 @@
       "gender": "neutral",
       "sheet_size": [
         356,
-        671
+        658
       ],
-      "total_frames": 80,
+      "total_frames": 81,
       "detected_texts": [
         "Attack",
         "Special Attack",
-        "Idle Movement",
+        "Idle/",
+        "Movement",
         "Asleep",
-        "Hurt «3",
+        "Hurt",
         "Next",
         "Ripped by redblueyellow",
         "No credit needed"
@@ -111,7 +172,7 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle Movement"
+            "Idle/ Movement"
           ],
           "x": 8,
           "y": 84,
@@ -120,7 +181,7 @@
           "gap": 4,
           "cols": 8,
           "rows": 3,
-          "count": 21
+          "count": 23
         },
         "attack": {
           "raw_labels": [
@@ -155,24 +216,69 @@
           "x": 8,
           "y": 545,
           "cell_w": 27,
-          "cell_h": 31,
+          "cell_h": 26,
           "gap": 4,
-          "cols": 3,
+          "cols": 2,
           "rows": 1,
-          "count": 3
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
-            "Hurt «3"
+            "Hurt"
           ],
           "x": 8,
-          "y": 610,
-          "cell_w": 29,
-          "cell_h": 39,
+          "y": 605,
+          "cell_w": 31,
+          "cell_h": 31,
           "gap": 4,
           "cols": 8,
           "rows": 1,
           "count": 8
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            9,
+            3,
+            0
+          ],
+          "SW": [
+            12,
+            3,
+            0
+          ],
+          "SE": [
+            15,
+            3,
+            0
+          ],
+          "NW": [
+            18,
+            3,
+            0
+          ],
+          "NE": [
+            21,
+            2,
+            0
+          ]
         }
       }
     }

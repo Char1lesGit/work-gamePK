@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 77,
   "family_title": "Zapdos",
   "source_file": "IMG_2505.PNG",
@@ -10,12 +11,16 @@
       "gender": "neutral",
       "sheet_size": [
         580,
-        629
+        744
       ],
-      "total_frames": 54,
+      "total_frames": 53,
       "detected_texts": [
-        "Idle Movement",
+        "Idle/",
+        "Attack",
         "Special Attack",
+        "Movement",
+        "Asleep",
+        "Hurt",
         "Next",
         "Ripped by redblueyellow",
         "No credit needed"
@@ -23,29 +28,113 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle Movement"
+            "Idle/ Movement"
           ],
           "x": 8,
           "y": 84,
-          "cell_w": 52,
+          "cell_w": 49,
+          "cell_h": 51,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 224,
+          "cell_w": 55,
           "cell_h": 54,
           "gap": 4,
           "cols": 8,
-          "rows": 5,
-          "count": 33
+          "rows": 2,
+          "count": 15
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
           "x": 8,
-          "y": 404,
+          "y": 370,
           "cell_w": 67,
           "cell_h": 65,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 21
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 538,
+          "cell_w": 51,
+          "cell_h": 42,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 614,
+          "cell_w": 51,
+          "cell_h": 52,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            2,
+            0
+          ],
+          "W": [
+            5,
+            3,
+            0
+          ],
+          "E": [
+            5,
+            3,
+            1
+          ],
+          "SW": [
+            8,
+            2,
+            0
+          ],
+          "SE": [
+            8,
+            2,
+            1
+          ],
+          "NW": [
+            10,
+            3,
+            0
+          ],
+          "NE": [
+            10,
+            3,
+            1
+          ]
         }
       }
     }

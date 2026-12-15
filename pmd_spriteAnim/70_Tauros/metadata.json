@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 70,
   "family_title": "Tauros",
   "source_file": "IMG_2497.PNG",
@@ -9,8 +10,8 @@
       "name": "Tauros",
       "gender": "neutral",
       "sheet_size": [
-        332,
-        559
+        324,
+        598
       ],
       "total_frames": 52,
       "detected_texts": [
@@ -21,7 +22,7 @@
         "Asleep",
         "Hurt",
         "Next",
-        "Ripped by",
+        "Ripped by redblueyellow",
         "No credit needed"
       ],
       "categories": {
@@ -35,15 +36,15 @@
           "cell_h": 36,
           "gap": 4,
           "cols": 8,
-          "rows": 1,
-          "count": 8
+          "rows": 2,
+          "count": 10
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
           "x": 8,
-          "y": 154,
+          "y": 194,
           "cell_w": 34,
           "cell_h": 36,
           "gap": 4,
@@ -56,35 +57,35 @@
             "Attack"
           ],
           "x": 8,
-          "y": 264,
-          "cell_w": 36,
+          "y": 304,
+          "cell_w": 35,
           "cell_h": 35,
           "gap": 4,
           "cols": 8,
           "rows": 2,
-          "count": 15
+          "count": 13
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
           "x": 8,
-          "y": 372,
-          "cell_w": 35,
+          "y": 412,
+          "cell_w": 36,
           "cell_h": 35,
           "gap": 4,
-          "cols": 5,
+          "cols": 7,
           "rows": 1,
-          "count": 5
+          "count": 7
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 441,
+          "y": 481,
           "cell_w": 33,
-          "cell_h": 26,
+          "cell_h": 25,
           "gap": 4,
           "cols": 2,
           "rows": 1,
@@ -95,13 +96,58 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 501,
+          "y": 540,
           "cell_w": 35,
           "cell_h": 36,
           "gap": 4,
-          "cols": 7,
+          "cols": 5,
           "rows": 1,
-          "count": 7
+          "count": 5
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            6,
+            3,
+            1
+          ],
+          "SW": [
+            9,
+            3,
+            0
+          ],
+          "SE": [
+            9,
+            3,
+            1
+          ],
+          "NW": [
+            12,
+            3,
+            0
+          ],
+          "NE": [
+            12,
+            3,
+            1
+          ]
         }
       }
     }

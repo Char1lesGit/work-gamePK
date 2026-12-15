@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 71,
   "family_title": "Tentacool & Tentacruel",
   "source_file": "IMG_2498.PNG",
@@ -10,22 +11,23 @@
       "gender": "neutral",
       "sheet_size": [
         316,
-        556
+        617
       ],
       "total_frames": 67,
       "detected_texts": [
         "Special Attack",
         "Attack",
+        "Idle",
         "Movement",
         "Asleep",
         "Hurt",
-        "Ripped Wo",
-        "credit needed"
+        "Ripped by redblueyellow",
+        "No credit needed"
       ],
       "categories": {
-        "movement": {
+        "idle": {
           "raw_labels": [
-            "Movement"
+            "Idle"
           ],
           "x": 8,
           "y": 84,
@@ -33,17 +35,149 @@
           "cell_h": 29,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 24
+          "rows": 2,
+          "count": 11
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 180,
+          "cell_w": 23,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
           "x": 8,
-          "y": 213,
+          "y": 276,
+          "cell_w": 26,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 408,
           "cell_w": 34,
           "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 506,
+          "cell_w": 31,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 567,
+          "cell_w": 23,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            6,
+            3,
+            1
+          ],
+          "SW": [
+            9,
+            3,
+            0
+          ],
+          "SE": [
+            9,
+            3,
+            1
+          ],
+          "NW": [
+            12,
+            3,
+            0
+          ],
+          "NE": [
+            12,
+            3,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "file": "073_Tentacruel.png",
+      "dex": 73,
+      "name": "Tentacruel",
+      "gender": "neutral",
+      "sheet_size": [
+        276,
+        452
+      ],
+      "total_frames": 52,
+      "detected_texts": [
+        "Special Attack",
+        "Idle/",
+        "Attack",
+        "Movement",
+        "Asleep",
+        "Hurt",
+        "Next"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 28,
           "gap": 4,
           "cols": 8,
           "rows": 3,
@@ -54,7 +188,7 @@
             "Special Attack"
           ],
           "x": 8,
-          "y": 345,
+          "y": 210,
           "cell_w": 29,
           "cell_h": 30,
           "gap": 4,
@@ -67,98 +201,71 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 443,
-          "cell_w": 31,
-          "cell_h": 28,
-          "gap": 4,
-          "cols": 6,
-          "rows": 1,
-          "count": 6
-        },
-        "hurt": {
-          "raw_labels": [
-            "Hurt"
-          ],
-          "x": 8,
-          "y": 505,
-          "cell_w": 23,
-          "cell_h": 29,
-          "gap": 4,
-          "cols": 7,
-          "rows": 1,
-          "count": 7
-        }
-      }
-    },
-    {
-      "file": "073_Tentacruel.png",
-      "dex": 73,
-      "name": "Tentacruel",
-      "gender": "neutral",
-      "sheet_size": [
-        276,
-        451
-      ],
-      "total_frames": 52,
-      "detected_texts": [
-        "Special Attack",
-        "Idle Movement",
-        "Asleep",
-        "Hurt",
-        "Next"
-      ],
-      "categories": {
-        "movement": {
-          "raw_labels": [
-            "Idle Movement"
-          ],
-          "x": 8,
-          "y": 84,
-          "cell_w": 29,
-          "cell_h": 27,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 23
-        },
-        "special_attack": {
-          "raw_labels": [
-            "Special Attack"
-          ],
-          "x": 8,
-          "y": 207,
-          "cell_w": 29,
-          "cell_h": 30,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 20
-        },
-        "sleep": {
-          "raw_labels": [
-            "Asleep"
-          ],
-          "x": 8,
-          "y": 339,
+          "y": 308,
           "cell_w": 27,
-          "cell_h": 27,
+          "cell_h": 26,
           "gap": 4,
-          "cols": 2,
+          "cols": 8,
           "rows": 1,
-          "count": 2
+          "count": 8
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 400,
+          "y": 368,
           "cell_w": 29,
           "cell_h": 29,
           "gap": 4,
-          "cols": 7,
-          "rows": 1,
-          "count": 7
+          "cols": 8,
+          "rows": 2,
+          "count": 14
+        }
+      },
+      "dirs": {
+        "c": "attack",
+        "d": {
+          "S": [
+            0,
+            4,
+            0
+          ],
+          "N": [
+            4,
+            4,
+            0
+          ],
+          "W": [
+            8,
+            4,
+            0
+          ],
+          "E": [
+            8,
+            4,
+            1
+          ],
+          "SW": [
+            12,
+            4,
+            0
+          ],
+          "SE": [
+            12,
+            4,
+            1
+          ],
+          "NW": [
+            16,
+            4,
+            0
+          ],
+          "NE": [
+            16,
+            4,
+            1
+          ]
         }
       }
     }

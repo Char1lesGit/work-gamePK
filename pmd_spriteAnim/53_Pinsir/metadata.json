@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 53,
   "family_title": "Pinsir",
   "source_file": "IMG_2480.PNG",
@@ -10,13 +11,14 @@
       "gender": "neutral",
       "sheet_size": [
         308,
-        518
+        613
       ],
       "total_frames": 52,
       "detected_texts": [
         "Movement",
         "Attack",
         "Special Attack",
+        "Idle",
         "Asleep",
         "Hurt",
         "Next",
@@ -24,70 +26,128 @@
         "No credit needed"
       ],
       "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
           "x": 8,
-          "y": 84,
+          "y": 186,
           "cell_w": 29,
           "cell_h": 33,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 22
+          "rows": 2,
+          "count": 15
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
           "x": 8,
-          "y": 225,
+          "y": 290,
           "cell_w": 33,
           "cell_h": 34,
           "gap": 4,
           "cols": 8,
           "rows": 2,
-          "count": 14
+          "count": 10
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
           "x": 8,
-          "y": 331,
+          "y": 396,
           "cell_w": 33,
           "cell_h": 33,
           "gap": 4,
-          "cols": 6,
-          "rows": 1,
-          "count": 6
+          "cols": 8,
+          "rows": 2,
+          "count": 10
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 398,
+          "y": 500,
           "cell_w": 33,
-          "cell_h": 32,
+          "cell_h": 25,
           "gap": 4,
-          "cols": 3,
+          "cols": 2,
           "rows": 1,
-          "count": 3
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 464,
+          "y": 559,
           "cell_w": 31,
           "cell_h": 32,
           "gap": 4,
-          "cols": 7,
+          "cols": 5,
           "rows": 1,
-          "count": 7
+          "count": 5
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            6,
+            3,
+            1
+          ],
+          "SW": [
+            9,
+            3,
+            0
+          ],
+          "SE": [
+            9,
+            3,
+            1
+          ],
+          "NW": [
+            12,
+            3,
+            0
+          ],
+          "NE": [
+            12,
+            3,
+            1
+          ]
         }
       }
     }
