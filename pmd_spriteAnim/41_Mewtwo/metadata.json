@@ -1,0 +1,67 @@
+{
+  "sheet_num": 41,
+  "family_title": "Mewtwo",
+  "source_file": "IMG_2468.PNG",
+  "pokemon": [
+    {
+      "file": "150_Mewtwo.png",
+      "dex": 150,
+      "name": "Mewtwo",
+      "gender": "neutral",
+      "sheet_size": [
+        404,
+        546
+      ],
+      "total_frames": 52,
+      "detected_texts": [
+        "Movement",
+        "Attack Special Attack",
+        "Asleep",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 35,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 234,
+          "cell_w": 45,
+          "cell_h": 41,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 25
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 444,
+          "cell_w": 34,
+          "cell_h": 38,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        }
+      }
+    }
+  ]
+}

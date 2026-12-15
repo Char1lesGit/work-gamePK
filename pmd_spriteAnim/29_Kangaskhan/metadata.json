@@ -1,0 +1,109 @@
+{
+  "sheet_num": 29,
+  "family_title": "Kangaskhan",
+  "source_file": "IMG_2456.PNG",
+  "pokemon": [
+    {
+      "file": "115_Kangaskhan.png",
+      "dex": 115,
+      "name": "Kangaskhan",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        848
+      ],
+      "total_frames": 107,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt 3,",
+        "Other",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 6,
+          "count": 44
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 354,
+          "cell_w": 34,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 504,
+          "cell_w": 34,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 614,
+          "cell_w": 33,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt 3,"
+          ],
+          "x": 8,
+          "y": 681,
+          "cell_w": 32,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "other": {
+          "raw_labels": [
+            "Other"
+          ],
+          "x": 8,
+          "y": 791,
+          "cell_w": 34,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        }
+      }
+    }
+  ]
+}

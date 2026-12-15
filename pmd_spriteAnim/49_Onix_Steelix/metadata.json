@@ -1,0 +1,138 @@
+{
+  "sheet_num": 49,
+  "family_title": "Onix & Steelix",
+  "source_file": "IMG_2476.PNG",
+  "pokemon": [
+    {
+      "file": "095_Onix.png",
+      "dex": 95,
+      "name": "Onix",
+      "gender": "neutral",
+      "sheet_size": [
+        796,
+        664
+      ],
+      "total_frames": 50,
+      "detected_texts": [
+        "Attack",
+        "Special",
+        "Idle",
+        "Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 94,
+          "cell_h": 68,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special"
+          ],
+          "x": 8,
+          "y": 402,
+          "cell_w": 55,
+          "cell_h": 63,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 499,
+          "cell_w": 40,
+          "cell_h": 47,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 580,
+          "cell_w": 76,
+          "cell_h": 62,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      }
+    },
+    {
+      "file": "208_Steelix_Male.png",
+      "dex": 208,
+      "name": "Steelix",
+      "gender": "male",
+      "sheet_size": [
+        740,
+        960
+      ],
+      "total_frames": 82,
+      "detected_texts": [
+        "Attack"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 87,
+          "cell_h": 74,
+          "gap": 4,
+          "cols": 8,
+          "rows": 11,
+          "count": 82
+        }
+      }
+    },
+    {
+      "file": "208_Steelix_Female.png",
+      "dex": 208,
+      "name": "Steelix",
+      "gender": "female",
+      "sheet_size": [
+        740,
+        960
+      ],
+      "total_frames": 82,
+      "detected_texts": [
+        "Special Attack"
+      ],
+      "categories": {
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 87,
+          "cell_h": 74,
+          "gap": 4,
+          "cols": 8,
+          "rows": 11,
+          "count": 82
+        }
+      }
+    }
+  ]
+}

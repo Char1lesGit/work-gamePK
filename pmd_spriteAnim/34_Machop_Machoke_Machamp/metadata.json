@@ -1,0 +1,242 @@
+{
+  "sheet_num": 34,
+  "family_title": "Machop, Machoke & Machamp",
+  "source_file": "IMG_2461.PNG",
+  "pokemon": [
+    {
+      "file": "066_Machop.png",
+      "dex": 66,
+      "name": "Machop",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        603
+      ],
+      "total_frames": 70,
+      "detected_texts": [
+        "Idle",
+        "Attack 2",
+        "Special Attack",
+        "Movement",
+        "Attack 1",
+        "Asleep",
+        "Hurt 3",
+        "Next &",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 23,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 144,
+          "cell_w": 25,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack 1",
+            "Attack 2"
+          ],
+          "x": 8,
+          "y": 234,
+          "cell_w": 27,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 34
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 434,
+          "cell_w": 24,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 494,
+          "cell_w": 21,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt 3"
+          ],
+          "x": 8,
+          "y": 554,
+          "cell_w": 21,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        }
+      }
+    },
+    {
+      "file": "067_Machoke.png",
+      "dex": 67,
+      "name": "Machoke",
+      "gender": "neutral",
+      "sheet_size": [
+        348,
+        642
+      ],
+      "total_frames": 77,
+      "detected_texts": [
+        "Movement",
+        "Attack 1",
+        "Attack 2",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack 1",
+            "Attack 2"
+          ],
+          "x": 8,
+          "y": 222,
+          "cell_w": 38,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 39
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 452,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 521,
+          "cell_w": 24,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 587,
+          "cell_w": 35,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      }
+    },
+    {
+      "file": "068_Machamp.png",
+      "dex": 68,
+      "name": "Machamp",
+      "gender": "neutral",
+      "sheet_size": [
+        380,
+        556
+      ],
+      "total_frames": 67,
+      "detected_texts": [
+        "Attack",
+        "Attack",
+        "Asleep"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 42,
+          "cell_h": 44,
+          "gap": 4,
+          "cols": 8,
+          "rows": 8,
+          "count": 60
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 498,
+          "cell_w": 30,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    }
+  ]
+}

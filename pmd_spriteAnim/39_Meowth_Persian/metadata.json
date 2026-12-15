@@ -1,0 +1,196 @@
+{
+  "sheet_num": 39,
+  "family_title": "Meowth & Persian",
+  "source_file": "IMG_2466.PNG",
+  "pokemon": [
+    {
+      "file": "052_Meowth.png",
+      "dex": 52,
+      "name": "Meowth",
+      "gender": "neutral",
+      "sheet_size": [
+        268,
+        562
+      ],
+      "total_frames": 56,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Other",
+        "Idle Movement",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 24,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 174,
+          "cell_w": 30,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 239,
+          "cell_w": 28,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 345,
+          "cell_w": 24,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 405,
+          "cell_w": 24,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        },
+        "other": {
+          "raw_labels": [
+            "Other"
+          ],
+          "x": 8,
+          "y": 466,
+          "cell_w": 28,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        }
+      }
+    },
+    {
+      "file": "053_Persian.png",
+      "dex": 53,
+      "name": "Persian",
+      "gender": "neutral",
+      "sheet_size": [
+        396,
+        647
+      ],
+      "total_frames": 67,
+      "detected_texts": [
+        "Movement",
+        "Attack 2",
+        "Attack 1",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 36,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack 1",
+            "Attack 2"
+          ],
+          "x": 8,
+          "y": 228,
+          "cell_w": 44,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 29
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 418,
+          "cell_w": 40,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 524,
+          "cell_w": 33,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 590,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    }
+  ]
+}

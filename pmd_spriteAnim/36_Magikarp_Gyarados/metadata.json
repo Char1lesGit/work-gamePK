@@ -1,0 +1,265 @@
+{
+  "sheet_num": 36,
+  "family_title": "Magikarp & Gyarados",
+  "source_file": "IMG_2463.PNG",
+  "pokemon": [
+    {
+      "file": "129_Magikarp_Male.png",
+      "dex": 129,
+      "name": "Magikarp",
+      "gender": "male",
+      "sheet_size": [
+        308,
+        496
+      ],
+      "total_frames": 47,
+      "detected_texts": [
+        "Movement Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Movement Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 33
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 279,
+          "cell_w": 31,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 338,
+          "cell_w": 33,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 9
+        },
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 448,
+          "cell_w": 26,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
+        }
+      }
+    },
+    {
+      "file": "129_Magikarp_Female.png",
+      "dex": 129,
+      "name": "Magikarp",
+      "gender": "female",
+      "sheet_size": [
+        308,
+        466
+      ],
+      "total_frames": 47,
+      "detected_texts": [
+        "Idle",
+        "Movement Attack",
+        "Asleep",
+        "Next",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "attack": {
+          "raw_labels": [
+            "Movement Attack"
+          ],
+          "x": 8,
+          "y": 180,
+          "cell_w": 31,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 309,
+          "cell_w": 31,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 368,
+          "cell_w": 33,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 9
+        }
+      }
+    },
+    {
+      "file": "130_Gyarados_Male.png",
+      "dex": 130,
+      "name": "Gyarados",
+      "gender": "male",
+      "sheet_size": [
+        788,
+        822
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Movement"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 93,
+          "cell_h": 86,
+          "gap": 4,
+          "cols": 8,
+          "rows": 8,
+          "count": 62
+        }
+      }
+    },
+    {
+      "file": "130_Gyarados_Female.png",
+      "dex": 130,
+      "name": "Gyarados",
+      "gender": "female",
+      "sheet_size": [
+        788,
+        1025
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Movement",
+        "Special Attack",
+        "Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 87,
+          "cell_h": 76,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 354,
+          "cell_w": 87,
+          "cell_h": 76,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 544,
+          "cell_w": 93,
+          "cell_h": 86,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 844,
+          "cell_w": 68,
+          "cell_h": 58,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 936,
+          "cell_w": 66,
+          "cell_h": 67,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    }
+  ]
+}

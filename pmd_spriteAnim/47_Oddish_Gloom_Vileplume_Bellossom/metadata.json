@@ -1,0 +1,281 @@
+{
+  "sheet_num": 47,
+  "family_title": "Oddish, Gloom, Vileplume & Bellossom",
+  "source_file": "IMG_2474.PNG",
+  "pokemon": [
+    {
+      "file": "043_Oddish.png",
+      "dex": 43,
+      "name": "Oddish",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        361
+      ],
+      "total_frames": 37,
+      "detected_texts": [
+        "Idle Movement",
+        "Attack Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 25,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 172,
+          "cell_w": 24,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 258,
+          "cell_w": 23,
+          "cell_h": 23,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 315,
+          "cell_w": 25,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "044_Gloom.png",
+      "dex": 44,
+      "name": "Gloom",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        510
+      ],
+      "total_frames": 55,
+      "detected_texts": [
+        "Attack",
+        "Attack",
+        "Idle Movement",
+        "Special",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 30,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 207,
+          "cell_w": 32,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special"
+          ],
+          "x": 8,
+          "y": 336,
+          "cell_w": 32,
+          "cell_h": 23,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 393,
+          "cell_w": 30,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 452,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      }
+    },
+    {
+      "file": "045_Vileplume.png",
+      "dex": 45,
+      "name": "Vileplume",
+      "gender": "neutral",
+      "sheet_size": [
+        292,
+        325
+      ],
+      "total_frames": 37,
+      "detected_texts": [
+        "Idle Movement",
+        "Attack Special Attack",
+        "Asleep"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 176,
+          "cell_w": 31,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 274,
+          "cell_w": 31,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "182_Bellossom.png",
+      "dex": 182,
+      "name": "Bellossom",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        384
+      ],
+      "total_frames": 42,
+      "detected_texts": [
+        "Movement",
+        "Attack Special Attack",
+        "Asleep",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 25,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 210,
+          "cell_w": 25,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 9
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 302,
+          "cell_w": 27,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        }
+      }
+    }
+  ]
+}

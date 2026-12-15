@@ -1,0 +1,193 @@
+{
+  "sheet_num": 30,
+  "family_title": "Koffing & Weezing",
+  "source_file": "IMG_2457.PNG",
+  "pokemon": [
+    {
+      "file": "109_Koffing.png",
+      "dex": 109,
+      "name": "Koffing",
+      "gender": "neutral",
+      "sheet_size": [
+        340,
+        577
+      ],
+      "total_frames": 63,
+      "detected_texts": [
+        "Attack",
+        "Idle Movement",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 186,
+          "cell_w": 37,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 26
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 368,
+          "cell_w": 29,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 464,
+          "cell_w": 21,
+          "cell_h": 21,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 519,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    },
+    {
+      "file": "110_Weezing.png",
+      "dex": 110,
+      "name": "Weezing",
+      "gender": "neutral",
+      "sheet_size": [
+        412,
+        1022
+      ],
+      "total_frames": 83,
+      "detected_texts": [
+        "Idle Movement",
+        "Special Attack",
+        "Attack",
+        "Asleep",
+        "Hurt",
+        "Next"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 36,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 228,
+          "cell_w": 36,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 332,
+          "cell_w": 46,
+          "cell_h": 39,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 534,
+          "cell_w": 35,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 595,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 665,
+          "cell_w": 380,
+          "cell_h": 335,
+          "gap": 4,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
+        }
+      }
+    }
+  ]
+}

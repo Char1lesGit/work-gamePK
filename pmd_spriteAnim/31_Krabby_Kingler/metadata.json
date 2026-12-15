@@ -1,0 +1,180 @@
+{
+  "sheet_num": 31,
+  "family_title": "Krabby & Kingler",
+  "source_file": "IMG_2458.PNG",
+  "pokemon": [
+    {
+      "file": "098_Krabby.png",
+      "dex": 98,
+      "name": "Krabby",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        557
+      ],
+      "total_frames": 66,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 28,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 31
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 246,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 354,
+          "cell_w": 29,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 450,
+          "cell_w": 23,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 508,
+          "cell_w": 28,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "099_Kingler.png",
+      "dex": 99,
+      "name": "Kingler",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        725
+      ],
+      "total_frames": 89,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 35,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 30
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 270,
+          "cell_w": 36,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 423,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 570,
+          "cell_w": 27,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 629,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        }
+      }
+    }
+  ]
+}

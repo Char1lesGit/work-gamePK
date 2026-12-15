@@ -1,0 +1,152 @@
+{
+  "sheet_num": 48,
+  "family_title": "Omanyte & Omastar",
+  "source_file": "IMG_2475.PNG",
+  "pokemon": [
+    {
+      "file": "138_Omanyte.png",
+      "dex": 138,
+      "name": "Omanyte",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        452
+      ],
+      "total_frames": 58,
+      "detected_texts": [
+        "Movement Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Movement Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 27,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 34
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 264,
+          "cell_w": 25,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 322,
+          "cell_w": 26,
+          "cell_h": 22,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 378,
+          "cell_w": 27,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        }
+      }
+    },
+    {
+      "file": "139_Omastar.png",
+      "dex": 139,
+      "name": "Omastar",
+      "gender": "neutral",
+      "sheet_size": [
+        292,
+        490
+      ],
+      "total_frames": 50,
+      "detected_texts": [
+        "Movement Attack",
+        "Idle Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Movement Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 30,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Idle Special Attack"
+          ],
+          "x": 8,
+          "y": 213,
+          "cell_w": 30,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 345,
+          "cell_w": 24,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 406,
+          "cell_w": 31,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        }
+      }
+    }
+  ]
+}

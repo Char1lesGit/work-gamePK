@@ -1,0 +1,156 @@
+{
+  "sheet_num": 38,
+  "family_title": "Mankey & Primeape",
+  "source_file": "IMG_2465.PNG",
+  "pokemon": [
+    {
+      "file": "056_Mankey.png",
+      "dex": 56,
+      "name": "Mankey",
+      "gender": "neutral",
+      "sheet_size": [
+        300,
+        518
+      ],
+      "total_frames": 55,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Idle Movement",
+        "Asleep",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 30,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 225,
+          "cell_w": 32,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 363,
+          "cell_w": 29,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 463,
+          "cell_w": 36,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    },
+    {
+      "file": "057_Primeape.png",
+      "dex": 57,
+      "name": "Primeape",
+      "gender": "neutral",
+      "sheet_size": [
+        300,
+        550
+      ],
+      "total_frames": 76,
+      "detected_texts": [
+        "Attack 2",
+        "Attack 1",
+        "Special Attack",
+        "Idle Movement",
+        "Asleep",
+        "Hurt",
+        "Next"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 32,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack 1",
+            "Attack 2"
+          ],
+          "x": 8,
+          "y": 219,
+          "cell_w": 32,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 39
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 434,
+          "cell_w": 31,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 498,
+          "cell_w": 34,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    }
+  ]
+}

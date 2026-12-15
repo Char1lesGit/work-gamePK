@@ -1,0 +1,170 @@
+{
+  "sheet_num": 50,
+  "family_title": "Paras & Parasect",
+  "source_file": "IMG_2477.PNG",
+  "pokemon": [
+    {
+      "file": "046_Paras.png",
+      "dex": 46,
+      "name": "Paras",
+      "gender": "neutral",
+      "sheet_size": [
+        276,
+        499
+      ],
+      "total_frames": 67,
+      "detected_texts": [
+        "Movement Attack 1",
+        "Attack 2",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack 2",
+            "Movement Attack 1"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 6,
+          "count": 47
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 306,
+          "cell_w": 28,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 400,
+          "cell_w": 24,
+          "cell_h": 22,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 456,
+          "cell_w": 24,
+          "cell_h": 21,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    },
+    {
+      "file": "047_Parasect.png",
+      "dex": 47,
+      "name": "Parasect",
+      "gender": "neutral",
+      "sheet_size": [
+        348,
+        568
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Attack 1",
+        "Movement",
+        "Attack 2",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 30,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack 1",
+            "Attack 2"
+          ],
+          "x": 8,
+          "y": 210,
+          "cell_w": 38,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 354,
+          "cell_w": 34,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 456,
+          "cell_w": 28,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 517,
+          "cell_w": 32,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    }
+  ]
+}

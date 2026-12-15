@@ -1,0 +1,423 @@
+{
+  "sheet_num": 51,
+  "family_title": "Pichu, Pikachu & Raichu",
+  "source_file": "IMG_2478.PNG",
+  "pokemon": [
+    {
+      "file": "172_Pichu.png",
+      "dex": 172,
+      "name": "Pichu",
+      "gender": "neutral",
+      "sheet_size": [
+        292,
+        430
+      ],
+      "total_frames": 50,
+      "detected_texts": [
+        "Attack Special Attack",
+        "Movement",
+        "Asleep",
+        "Next",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 25,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 184,
+          "cell_w": 27,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 282,
+          "cell_w": 22,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 344,
+          "cell_w": 31,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        }
+      }
+    },
+    {
+      "file": "025_Pikachu_Male.png",
+      "dex": 25,
+      "name": "Pikachu",
+      "gender": "male",
+      "sheet_size": [
+        316,
+        603
+      ],
+      "total_frames": 66,
+      "detected_texts": [
+        "Attack",
+        "Movement",
+        "Special",
+        "Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 219,
+          "cell_w": 34,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 26
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special"
+          ],
+          "x": 8,
+          "y": 389,
+          "cell_w": 29,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 453,
+          "cell_w": 28,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 515,
+          "cell_w": 29,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        }
+      }
+    },
+    {
+      "file": "025_Pikachu_Female.png",
+      "dex": 25,
+      "name": "Pikachu",
+      "gender": "female",
+      "sheet_size": [
+        316,
+        603
+      ],
+      "total_frames": 66,
+      "detected_texts": [
+        "Attack",
+        "Movement",
+        "Special",
+        "Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 28,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 219,
+          "cell_w": 34,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 26
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special"
+          ],
+          "x": 8,
+          "y": 389,
+          "cell_w": 29,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 453,
+          "cell_w": 28,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 515,
+          "cell_w": 28,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        }
+      }
+    },
+    {
+      "file": "026_Raichu_Male.png",
+      "dex": 26,
+      "name": "Raichu",
+      "gender": "male",
+      "sheet_size": [
+        332,
+        562
+      ],
+      "total_frames": 58,
+      "detected_texts": [
+        "Idle Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 34,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 228,
+          "cell_w": 34,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 294,
+          "cell_w": 33,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 400,
+          "cell_w": 30,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 466,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        }
+      }
+    },
+    {
+      "file": "026_Raichu_Female.png",
+      "dex": 26,
+      "name": "Raichu",
+      "gender": "female",
+      "sheet_size": [
+        332,
+        558
+      ],
+      "total_frames": 58,
+      "detected_texts": [
+        "Idle Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 34,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 228,
+          "cell_w": 34,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 294,
+          "cell_w": 33,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 400,
+          "cell_w": 30,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 466,
+          "cell_w": 36,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "sheet_num": 40,
+  "family_title": "Mew",
+  "source_file": "IMG_2467.PNG",
+  "pokemon": [
+    {
+      "file": "151_Mew.png",
+      "dex": 151,
+      "name": "Mew",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        442
+      ],
+      "total_frames": 58,
+      "detected_texts": [],
+      "categories": {
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 80,
+          "cell_w": 36,
+          "cell_h": 39,
+          "gap": 4,
+          "cols": 8,
+          "rows": 8,
+          "count": 58
+        }
+      }
+    }
+  ]
+}

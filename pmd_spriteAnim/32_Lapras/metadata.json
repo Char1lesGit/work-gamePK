@@ -1,0 +1,67 @@
+{
+  "sheet_num": 32,
+  "family_title": "Lapras",
+  "source_file": "IMG_2459.PNG",
+  "pokemon": [
+    {
+      "file": "131_Lapras.png",
+      "dex": 131,
+      "name": "Lapras",
+      "gender": "neutral",
+      "sheet_size": [
+        444,
+        626
+      ],
+      "total_frames": 66,
+      "detected_texts": [
+        "Movement",
+        "Attack Special Attack",
+        "Asleep",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 47,
+          "cell_h": 45,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 310,
+          "cell_w": 50,
+          "cell_h": 50,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 502,
+          "cell_w": 40,
+          "cell_h": 49,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        }
+      }
+    }
+  ]
+}

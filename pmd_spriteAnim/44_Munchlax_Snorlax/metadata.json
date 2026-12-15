@@ -1,0 +1,113 @@
+{
+  "sheet_num": 44,
+  "family_title": "Munchlax & Snorlax",
+  "source_file": "IMG_2471.PNG",
+  "pokemon": [
+    {
+      "file": "446_Munchlax.png",
+      "dex": 446,
+      "name": "Munchlax",
+      "gender": "neutral",
+      "sheet_size": [
+        428,
+        537
+      ],
+      "total_frames": 53,
+      "detected_texts": [
+        "Other 2",
+        "Special 2",
+        "Hurt",
+        "ripped by",
+        "credit needed,"
+      ],
+      "categories": {
+        "special_attack": {
+          "raw_labels": [
+            "Special 2"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 47,
+          "cell_h": 40,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 246,
+          "cell_w": 28,
+          "cell_h": 41,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        },
+        "other": {
+          "raw_labels": [
+            "Other 2",
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 366,
+          "cell_w": 48,
+          "cell_h": 47,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
+        }
+      }
+    },
+    {
+      "file": "143_Snorlax.png",
+      "dex": 143,
+      "name": "Snorlax",
+      "gender": "neutral",
+      "sheet_size": [
+        340,
+        584
+      ],
+      "total_frames": 67,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 37,
+          "cell_h": 43,
+          "gap": 4,
+          "cols": 8,
+          "rows": 7,
+          "count": 50
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 443,
+          "cell_w": 34,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        }
+      }
+    }
+  ]
+}

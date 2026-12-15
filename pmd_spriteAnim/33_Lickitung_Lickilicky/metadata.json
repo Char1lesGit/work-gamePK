@@ -1,0 +1,166 @@
+{
+  "sheet_num": 33,
+  "family_title": "Lickitung & Lickilicky",
+  "source_file": "IMG_2460.PNG",
+  "pokemon": [
+    {
+      "file": "108_Lickitung.png",
+      "dex": 108,
+      "name": "Lickitung",
+      "gender": "neutral",
+      "sheet_size": [
+        404,
+        699
+      ],
+      "total_frames": 90,
+      "detected_texts": [
+        "Attack",
+        "Special",
+        "Movement",
+        "Attack",
+        "Asleep",
+        "Ripped by redblueyellow Wo",
+        "credit"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 45,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 26
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 262,
+          "cell_w": 45,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 8,
+          "rows": 6,
+          "count": 44
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special"
+          ],
+          "x": 8,
+          "y": 538,
+          "cell_w": 35,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 607,
+          "cell_w": 36,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        }
+      }
+    },
+    {
+      "file": "463_Lickilicky.png",
+      "dex": 463,
+      "name": "Lickilicky",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        727
+      ],
+      "total_frames": 98,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 32,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 31
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 270,
+          "cell_w": 34,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 23
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 417,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 23
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 564,
+          "cell_w": 32,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 631,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "sheet_num": 43,
+  "family_title": "Moltres",
+  "source_file": "IMG_2470.PNG",
+  "pokemon": [
+    {
+      "file": "146_Moltres.png",
+      "dex": 146,
+      "name": "Moltres",
+      "gender": "neutral",
+      "sheet_size": [
+        708,
+        583
+      ],
+      "total_frames": 32,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Idle Movement",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 83,
+          "cell_h": 59,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 240,
+          "cell_w": 67,
+          "cell_h": 59,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 333,
+          "cell_w": 94,
+          "cell_h": 54,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 421,
+          "cell_w": 52,
+          "cell_h": 43,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 498,
+          "cell_w": 57,
+          "cell_h": 63,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    }
+  ]
+}

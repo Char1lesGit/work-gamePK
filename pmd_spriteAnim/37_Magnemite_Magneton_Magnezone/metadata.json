@@ -1,0 +1,237 @@
+{
+  "sheet_num": 37,
+  "family_title": "Magnemite, Magneton & Magnezone",
+  "source_file": "IMG_2464.PNG",
+  "pokemon": [
+    {
+      "file": "081_Magnemite.png",
+      "dex": 81,
+      "name": "Magnemite",
+      "gender": "neutral",
+      "sheet_size": [
+        572,
+        500
+      ],
+      "total_frames": 69,
+      "detected_texts": [
+        "Special Attack",
+        "Attack",
+        "Hurt",
+        "Asleep",
+        "Other"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 80,
+          "cell_w": 66,
+          "cell_h": 23,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 33
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 245,
+          "cell_w": 19,
+          "cell_h": 20,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 347,
+          "cell_w": 25,
+          "cell_h": 17,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 398,
+          "cell_w": 33,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "other": {
+          "raw_labels": [
+            "Other"
+          ],
+          "x": 8,
+          "y": 463,
+          "cell_w": 23,
+          "cell_h": 15,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        }
+      }
+    },
+    {
+      "file": "082_Magneton.png",
+      "dex": 82,
+      "name": "Magneton",
+      "gender": "neutral",
+      "sheet_size": [
+        324,
+        428
+      ],
+      "total_frames": 50,
+      "detected_texts": [
+        "Special Attack",
+        "Idle/Move/Attack",
+        "Hurt",
+        "Asleep"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Idle/Move/Attack"
+          ],
+          "x": 8,
+          "y": 80,
+          "cell_w": 29,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 215,
+          "cell_w": 25,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 309,
+          "cell_w": 27,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 370,
+          "cell_w": 35,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      }
+    },
+    {
+      "file": "462_Magnezone.png",
+      "dex": 462,
+      "name": "Magnezone",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        411
+      ],
+      "total_frames": 42,
+      "detected_texts": [
+        "Anything",
+        "Hurt",
+        "Asleep",
+        "Others",
+        "Next",
+        "Ripped by",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Anything"
+          ],
+          "x": 8,
+          "y": 80,
+          "cell_w": 34,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 221,
+          "cell_w": 33,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 283,
+          "cell_w": 36,
+          "cell_h": 44,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "other": {
+          "raw_labels": [
+            "Others"
+          ],
+          "x": 8,
+          "y": 361,
+          "cell_w": 35,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      }
+    }
+  ]
+}
