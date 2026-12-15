@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 43,
   "family_title": "Moltres",
   "source_file": "IMG_2470.PNG",
@@ -16,7 +17,8 @@
       "detected_texts": [
         "Attack",
         "Special Attack",
-        "Idle Movement",
+        "Idle/",
+        "Movement",
         "Asleep",
         "Hurt",
         "Next",
@@ -26,7 +28,7 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle Movement"
+            "Idle/ Movement"
           ],
           "x": 8,
           "y": 84,
@@ -88,6 +90,51 @@
           "cols": 5,
           "rows": 1,
           "count": 5
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            6,
+            3,
+            1
+          ],
+          "SW": [
+            9,
+            3,
+            0
+          ],
+          "SE": [
+            9,
+            3,
+            1
+          ],
+          "NW": [
+            12,
+            3,
+            0
+          ],
+          "NE": [
+            12,
+            3,
+            1
+          ]
         }
       }
     }

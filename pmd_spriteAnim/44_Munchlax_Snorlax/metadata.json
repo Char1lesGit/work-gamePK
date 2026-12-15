@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 44,
   "family_title": "Munchlax & Snorlax",
   "source_file": "IMG_2471.PNG",
@@ -9,37 +10,65 @@
       "name": "Munchlax",
       "gender": "neutral",
       "sheet_size": [
-        428,
-        537
+        276,
+        562
       ],
-      "total_frames": 53,
+      "total_frames": 55,
       "detected_texts": [
-        "Other 2",
-        "Special 2",
+        "thysal” Soccal Other",
+        "dle Movement",
+        "Special Other",
+        "Sleeping",
         "Hurt",
-        "ripped by",
-        "credit needed,"
+        "of TimesDarkness ripped by",
+        "Maokohira Plo credit neecdecl"
       ],
       "categories": {
-        "special_attack": {
+        "movement": {
           "raw_labels": [
-            "Special 2"
+            "dle Movement"
           ],
           "x": 8,
           "y": 84,
-          "cell_w": 47,
-          "cell_h": 40,
+          "cell_w": 33,
+          "cell_h": 47,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Other"
+          ],
+          "x": 8,
+          "y": 165,
+          "cell_w": 28,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        },
+        "sleep": {
+          "raw_labels": [
+            "Sleeping"
+          ],
+          "x": 8,
+          "y": 234,
+          "cell_w": 24,
+          "cell_h": 28,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 20
+          "rows": 1,
+          "count": 8
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 246,
+          "y": 296,
           "cell_w": 28,
           "cell_h": 41,
           "gap": 4,
@@ -49,17 +78,61 @@
         },
         "other": {
           "raw_labels": [
-            "Other 2",
-            "Untagged"
+            "thysal” Soccal Other"
           ],
           "x": 8,
-          "y": 366,
-          "cell_w": 48,
-          "cell_h": 47,
+          "y": 416,
+          "cell_w": 29,
+          "cell_h": 28,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 22
+          "rows": 4,
+          "count": 26
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            4,
+            0
+          ],
+          "N": [
+            0,
+            4,
+            0
+          ],
+          "W": [
+            0,
+            4,
+            0
+          ],
+          "SW": [
+            0,
+            4,
+            0
+          ],
+          "NW": [
+            0,
+            4,
+            0
+          ],
+          "E": [
+            0,
+            4,
+            1
+          ],
+          "SE": [
+            0,
+            4,
+            1
+          ],
+          "NE": [
+            0,
+            4,
+            1
+          ]
         }
       }
     },
@@ -69,43 +142,144 @@
       "name": "Snorlax",
       "gender": "neutral",
       "sheet_size": [
-        340,
-        584
+        316,
+        720
       ],
       "total_frames": 67,
       "detected_texts": [
         "Attack",
+        "Movement",
         "Special Attack",
+        "Idle",
+        "Asleep",
+        "Hurt",
         "Next",
         "Ripped by redblueyellow",
         "No credit needed"
       ],
       "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 34,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 196,
+          "cell_w": 32,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
           "x": 8,
-          "y": 84,
-          "cell_w": 37,
-          "cell_h": 43,
+          "y": 306,
+          "cell_w": 34,
+          "cell_h": 37,
           "gap": 4,
           "cols": 8,
-          "rows": 7,
-          "count": 50
+          "rows": 3,
+          "count": 18
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
           "x": 8,
-          "y": 443,
+          "y": 459,
           "cell_w": 34,
           "cell_h": 37,
           "gap": 4,
           "cols": 8,
           "rows": 3,
           "count": 17
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 612,
+          "cell_w": 37,
+          "cell_h": 19,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 665,
+          "cell_w": 35,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            6,
+            3,
+            1
+          ],
+          "SW": [
+            9,
+            3,
+            0
+          ],
+          "SE": [
+            9,
+            3,
+            1
+          ],
+          "NW": [
+            12,
+            3,
+            0
+          ],
+          "NE": [
+            12,
+            3,
+            1
+          ]
         }
       }
     }

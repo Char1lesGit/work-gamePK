@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 48,
   "family_title": "Omanyte & Omastar",
   "source_file": "IMG_2475.PNG",
@@ -10,12 +11,14 @@
       "gender": "neutral",
       "sheet_size": [
         260,
-        452
+        448
       ],
       "total_frames": 58,
       "detected_texts": [
-        "Movement Attack",
+        "Movement",
+        "Idle",
         "Special Attack",
+        "Attack",
         "Asleep",
         "Hurt",
         "Next",
@@ -23,27 +26,40 @@
         "No credit needed"
       ],
       "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 27,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
         "attack": {
           "raw_labels": [
             "Movement Attack"
           ],
           "x": 8,
-          "y": 84,
+          "y": 170,
           "cell_w": 27,
           "cell_h": 26,
           "gap": 4,
           "cols": 8,
-          "rows": 5,
-          "count": 34
+          "rows": 3,
+          "count": 24
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
           "x": 8,
-          "y": 264,
+          "y": 290,
           "cell_w": 25,
-          "cell_h": 24,
+          "cell_h": 23,
           "gap": 4,
           "cols": 8,
           "rows": 1,
@@ -54,80 +70,9 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 322,
-          "cell_w": 26,
-          "cell_h": 22,
-          "gap": 4,
-          "cols": 4,
-          "rows": 1,
-          "count": 4
-        },
-        "hurt": {
-          "raw_labels": [
-            "Hurt"
-          ],
-          "x": 8,
-          "y": 378,
-          "cell_w": 27,
-          "cell_h": 24,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 12
-        }
-      }
-    },
-    {
-      "file": "139_Omastar.png",
-      "dex": 139,
-      "name": "Omastar",
-      "gender": "neutral",
-      "sheet_size": [
-        292,
-        490
-      ],
-      "total_frames": 50,
-      "detected_texts": [
-        "Movement Attack",
-        "Idle Special Attack",
-        "Asleep",
-        "Hurt"
-      ],
-      "categories": {
-        "attack": {
-          "raw_labels": [
-            "Movement Attack"
-          ],
-          "x": 8,
-          "y": 84,
-          "cell_w": 30,
-          "cell_h": 29,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 19
-        },
-        "special_attack": {
-          "raw_labels": [
-            "Idle Special Attack"
-          ],
-          "x": 8,
-          "y": 213,
-          "cell_w": 30,
-          "cell_h": 30,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 19
-        },
-        "sleep": {
-          "raw_labels": [
-            "Asleep"
-          ],
-          "x": 8,
-          "y": 345,
-          "cell_w": 24,
-          "cell_h": 27,
+          "y": 347,
+          "cell_w": 21,
+          "cell_h": 21,
           "gap": 4,
           "cols": 2,
           "rows": 1,
@@ -138,13 +83,176 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 406,
-          "cell_w": 31,
-          "cell_h": 29,
+          "y": 402,
+          "cell_w": 27,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      },
+      "dirs": {
+        "c": "idle",
+        "d": {
+          "S": [
+            0,
+            2,
+            0
+          ],
+          "N": [
+            2,
+            2,
+            0
+          ],
+          "W": [
+            4,
+            2,
+            0
+          ],
+          "E": [
+            6,
+            2,
+            0
+          ],
+          "SW": [
+            8,
+            2,
+            0
+          ],
+          "SE": [
+            10,
+            2,
+            0
+          ],
+          "NW": [
+            12,
+            2,
+            0
+          ],
+          "NE": [
+            14,
+            2,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "file": "139_Omastar.png",
+      "dex": 139,
+      "name": "Omastar",
+      "gender": "neutral",
+      "sheet_size": [
+        292,
+        424
+      ],
+      "total_frames": 50,
+      "detected_texts": [
+        "Movement",
+        "Idle/",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Movement Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 28,
+          "cell_h": 28,
           "gap": 4,
           "cols": 8,
           "rows": 2,
-          "count": 10
+          "count": 16
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Idle/ Special Attack"
+          ],
+          "x": 8,
+          "y": 178,
+          "cell_w": 30,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 241,
+          "cell_w": 29,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 304,
+          "cell_w": 31,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        }
+      },
+      "dirs": {
+        "c": "attack",
+        "d": {
+          "S": [
+            0,
+            2,
+            0
+          ],
+          "N": [
+            2,
+            2,
+            0
+          ],
+          "W": [
+            4,
+            2,
+            0
+          ],
+          "E": [
+            6,
+            2,
+            0
+          ],
+          "SW": [
+            8,
+            2,
+            0
+          ],
+          "SE": [
+            10,
+            2,
+            0
+          ],
+          "NW": [
+            12,
+            2,
+            0
+          ],
+          "NE": [
+            14,
+            2,
+            0
+          ]
         }
       }
     }

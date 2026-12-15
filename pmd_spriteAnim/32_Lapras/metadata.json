@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 32,
   "family_title": "Lapras",
   "source_file": "IMG_2459.PNG",
@@ -10,21 +11,24 @@
       "gender": "neutral",
       "sheet_size": [
         444,
-        626
+        720
       ],
       "total_frames": 66,
       "detected_texts": [
+        "Idle",
         "Movement",
-        "Attack Special Attack",
+        "Attack",
+        "Special Attack",
         "Asleep",
+        "Hurt",
         "Next",
         "Ripped by redblueyellow",
-        "No credit"
+        "No credit needeed"
       ],
       "categories": {
-        "movement": {
+        "idle": {
           "raw_labels": [
-            "Movement"
+            "Idle"
           ],
           "x": 8,
           "y": 84,
@@ -32,15 +36,28 @@
           "cell_h": 45,
           "gap": 4,
           "cols": 8,
-          "rows": 4,
-          "count": 32
+          "rows": 2,
+          "count": 16
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 212,
+          "cell_w": 47,
+          "cell_h": 45,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
         },
         "special_attack": {
           "raw_labels": [
             "Attack Special Attack"
           ],
           "x": 8,
-          "y": 310,
+          "y": 389,
           "cell_w": 50,
           "cell_h": 50,
           "gap": 4,
@@ -53,13 +70,71 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 502,
+          "y": 581,
           "cell_w": 40,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 649,
+          "cell_w": 39,
           "cell_h": 49,
           "gap": 4,
           "cols": 8,
-          "rows": 2,
-          "count": 16
+          "rows": 1,
+          "count": 8
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            9,
+            3,
+            0
+          ],
+          "SW": [
+            12,
+            3,
+            0
+          ],
+          "SE": [
+            15,
+            3,
+            0
+          ],
+          "NW": [
+            18,
+            2,
+            0
+          ],
+          "NE": [
+            20,
+            2,
+            0
+          ]
         }
       }
     }

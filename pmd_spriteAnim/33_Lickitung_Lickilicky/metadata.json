@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 33,
   "family_title": "Lickitung & Lickilicky",
   "source_file": "IMG_2460.PNG",
@@ -10,22 +11,23 @@
       "gender": "neutral",
       "sheet_size": [
         404,
-        699
+        767
       ],
       "total_frames": 90,
       "detected_texts": [
-        "Attack",
-        "Special",
+        "Special Attack",
+        "Idle",
         "Movement",
         "Attack",
         "Asleep",
-        "Ripped by redblueyellow Wo",
-        "credit"
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
       ],
       "categories": {
-        "movement": {
+        "idle": {
           "raw_labels": [
-            "Movement"
+            "Idle"
           ],
           "x": 8,
           "y": 84,
@@ -33,47 +35,118 @@
           "cell_h": 33,
           "gap": 4,
           "cols": 8,
-          "rows": 4,
-          "count": 26
+          "rows": 2,
+          "count": 14
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 188,
+          "cell_w": 35,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
           "x": 8,
-          "y": 262,
+          "y": 323,
+          "cell_w": 45,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 27
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 501,
           "cell_w": 45,
           "cell_h": 37,
           "gap": 4,
           "cols": 8,
-          "rows": 6,
-          "count": 44
-        },
-        "special_attack": {
-          "raw_labels": [
-            "Special"
-          ],
-          "x": 8,
-          "y": 538,
-          "cell_w": 35,
-          "cell_h": 35,
-          "gap": 4,
-          "cols": 4,
-          "rows": 1,
-          "count": 4
+          "rows": 3,
+          "count": 21
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 607,
+          "y": 654,
+          "cell_w": 30,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 712,
           "cell_w": 36,
           "cell_h": 33,
           "gap": 4,
           "cols": 8,
-          "rows": 2,
-          "count": 16
+          "rows": 1,
+          "count": 8
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            2,
+            0
+          ],
+          "N": [
+            2,
+            2,
+            0
+          ],
+          "W": [
+            4,
+            2,
+            0
+          ],
+          "E": [
+            6,
+            2,
+            0
+          ],
+          "SW": [
+            8,
+            2,
+            0
+          ],
+          "SE": [
+            10,
+            2,
+            0
+          ],
+          "NW": [
+            12,
+            3,
+            0
+          ],
+          "NE": [
+            15,
+            3,
+            0
+          ]
         }
       }
     },
@@ -84,20 +157,21 @@
       "gender": "neutral",
       "sheet_size": [
         332,
-        727
+        834
       ],
       "total_frames": 98,
       "detected_texts": [
         "Movement",
         "Attack",
         "Special Attack",
+        "Idle",
         "Asleep",
         "Hurt"
       ],
       "categories": {
-        "movement": {
+        "idle": {
           "raw_labels": [
-            "Movement"
+            "Idle"
           ],
           "x": 8,
           "y": 84,
@@ -105,15 +179,28 @@
           "cell_h": 35,
           "gap": 4,
           "cols": 8,
-          "rows": 4,
-          "count": 31
+          "rows": 3,
+          "count": 17
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 231,
+          "cell_w": 32,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
           "x": 8,
-          "y": 270,
+          "y": 378,
           "cell_w": 34,
           "cell_h": 35,
           "gap": 4,
@@ -126,7 +213,7 @@
             "Special Attack"
           ],
           "x": 8,
-          "y": 417,
+          "y": 525,
           "cell_w": 36,
           "cell_h": 35,
           "gap": 4,
@@ -139,26 +226,71 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 564,
+          "y": 672,
           "cell_w": 32,
-          "cell_h": 33,
+          "cell_h": 34,
           "gap": 4,
-          "cols": 5,
+          "cols": 4,
           "rows": 1,
-          "count": 5
+          "count": 4
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 631,
+          "y": 740,
           "cell_w": 36,
-          "cell_h": 35,
+          "cell_h": 34,
           "gap": 4,
           "cols": 8,
           "rows": 2,
-          "count": 16
+          "count": 13
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            2,
+            0
+          ],
+          "N": [
+            2,
+            2,
+            0
+          ],
+          "W": [
+            4,
+            3,
+            0
+          ],
+          "E": [
+            7,
+            3,
+            0
+          ],
+          "SW": [
+            10,
+            2,
+            0
+          ],
+          "SE": [
+            12,
+            2,
+            0
+          ],
+          "NW": [
+            14,
+            2,
+            0
+          ],
+          "NE": [
+            16,
+            2,
+            0
+          ]
         }
       }
     }

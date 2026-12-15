@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 29,
   "family_title": "Kangaskhan",
   "source_file": "IMG_2456.PNG",
@@ -10,24 +11,25 @@
       "gender": "neutral",
       "sheet_size": [
         332,
-        848
+        915
       ],
       "total_frames": 107,
       "detected_texts": [
+        "Idle",
         "Movement",
         "Attack",
         "Special Attack",
         "Asleep",
-        "Hurt 3,",
+        "Hurt",
         "Other",
         "Next",
         "Ripped by redblueyellow",
         "No credit needed"
       ],
       "categories": {
-        "movement": {
+        "idle": {
           "raw_labels": [
-            "Movement"
+            "Idle"
           ],
           "x": 8,
           "y": 84,
@@ -35,15 +37,28 @@
           "cell_h": 36,
           "gap": 4,
           "cols": 8,
-          "rows": 6,
-          "count": 44
+          "rows": 3,
+          "count": 17
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 234,
+          "cell_w": 34,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
           "x": 8,
-          "y": 354,
+          "y": 424,
           "cell_w": 34,
           "cell_h": 36,
           "gap": 4,
@@ -56,7 +71,7 @@
             "Special Attack"
           ],
           "x": 8,
-          "y": 504,
+          "y": 574,
           "cell_w": 34,
           "cell_h": 36,
           "gap": 4,
@@ -69,39 +84,84 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 614,
-          "cell_w": 33,
-          "cell_h": 33,
+          "y": 684,
+          "cell_w": 34,
+          "cell_h": 34,
           "gap": 4,
-          "cols": 6,
+          "cols": 5,
           "rows": 1,
-          "count": 6
+          "count": 5
         },
         "hurt": {
           "raw_labels": [
-            "Hurt 3,"
+            "Hurt"
           ],
           "x": 8,
-          "y": 681,
+          "y": 752,
           "cell_w": 32,
-          "cell_h": 36,
+          "cell_h": 34,
           "gap": 4,
           "cols": 8,
           "rows": 2,
-          "count": 16
+          "count": 12
         },
         "other": {
           "raw_labels": [
             "Other"
           ],
           "x": 8,
-          "y": 791,
+          "y": 858,
           "cell_w": 34,
           "cell_h": 35,
           "gap": 4,
           "cols": 4,
           "rows": 1,
           "count": 4
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            4,
+            0
+          ],
+          "N": [
+            4,
+            4,
+            0
+          ],
+          "W": [
+            8,
+            4,
+            0
+          ],
+          "E": [
+            12,
+            4,
+            0
+          ],
+          "SW": [
+            16,
+            4,
+            0
+          ],
+          "SE": [
+            20,
+            4,
+            0
+          ],
+          "NW": [
+            24,
+            4,
+            0
+          ],
+          "NE": [
+            28,
+            4,
+            0
+          ]
         }
       }
     }

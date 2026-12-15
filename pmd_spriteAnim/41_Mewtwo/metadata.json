@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 41,
   "family_title": "Mewtwo",
   "source_file": "IMG_2468.PNG",
@@ -10,21 +11,24 @@
       "gender": "neutral",
       "sheet_size": [
         404,
-        546
+        632
       ],
       "total_frames": 52,
       "detected_texts": [
         "Movement",
-        "Attack Special Attack",
+        "Attack",
+        "Idle",
+        "Special Attack",
         "Asleep",
+        "Hurt",
         "Next",
         "Ripped by redblueyellow",
         "No credit needed"
       ],
       "categories": {
-        "movement": {
+        "idle": {
           "raw_labels": [
-            "Movement"
+            "Idle"
           ],
           "x": 8,
           "y": 84,
@@ -32,15 +36,28 @@
           "cell_h": 36,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 17
+          "rows": 2,
+          "count": 10
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 194,
+          "cell_w": 35,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
         },
         "special_attack": {
           "raw_labels": [
             "Attack Special Attack"
           ],
           "x": 8,
-          "y": 234,
+          "y": 300,
           "cell_w": 45,
           "cell_h": 41,
           "gap": 4,
@@ -53,13 +70,71 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 444,
+          "y": 510,
+          "cell_w": 30,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 572,
           "cell_w": 34,
           "cell_h": 38,
           "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 10
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            2,
+            0
+          ],
+          "N": [
+            2,
+            2,
+            0
+          ],
+          "W": [
+            4,
+            2,
+            0
+          ],
+          "E": [
+            4,
+            2,
+            1
+          ],
+          "SW": [
+            6,
+            2,
+            0
+          ],
+          "SE": [
+            6,
+            2,
+            1
+          ],
+          "NW": [
+            8,
+            2,
+            0
+          ],
+          "NE": [
+            8,
+            2,
+            1
+          ]
         }
       }
     }
