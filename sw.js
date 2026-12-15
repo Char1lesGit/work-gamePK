@@ -3,6 +3,7 @@ const PRECACHE = [
   "./",
   "./index.html",
   "./engine/world_25d_engine.js?v=v114",
+  "./engine/pg1_idle_patch.js?v=v114",
   "./engine/building_perspectives.js?v=v114",
   "./engine/collision_pipeline.js?v=v114",
   "./engine/essentials_renderer.js?v=v114",
