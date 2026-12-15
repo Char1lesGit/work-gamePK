@@ -181,10 +181,17 @@
       this._refreshModalState();
     },
 
+    lastError: "",
+
     async saveToCloud(opts = {}) {
       if (!this.client || !this.user || this._saving) return false;
       this._saving = true;
+      this.lastError = "";
       try {
+        const { data: sData } = await this.client.auth.getSession();
+        if (!sData || !sData.session) {
+          throw new Error("Sin sesión activa (cierra sesión y vuelve a entrar)");
+        }
         const payload = this.collectLocalSave();
         const nameToSave =
           String(opts.trainerName || this.trainerName || payload.trainerName || "Entrenador").trim();
@@ -204,6 +211,7 @@
         this._updateStatusBadge(`☁ ${nameToSave}`);
         return true;
       } catch (err) {
+        this.lastError = (err && (err.message || err.details || err.hint || err.code)) || "Error desconocido";
         this._updateStatusBadge("☁ Error al guardar");
         return false;
       } finally {
@@ -348,7 +356,7 @@
         document.getElementById("pg1SaveNowBtn").onclick = async () => {
           const nameVal = document.getElementById("pg1TrainerInput").value.trim();
           const ok = await this.saveToCloud({ trainerName: nameVal });
-          setMsg(ok ? "Partida guardada en la nube." : "No se pudo guardar.", !ok);
+          setMsg(ok ? "Partida guardada en la nube." : ("Error: " + (this.lastError || "No se pudo guardar.")), !ok);
         };
         document.getElementById("pg1LoadNowBtn").onclick = async () => {
           const d = await this.loadFromCloud({ force: true });
