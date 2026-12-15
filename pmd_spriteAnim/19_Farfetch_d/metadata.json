@@ -1,0 +1,97 @@
+{
+  "sheet_num": 19,
+  "family_title": "Farfetch'd",
+  "source_file": "IMG_2446.PNG",
+  "pokemon": [
+    {
+      "file": "083_Farfetch_d.png",
+      "dex": 83,
+      "name": "Farfetch'd",
+      "gender": "neutral",
+      "sheet_size": [
+        388,
+        657
+      ],
+      "total_frames": 79,
+      "detected_texts": [
+        "Attack 2",
+        "Idle Movement",
+        "Attack 1",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 24,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack 1",
+            "Attack 2"
+          ],
+          "x": 8,
+          "y": 204,
+          "cell_w": 43,
+          "cell_h": 38,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 40
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 444,
+          "cell_w": 25,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 507,
+          "cell_w": 23,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 567,
+          "cell_w": 23,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        }
+      }
+    }
+  ]
+}

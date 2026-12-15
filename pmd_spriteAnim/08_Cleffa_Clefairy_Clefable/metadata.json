@@ -1,0 +1,251 @@
+{
+  "sheet_num": 8,
+  "family_title": "Cleffa, Clefairy & Clefable",
+  "source_file": "IMG_2435.PNG",
+  "pokemon": [
+    {
+      "file": "173_Cleffa.png",
+      "dex": 173,
+      "name": "Cleffa",
+      "gender": "neutral",
+      "sheet_size": [
+        364,
+        549
+      ],
+      "total_frames": 64,
+      "detected_texts": [
+        "Movement 1 Special Attack",
+        "Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 23,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Movement 1 Special Attack"
+          ],
+          "x": 8,
+          "y": 142,
+          "cell_w": 23,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 6,
+          "count": 45
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 376,
+          "cell_w": 23,
+          "cell_h": 23,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 433,
+          "cell_w": 40,
+          "cell_h": 45,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        }
+      }
+    },
+    {
+      "file": "035_Clefairy.png",
+      "dex": 35,
+      "name": "Clefairy",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        575
+      ],
+      "total_frames": 72,
+      "detected_texts": [
+        "Idle Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep &",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 26,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 207,
+          "cell_w": 24,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 299,
+          "cell_w": 25,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep &"
+          ],
+          "x": 8,
+          "y": 428,
+          "cell_w": 23,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 491,
+          "cell_w": 25,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        }
+      }
+    },
+    {
+      "file": "036_Clefable.png",
+      "dex": 36,
+      "name": "Clefable",
+      "gender": "neutral",
+      "sheet_size": [
+        284,
+        595
+      ],
+      "total_frames": 73,
+      "detected_texts": [
+        "Idle Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 30,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 219,
+          "cell_w": 30,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 315,
+          "cell_w": 30,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 447,
+          "cell_w": 28,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 507,
+          "cell_w": 30,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        }
+      }
+    }
+  ]
+}

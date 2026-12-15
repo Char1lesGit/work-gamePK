@@ -1,0 +1,378 @@
+{
+  "sheet_num": 12,
+  "family_title": "Doduo & Dodrio",
+  "source_file": "IMG_2439.PNG",
+  "pokemon": [
+    {
+      "file": "084_Doduo_Male.png",
+      "dex": 84,
+      "name": "Doduo",
+      "gender": "male",
+      "sheet_size": [
+        316,
+        620
+      ],
+      "total_frames": 67,
+      "detected_texts": [
+        "Attack",
+        "Movement",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 27,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 27
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 250,
+          "cell_w": 34,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 379,
+          "cell_w": 34,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 473,
+          "cell_w": 26,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 536,
+          "cell_w": 31,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 9
+        }
+      }
+    },
+    {
+      "file": "084_Doduo_Female.png",
+      "dex": 84,
+      "name": "Doduo",
+      "gender": "female",
+      "sheet_size": [
+        316,
+        620
+      ],
+      "total_frames": 67,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 27,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 26
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 250,
+          "cell_w": 34,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 379,
+          "cell_w": 34,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 473,
+          "cell_w": 26,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 536,
+          "cell_w": 31,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 9
+        }
+      }
+    },
+    {
+      "file": "085_Dodrio_Male.png",
+      "dex": 85,
+      "name": "Dodrio",
+      "gender": "male",
+      "sheet_size": [
+        332,
+        715
+      ],
+      "total_frames": 72,
+      "detected_texts": [
+        "Idle",
+        "Movement wo",
+        "Special Attack",
+        "Attack wo",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement wo"
+          ],
+          "x": 8,
+          "y": 231,
+          "cell_w": 34,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack wo"
+          ],
+          "x": 8,
+          "y": 378,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 525,
+          "cell_w": 33,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 593,
+          "cell_w": 32,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 658,
+          "cell_w": 35,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "085_Dodrio_Female.png",
+      "dex": 85,
+      "name": "Dodrio",
+      "gender": "female",
+      "sheet_size": [
+        332,
+        678
+      ],
+      "total_frames": 72,
+      "detected_texts": [
+        "Attack",
+        "Movement",
+        "Idle",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 231,
+          "cell_w": 33,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 339,
+          "cell_w": 31,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 447,
+          "cell_w": 36,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 553,
+          "cell_w": 32,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 621,
+          "cell_w": 35,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    }
+  ]
+}

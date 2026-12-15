@@ -1,0 +1,251 @@
+{
+  "sheet_num": 4,
+  "family_title": "Bellsprout, Weepinbell & Victreebel",
+  "source_file": "IMG_2431.PNG",
+  "pokemon": [
+    {
+      "file": "069_Bellsprout.png",
+      "dex": 69,
+      "name": "Bellsprout",
+      "gender": "neutral",
+      "sheet_size": [
+        268,
+        508
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Attack Special Attack",
+        "Movement",
+        "Asleep",
+        "Next",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 23,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 201,
+          "cell_w": 28,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 34
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 401,
+          "cell_w": 19,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 459,
+          "cell_w": 23,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "070_Weepinbell.png",
+      "dex": 70,
+      "name": "Weepinbell",
+      "gender": "neutral",
+      "sheet_size": [
+        308,
+        678
+      ],
+      "total_frames": 100,
+      "detected_texts": [
+        "Attack",
+        "Movement",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 40
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 279,
+          "cell_w": 33,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 38
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 479,
+          "cell_w": 29,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 573,
+          "cell_w": 22,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 631,
+          "cell_w": 29,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    },
+    {
+      "file": "071_Victreebel.png",
+      "dex": 71,
+      "name": "Victreebel",
+      "gender": "neutral",
+      "sheet_size": [
+        324,
+        664
+      ],
+      "total_frames": 75,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 32,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 35
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 299,
+          "cell_w": 35,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 411,
+          "cell_w": 34,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 511,
+          "cell_w": 29,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 574,
+          "cell_w": 34,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        }
+      }
+    }
+  ]
+}

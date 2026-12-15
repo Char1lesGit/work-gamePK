@@ -1,0 +1,167 @@
+{
+  "sheet_num": 23,
+  "family_title": "Grimer & Muk",
+  "source_file": "IMG_2450.PNG",
+  "pokemon": [
+    {
+      "file": "088_Grimer.png",
+      "dex": 88,
+      "name": "Grimer",
+      "gender": "neutral",
+      "sheet_size": [
+        364,
+        422
+      ],
+      "total_frames": 42,
+      "detected_texts": [
+        "Special Attack",
+        "Idle Movement",
+        "Asleep",
+        "Next",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 210,
+          "cell_w": 40,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 320,
+          "cell_w": 33,
+          "cell_h": 22,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 376,
+          "cell_w": 36,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    },
+    {
+      "file": "089_Muk.png",
+      "dex": 89,
+      "name": "Muk",
+      "gender": "neutral",
+      "sheet_size": [
+        380,
+        599
+      ],
+      "total_frames": 79,
+      "detected_texts": [
+        "Attack",
+        "Idle Movement",
+        "Attack",
+        "Special",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 33,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 210,
+          "cell_w": 42,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 40
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special"
+          ],
+          "x": 8,
+          "y": 425,
+          "cell_w": 33,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 487,
+          "cell_w": 35,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 545,
+          "cell_w": 36,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    }
+  ]
+}

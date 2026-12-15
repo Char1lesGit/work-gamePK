@@ -1,0 +1,237 @@
+{
+  "sheet_num": 6,
+  "family_title": "Caterpie, Metapod & Butterfree",
+  "source_file": "IMG_2433.PNG",
+  "pokemon": [
+    {
+      "file": "010_Caterpie.png",
+      "dex": 10,
+      "name": "Caterpie",
+      "gender": "neutral",
+      "sheet_size": [
+        268,
+        611
+      ],
+      "total_frames": 72,
+      "detected_texts": [
+        "Attack",
+        "Movement",
+        "Special Attack",
+        "Idle",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 27,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 172,
+          "cell_w": 28,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 264,
+          "cell_w": 28,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 387,
+          "cell_w": 26,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 510,
+          "cell_w": 25,
+          "cell_h": 20,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 564,
+          "cell_w": 23,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    },
+    {
+      "file": "011_Metapod.png",
+      "dex": 11,
+      "name": "Metapod",
+      "gender": "neutral",
+      "sheet_size": [
+        300,
+        486
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 37
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 309,
+          "cell_w": 32,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 435,
+          "cell_w": 31,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    },
+    {
+      "file": "012_Butterfree.png",
+      "dex": 12,
+      "name": "Butterfree",
+      "gender": "neutral",
+      "sheet_size": [
+        316,
+        461
+      ],
+      "total_frames": 42,
+      "detected_texts": [
+        "Idle",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 34,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 216,
+          "cell_w": 34,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 348,
+          "cell_w": 31,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 408,
+          "cell_w": 36,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    }
+  ]
+}

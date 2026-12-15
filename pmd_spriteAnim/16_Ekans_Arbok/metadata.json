@@ -1,0 +1,121 @@
+{
+  "sheet_num": 16,
+  "family_title": "Ekans & Arbok",
+  "source_file": "IMG_2443.PNG",
+  "pokemon": [
+    {
+      "file": "023_Ekans.png",
+      "dex": 23,
+      "name": "Ekans",
+      "gender": "neutral",
+      "sheet_size": [
+        468,
+        794
+      ],
+      "total_frames": 95,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 36,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 266,
+          "cell_w": 44,
+          "cell_h": 43,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 390,
+          "cell_w": 53,
+          "cell_h": 49,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 632,
+          "cell_w": 31,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 696,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        }
+      }
+    },
+    {
+      "file": "024_Arbok.png",
+      "dex": 24,
+      "name": "Arbok",
+      "gender": "neutral",
+      "sheet_size": [
+        428,
+        678
+      ],
+      "total_frames": 95,
+      "detected_texts": [],
+      "categories": {
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 48,
+          "cell_h": 44,
+          "gap": 4,
+          "cols": 8,
+          "rows": 12,
+          "count": 95
+        }
+      }
+    }
+  ]
+}

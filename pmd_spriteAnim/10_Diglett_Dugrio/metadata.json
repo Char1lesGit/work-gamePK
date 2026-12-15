@@ -1,0 +1,167 @@
+{
+  "sheet_num": 10,
+  "family_title": "Diglett & Dugrio",
+  "source_file": "IMG_2437.PNG",
+  "pokemon": [
+    {
+      "file": "050_Diglett.png",
+      "dex": 50,
+      "name": "Diglett",
+      "gender": "neutral",
+      "sheet_size": [
+        324,
+        469
+      ],
+      "total_frames": 52,
+      "detected_texts": [
+        "Movement",
+        "Attack Special Attack",
+        "Other",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 33,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 201,
+          "cell_w": 35,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 289,
+          "cell_w": 26,
+          "cell_h": 20,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 343,
+          "cell_w": 26,
+          "cell_h": 22,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        },
+        "other": {
+          "raw_labels": [
+            "Other"
+          ],
+          "x": 8,
+          "y": 425,
+          "cell_w": 46,
+          "cell_h": 22,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        }
+      }
+    },
+    {
+      "file": "051_Dugtrio.png",
+      "dex": 51,
+      "name": "Dugtrio",
+      "gender": "neutral",
+      "sheet_size": [
+        4508,
+        843
+      ],
+      "total_frames": 72,
+      "detected_texts": [
+        "Movement",
+        "Attack Special Attack",
+        "Other",
+        "Asleep"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 47,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 30
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 274,
+          "cell_w": 36,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 412,
+          "cell_w": 36,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "other": {
+          "raw_labels": [
+            "Other",
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 550,
+          "cell_w": 558,
+          "cell_h": 271,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      }
+    }
+  ]
+}

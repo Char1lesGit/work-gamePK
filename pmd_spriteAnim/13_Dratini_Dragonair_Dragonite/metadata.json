@@ -1,0 +1,252 @@
+{
+  "sheet_num": 13,
+  "family_title": "Dratini, Dragonair & Dragonite",
+  "source_file": "IMG_2440.PNG",
+  "pokemon": [
+    {
+      "file": "147_Dratini.png",
+      "dex": 147,
+      "name": "Dratini",
+      "gender": "neutral",
+      "sheet_size": [
+        316,
+        513
+      ],
+      "total_frames": 42,
+      "detected_texts": [
+        "Special Attack",
+        "Attack no",
+        "Idle Movement",
+        "Asleep",
+        "Next",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack no"
+          ],
+          "x": 8,
+          "y": 188,
+          "cell_w": 31,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 292,
+          "cell_w": 34,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 396,
+          "cell_w": 23,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 454,
+          "cell_w": 26,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    },
+    {
+      "file": "148_Dragonair.png",
+      "dex": 148,
+      "name": "Dragonair",
+      "gender": "neutral",
+      "sheet_size": [
+        588,
+        614
+      ],
+      "total_frames": 52,
+      "detected_texts": [
+        "Attack",
+        "Attack",
+        "Idle Movement",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 38,
+          "cell_h": 43,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 208,
+          "cell_w": 68,
+          "cell_h": 58,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 29
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 486,
+          "cell_w": 26,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 556,
+          "cell_w": 46,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    },
+    {
+      "file": "149_Dragonite.png",
+      "dex": 149,
+      "name": "Dragonite",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        607
+      ],
+      "total_frames": 57,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 35,
+          "cell_h": 39,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 243,
+          "cell_w": 36,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 355,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 424,
+          "cell_w": 31,
+          "cell_h": 39,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 497,
+          "cell_w": 36,
+          "cell_h": 42,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 9
+        }
+      }
+    }
+  ]
+}

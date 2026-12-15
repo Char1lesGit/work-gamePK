@@ -1,0 +1,81 @@
+{
+  "sheet_num": 2,
+  "family_title": "Aerodactyl",
+  "source_file": "IMG_2429.PNG",
+  "pokemon": [
+    {
+      "file": "142_Aerodactyl.png",
+      "dex": 142,
+      "name": "Aerodactyl",
+      "gender": "neutral",
+      "sheet_size": [
+        364,
+        527
+      ],
+      "total_frames": 47,
+      "detected_texts": [
+        "Idle Movement",
+        "Special Attack",
+        "Attack",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 36,
+          "cell_h": 41,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 249,
+          "cell_w": 39,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 361,
+          "cell_w": 40,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 469,
+          "cell_w": 35,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    }
+  ]
+}

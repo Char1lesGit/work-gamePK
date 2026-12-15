@@ -1,0 +1,237 @@
+{
+  "sheet_num": 20,
+  "family_title": "Gastly, Haunter & Gengar",
+  "source_file": "IMG_2447.PNG",
+  "pokemon": [
+    {
+      "file": "092_Gastly.png",
+      "dex": 92,
+      "name": "Gastly",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        421
+      ],
+      "total_frames": 32,
+      "detected_texts": [
+        "Idle Movement Attack",
+        "Special Attack",
+        "Asleep",
+        "Next 2%",
+        "Hurt"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Idle Movement Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 36,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 190,
+          "cell_w": 34,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 300,
+          "cell_w": 28,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 364,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    },
+    {
+      "file": "093_Haunter.png",
+      "dex": 93,
+      "name": "Haunter",
+      "gender": "neutral",
+      "sheet_size": [
+        468,
+        820
+      ],
+      "total_frames": 109,
+      "detected_texts": [
+        "Attack",
+        "Special",
+        "Attack",
+        "Asleep"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 53,
+          "cell_h": 42,
+          "gap": 4,
+          "cols": 8,
+          "rows": 9,
+          "count": 70
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special"
+          ],
+          "x": 8,
+          "y": 528,
+          "cell_w": 38,
+          "cell_h": 42,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 14
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 650,
+          "cell_w": 31,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 25
+        }
+      }
+    },
+    {
+      "file": "094_Gengar.png",
+      "dex": 94,
+      "name": "Gengar",
+      "gender": "neutral",
+      "sheet_size": [
+        680,
+        789
+      ],
+      "total_frames": 53,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Idle Special Attack",
+        "Asleep",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 30,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 180,
+          "cell_w": 41,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Idle Special Attack"
+          ],
+          "x": 8,
+          "y": 290,
+          "cell_w": 31,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 388,
+          "cell_w": 28,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 453,
+          "cell_w": 33,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 517,
+          "cell_w": 664,
+          "cell_h": 250,
+          "gap": 4,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
+        }
+      }
+    }
+  ]
+}

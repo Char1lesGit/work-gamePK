@@ -1,0 +1,83 @@
+{
+  "sheet_num": 3,
+  "family_title": "Articuno",
+  "source_file": "IMG_2430.PNG",
+  "pokemon": [
+    {
+      "file": "144_Articuno.png",
+      "dex": 144,
+      "name": "Articuno",
+      "gender": "neutral",
+      "sheet_size": [
+        596,
+        557
+      ],
+      "total_frames": 37,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Attack",
+        "Special",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 69,
+          "cell_h": 60,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 242,
+          "cell_w": 69,
+          "cell_h": 60,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 400,
+          "cell_w": 43,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 467,
+          "cell_w": 57,
+          "cell_h": 68,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    }
+  ]
+}

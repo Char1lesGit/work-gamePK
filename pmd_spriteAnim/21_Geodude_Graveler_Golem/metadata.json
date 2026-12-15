@@ -1,0 +1,207 @@
+{
+  "sheet_num": 21,
+  "family_title": "Geodude, Graveler & Golem",
+  "source_file": "IMG_2448.PNG",
+  "pokemon": [
+    {
+      "file": "074_Geodude.png",
+      "dex": 74,
+      "name": "Geodude",
+      "gender": "neutral",
+      "sheet_size": [
+        396,
+        516
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 40,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 23
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 228,
+          "cell_w": 35,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 378,
+          "cell_w": 44,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        }
+      }
+    },
+    {
+      "file": "075_Graveler.png",
+      "dex": 75,
+      "name": "Graveler",
+      "gender": "neutral",
+      "sheet_size": [
+        356,
+        566
+      ],
+      "total_frames": 57,
+      "detected_texts": [
+        "Attack",
+        "Special",
+        "Asleep"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 39,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special"
+          ],
+          "x": 8,
+          "y": 192,
+          "cell_w": 34,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 27
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 366,
+          "cell_w": 34,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 504,
+          "cell_w": 31,
+          "cell_h": 40,
+          "gap": 4,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
+        }
+      }
+    },
+    {
+      "file": "076_Golem.png",
+      "dex": 76,
+      "name": "Golem",
+      "gender": "neutral",
+      "sheet_size": [
+        436,
+        577
+      ],
+      "total_frames": 63,
+      "detected_texts": [
+        "Idle",
+        "Attack",
+        "Movement",
+        "Special Attack",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 80,
+          "cell_w": 49,
+          "cell_h": 61,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 305,
+          "cell_w": 30,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 399,
+          "cell_w": 34,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 495,
+          "cell_w": 32,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        }
+      }
+    }
+  ]
+}

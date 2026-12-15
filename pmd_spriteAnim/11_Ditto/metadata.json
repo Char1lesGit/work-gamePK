@@ -1,0 +1,81 @@
+{
+  "sheet_num": 11,
+  "family_title": "Ditto",
+  "source_file": "IMG_2438.PNG",
+  "pokemon": [
+    {
+      "file": "132_Ditto.png",
+      "dex": 132,
+      "name": "Ditto",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        467
+      ],
+      "total_frames": 55,
+      "detected_texts": [
+        "Movement Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Movement Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 25,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 230,
+          "cell_w": 24,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 318,
+          "cell_w": 33,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 377,
+          "cell_w": 26,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        }
+      }
+    }
+  ]
+}

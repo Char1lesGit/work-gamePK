@@ -1,0 +1,267 @@
+{
+  "sheet_num": 7,
+  "family_title": "Charmander, Charmeleon & Charizard",
+  "source_file": "IMG_2434.PNG",
+  "pokemon": [
+    {
+      "file": "004_Charmander.png",
+      "dex": 4,
+      "name": "Charmander",
+      "gender": "neutral",
+      "sheet_size": [
+        404,
+        742
+      ],
+      "total_frames": 77,
+      "detected_texts": [
+        "Attack 1",
+        "Attack 2",
+        "Special Attack",
+        "Other",
+        "Idle Movement",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 80,
+          "cell_w": 25,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack 1",
+            "Attack 2"
+          ],
+          "x": 8,
+          "y": 200,
+          "cell_w": 45,
+          "cell_h": 61,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 27
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 490,
+          "cell_w": 32,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 586,
+          "cell_w": 28,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        },
+        "other": {
+          "raw_labels": [
+            "Other"
+          ],
+          "x": 8,
+          "y": 648,
+          "cell_w": 31,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        }
+      }
+    },
+    {
+      "file": "005_Charmeleon.png",
+      "dex": 5,
+      "name": "Charmeleon",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        562
+      ],
+      "total_frames": 57,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Movement",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 23
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 228,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 9
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 338,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 446,
+          "cell_w": 28,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 507,
+          "cell_w": 30,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "006_Charizard.png",
+      "dex": 6,
+      "name": "Charizard",
+      "gender": "neutral",
+      "sheet_size": [
+        404,
+        535
+      ],
+      "total_frames": 52,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Movement",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 34,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 188,
+          "cell_w": 45,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 300,
+          "cell_w": 44,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 410,
+          "cell_w": 31,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 477,
+          "cell_w": 37,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    }
+  ]
+}

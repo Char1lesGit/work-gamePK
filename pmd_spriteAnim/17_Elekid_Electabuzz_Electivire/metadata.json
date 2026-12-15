@@ -1,0 +1,264 @@
+{
+  "sheet_num": 17,
+  "family_title": "Elekid, Electabuzz & Electivire",
+  "source_file": "IMG_2444.PNG",
+  "pokemon": [
+    {
+      "file": "239_Elekid.png",
+      "dex": 239,
+      "name": "Elekid",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        689
+      ],
+      "total_frames": 90,
+      "detected_texts": [
+        "Special Attack",
+        "Attack",
+        "Movement",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 274,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 424,
+          "cell_w": 26,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 524,
+          "cell_w": 30,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 591,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        }
+      }
+    },
+    {
+      "file": "125_Electabuzz.png",
+      "dex": 125,
+      "name": "Electabuzz",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        696
+      ],
+      "total_frames": 74,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Idle Movement",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 234,
+          "cell_w": 32,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 25
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 424,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 532,
+          "cell_w": 31,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 598,
+          "cell_w": 35,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        }
+      }
+    },
+    {
+      "file": "466_Electivire.png",
+      "dex": 466,
+      "name": "Electivire",
+      "gender": "neutral",
+      "sheet_size": [
+        619,
+        1123
+      ],
+      "total_frames": 99,
+      "detected_texts": [
+        "Attack",
+        "Special",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 42,
+          "cell_h": 38,
+          "gap": 4,
+          "cols": 8,
+          "rows": 7,
+          "count": 49
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special"
+          ],
+          "x": 8,
+          "y": 408,
+          "cell_w": 42,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 558,
+          "cell_w": 35,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 628,
+          "cell_w": 44,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 23
+        },
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 778,
+          "cell_w": 603,
+          "cell_h": 323,
+          "gap": 4,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
+        }
+      }
+    }
+  ]
+}

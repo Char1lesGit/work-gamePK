@@ -1,0 +1,152 @@
+{
+  "sheet_num": 14,
+  "family_title": "Drowzee & Hypno",
+  "source_file": "IMG_2441.PNG",
+  "pokemon": [
+    {
+      "file": "096_Drowzee.png",
+      "dex": 96,
+      "name": "Drowzee",
+      "gender": "neutral",
+      "sheet_size": [
+        300,
+        507
+      ],
+      "total_frames": 61,
+      "detected_texts": [
+        "Movement",
+        "Special Attack",
+        "Other",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 35
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 319,
+          "cell_w": 32,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "other": {
+          "raw_labels": [
+            "Other"
+          ],
+          "x": 8,
+          "y": 454,
+          "cell_w": 29,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    },
+    {
+      "file": "097_Hypno.png",
+      "dex": 97,
+      "name": "Hypno",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        651
+      ],
+      "total_frames": 87,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Idle Movement",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 30,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 216,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 30
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 402,
+          "cell_w": 31,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 537,
+          "cell_w": 27,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 596,
+          "cell_w": 36,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    }
+  ]
+}

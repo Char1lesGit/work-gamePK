@@ -1,0 +1,333 @@
+{
+  "sheet_num": 5,
+  "family_title": "Bulbasaur, Ivysaur & Venusaur",
+  "source_file": "IMG_2432.PNG",
+  "pokemon": [
+    {
+      "file": "001_Bulbasaur.png",
+      "dex": 1,
+      "name": "Bulbasaur",
+      "gender": "neutral",
+      "sheet_size": [
+        308,
+        707
+      ],
+      "total_frames": 116,
+      "detected_texts": [
+        "Special Attack 1",
+        "Special Attack 2",
+        "Idle/Move/Attack",
+        "Hurt",
+        "Asleep",
+        "Others",
+        "Sinking"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Idle/Move/Attack"
+          ],
+          "x": 8,
+          "y": 80,
+          "cell_w": 28,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack 1",
+            "Special Attack 2"
+          ],
+          "x": 8,
+          "y": 200,
+          "cell_w": 26,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 346,
+          "cell_w": 24,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 404,
+          "cell_w": 31,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "other": {
+          "raw_labels": [
+            "Others",
+            "Sinking"
+          ],
+          "x": 8,
+          "y": 472,
+          "cell_w": 33,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 7,
+          "count": 50
+        }
+      }
+    },
+    {
+      "file": "002_Ivysaur.png",
+      "dex": 2,
+      "name": "Ivysaur",
+      "gender": "neutral",
+      "sheet_size": [
+        692,
+        660
+      ],
+      "total_frames": 92,
+      "detected_texts": [
+        "Special Attack 1",
+        "Special Attack 2",
+        "Idle",
+        "Hurt",
+        "Asleep",
+        "Fixed"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 80,
+          "cell_w": 27,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 25
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack 1",
+            "Special Attack 2"
+          ],
+          "x": 8,
+          "y": 230,
+          "cell_w": 81,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 7,
+          "count": 56
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 491,
+          "cell_w": 26,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 550,
+          "cell_w": 33,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "other": {
+          "raw_labels": [
+            "Fixed"
+          ],
+          "x": 8,
+          "y": 618,
+          "cell_w": 23,
+          "cell_h": 20,
+          "gap": 4,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
+        }
+      }
+    },
+    {
+      "file": "003_Venusaur_Female.png",
+      "dex": 3,
+      "name": "Venusaur",
+      "gender": "female",
+      "sheet_size": [
+        332,
+        504
+      ],
+      "total_frames": 66,
+      "detected_texts": [
+        "Special Attack 1 1",
+        "Special Attack 2",
+        "Idle/Move/Attack",
+        "Hurt",
+        "Asleep",
+        "Female"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Idle/Move/Attack"
+          ],
+          "x": 8,
+          "y": 80,
+          "cell_w": 32,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack 1 1",
+            "Special Attack 2"
+          ],
+          "x": 8,
+          "y": 212,
+          "cell_w": 31,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 382,
+          "cell_w": 29,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 446,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      }
+    },
+    {
+      "file": "003_Venusaur_Male.png",
+      "dex": 3,
+      "name": "Venusaur",
+      "gender": "male",
+      "sheet_size": [
+        332,
+        503
+      ],
+      "total_frames": 66,
+      "detected_texts": [
+        "Special Attack 1 1 no",
+        "Special Attack 2",
+        "Idle/Move/Attack",
+        "Hurt",
+        "Asleep",
+        "Next",
+        "Ripped by MufasaKong",
+        "No credit needed"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Idle/Move/Attack"
+          ],
+          "x": 8,
+          "y": 80,
+          "cell_w": 32,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack 1 1 no",
+            "Special Attack 2"
+          ],
+          "x": 8,
+          "y": 212,
+          "cell_w": 31,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 382,
+          "cell_w": 29,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 445,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      }
+    }
+  ]
+}

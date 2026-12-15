@@ -1,0 +1,665 @@
+{
+  "total_families": 78,
+  "total_pokemon_sheets": 190,
+  "total_frames_embedded": 12823,
+  "families": [
+    {
+      "folder": "01_Abra_Kadabra_Alakazam",
+      "title": "Abra, Kadabra & Alakazam",
+      "pokemon_files": [
+        "063_Abra.png",
+        "064_Kadabra.png",
+        "065_Alakazam.png"
+      ]
+    },
+    {
+      "folder": "02_Aerodactyl",
+      "title": "Aerodactyl",
+      "pokemon_files": [
+        "142_Aerodactyl.png"
+      ]
+    },
+    {
+      "folder": "03_Articuno",
+      "title": "Articuno",
+      "pokemon_files": [
+        "144_Articuno.png"
+      ]
+    },
+    {
+      "folder": "04_Bellsprout_Weepinbell_Victreebel",
+      "title": "Bellsprout, Weepinbell & Victreebel",
+      "pokemon_files": [
+        "069_Bellsprout.png",
+        "070_Weepinbell.png",
+        "071_Victreebel.png"
+      ]
+    },
+    {
+      "folder": "05_Bulbasaur_Ivysaur_Venusaur",
+      "title": "Bulbasaur, Ivysaur & Venusaur",
+      "pokemon_files": [
+        "001_Bulbasaur.png",
+        "002_Ivysaur.png",
+        "003_Venusaur_Female.png",
+        "003_Venusaur_Male.png"
+      ]
+    },
+    {
+      "folder": "06_Caterpie_Metapod_Butterfree",
+      "title": "Caterpie, Metapod & Butterfree",
+      "pokemon_files": [
+        "010_Caterpie.png",
+        "011_Metapod.png",
+        "012_Butterfree.png"
+      ]
+    },
+    {
+      "folder": "07_Charmander_Charmeleon_Charizard",
+      "title": "Charmander, Charmeleon & Charizard",
+      "pokemon_files": [
+        "004_Charmander.png",
+        "005_Charmeleon.png",
+        "006_Charizard.png"
+      ]
+    },
+    {
+      "folder": "08_Cleffa_Clefairy_Clefable",
+      "title": "Cleffa, Clefairy & Clefable",
+      "pokemon_files": [
+        "173_Cleffa.png",
+        "035_Clefairy.png",
+        "036_Clefable.png"
+      ]
+    },
+    {
+      "folder": "09_Cubone_Marowak",
+      "title": "Cubone & Marowak",
+      "pokemon_files": [
+        "104_Cubone.png",
+        "105_Marowak.png"
+      ]
+    },
+    {
+      "folder": "10_Diglett_Dugrio",
+      "title": "Diglett & Dugrio",
+      "pokemon_files": [
+        "050_Diglett.png",
+        "051_Dugtrio.png"
+      ]
+    },
+    {
+      "folder": "11_Ditto",
+      "title": "Ditto",
+      "pokemon_files": [
+        "132_Ditto.png"
+      ]
+    },
+    {
+      "folder": "12_Doduo_Dodrio",
+      "title": "Doduo & Dodrio",
+      "pokemon_files": [
+        "084_Doduo_Male.png",
+        "084_Doduo_Female.png",
+        "085_Dodrio_Male.png",
+        "085_Dodrio_Female.png"
+      ]
+    },
+    {
+      "folder": "13_Dratini_Dragonair_Dragonite",
+      "title": "Dratini, Dragonair & Dragonite",
+      "pokemon_files": [
+        "147_Dratini.png",
+        "148_Dragonair.png",
+        "149_Dragonite.png"
+      ]
+    },
+    {
+      "folder": "14_Drowzee_Hypno",
+      "title": "Drowzee & Hypno",
+      "pokemon_files": [
+        "096_Drowzee.png",
+        "097_Hypno.png"
+      ]
+    },
+    {
+      "folder": "15_Eevee_Vaporeon_Jolteon_Flareon_Espeon_Umbreon_Leafeon_Glaceon",
+      "title": "Eevee, Vaporeon, Jolteon, Flareon, Espeon, Umbreon, Leafeon & Glaceon",
+      "pokemon_files": [
+        "133_Eevee.png",
+        "134_Vaporeon.png",
+        "135_Jolteon.png",
+        "136_Flareon.png",
+        "196_Espeon.png",
+        "197_Umbreon.png",
+        "470_Leafeon.png",
+        "471_Glaceon.png"
+      ]
+    },
+    {
+      "folder": "16_Ekans_Arbok",
+      "title": "Ekans & Arbok",
+      "pokemon_files": [
+        "023_Ekans.png",
+        "024_Arbok.png"
+      ]
+    },
+    {
+      "folder": "17_Elekid_Electabuzz_Electivire",
+      "title": "Elekid, Electabuzz & Electivire",
+      "pokemon_files": [
+        "239_Elekid.png",
+        "125_Electabuzz.png",
+        "466_Electivire.png"
+      ]
+    },
+    {
+      "folder": "18_Exeggcute_Exeggutor",
+      "title": "Exeggcute & Exeggutor",
+      "pokemon_files": [
+        "102_Exeggcute.png",
+        "103_Exeggutor.png"
+      ]
+    },
+    {
+      "folder": "19_Farfetch_d",
+      "title": "Farfetch'd",
+      "pokemon_files": [
+        "083_Farfetch_d.png"
+      ]
+    },
+    {
+      "folder": "20_Gastly_Haunter_Gengar",
+      "title": "Gastly, Haunter & Gengar",
+      "pokemon_files": [
+        "092_Gastly.png",
+        "093_Haunter.png",
+        "094_Gengar.png"
+      ]
+    },
+    {
+      "folder": "21_Geodude_Graveler_Golem",
+      "title": "Geodude, Graveler & Golem",
+      "pokemon_files": [
+        "074_Geodude.png",
+        "075_Graveler.png",
+        "076_Golem.png"
+      ]
+    },
+    {
+      "folder": "22_Goldeen_Seaking",
+      "title": "Goldeen & Seaking",
+      "pokemon_files": [
+        "118_Goldeen.png",
+        "119_Seaking.png"
+      ]
+    },
+    {
+      "folder": "23_Grimer_Muk",
+      "title": "Grimer & Muk",
+      "pokemon_files": [
+        "088_Grimer.png",
+        "089_Muk.png"
+      ]
+    },
+    {
+      "folder": "24_Growlithe_Arcanine",
+      "title": "Growlithe & Arcanine",
+      "pokemon_files": [
+        "058_Growlithe.png",
+        "059_Arcanine.png"
+      ]
+    },
+    {
+      "folder": "25_Happiny_Chansey_Blissey",
+      "title": "Happiny, Chansey & Blissey",
+      "pokemon_files": [
+        "440_Happiny.png",
+        "113_Chansey.png",
+        "242_Blissey.png"
+      ]
+    },
+    {
+      "folder": "26_Horsea_Seadra_Kingdra",
+      "title": "Horsea, Seadra & Kingdra",
+      "pokemon_files": [
+        "116_Horsea.png",
+        "117_Seadra.png",
+        "230_Kingdra.png"
+      ]
+    },
+    {
+      "folder": "27_Igglybuff_Jigglypuff_Wigglytuff",
+      "title": "Igglybuff, Jigglypuff & Wigglytuff",
+      "pokemon_files": [
+        "174_Igglybuff.png",
+        "039_Jigglypuff.png",
+        "040_Wigglytuff.png"
+      ]
+    },
+    {
+      "folder": "28_Kabuto_Kabutops",
+      "title": "Kabuto & Kabutops",
+      "pokemon_files": [
+        "140_Kabuto.png",
+        "141_Kabutops.png"
+      ]
+    },
+    {
+      "folder": "29_Kangaskhan",
+      "title": "Kangaskhan",
+      "pokemon_files": [
+        "115_Kangaskhan.png"
+      ]
+    },
+    {
+      "folder": "30_Koffing_Weezing",
+      "title": "Koffing & Weezing",
+      "pokemon_files": [
+        "109_Koffing.png",
+        "110_Weezing.png"
+      ]
+    },
+    {
+      "folder": "31_Krabby_Kingler",
+      "title": "Krabby & Kingler",
+      "pokemon_files": [
+        "098_Krabby.png",
+        "099_Kingler.png"
+      ]
+    },
+    {
+      "folder": "32_Lapras",
+      "title": "Lapras",
+      "pokemon_files": [
+        "131_Lapras.png"
+      ]
+    },
+    {
+      "folder": "33_Lickitung_Lickilicky",
+      "title": "Lickitung & Lickilicky",
+      "pokemon_files": [
+        "108_Lickitung.png",
+        "463_Lickilicky.png"
+      ]
+    },
+    {
+      "folder": "34_Machop_Machoke_Machamp",
+      "title": "Machop, Machoke & Machamp",
+      "pokemon_files": [
+        "066_Machop.png",
+        "067_Machoke.png",
+        "068_Machamp.png"
+      ]
+    },
+    {
+      "folder": "35_Magby_Magmar_Magmortar",
+      "title": "Magby, Magmar & Magmortar",
+      "pokemon_files": [
+        "240_Magby.png",
+        "126_Magmar.png",
+        "467_Magmortar.png"
+      ]
+    },
+    {
+      "folder": "36_Magikarp_Gyarados",
+      "title": "Magikarp & Gyarados",
+      "pokemon_files": [
+        "129_Magikarp_Male.png",
+        "129_Magikarp_Female.png",
+        "130_Gyarados_Male.png",
+        "130_Gyarados_Female.png"
+      ]
+    },
+    {
+      "folder": "37_Magnemite_Magneton_Magnezone",
+      "title": "Magnemite, Magneton & Magnezone",
+      "pokemon_files": [
+        "081_Magnemite.png",
+        "082_Magneton.png",
+        "462_Magnezone.png"
+      ]
+    },
+    {
+      "folder": "38_Mankey_Primeape",
+      "title": "Mankey & Primeape",
+      "pokemon_files": [
+        "056_Mankey.png",
+        "057_Primeape.png"
+      ]
+    },
+    {
+      "folder": "39_Meowth_Persian",
+      "title": "Meowth & Persian",
+      "pokemon_files": [
+        "052_Meowth.png",
+        "053_Persian.png"
+      ]
+    },
+    {
+      "folder": "40_Mew",
+      "title": "Mew",
+      "pokemon_files": [
+        "151_Mew.png"
+      ]
+    },
+    {
+      "folder": "41_Mewtwo",
+      "title": "Mewtwo",
+      "pokemon_files": [
+        "150_Mewtwo.png"
+      ]
+    },
+    {
+      "folder": "42_Mime_Jr_Mr_Mime",
+      "title": "Mime Jr. & Mr. Mime",
+      "pokemon_files": [
+        "439_Mime_Jr.png",
+        "122_Mr_Mime.png"
+      ]
+    },
+    {
+      "folder": "43_Moltres",
+      "title": "Moltres",
+      "pokemon_files": [
+        "146_Moltres.png"
+      ]
+    },
+    {
+      "folder": "44_Munchlax_Snorlax",
+      "title": "Munchlax & Snorlax",
+      "pokemon_files": [
+        "446_Munchlax.png",
+        "143_Snorlax.png"
+      ]
+    },
+    {
+      "folder": "45_Nidoran_F_Nidorina_Nidoqueen",
+      "title": "Nidoran♀, Nidorina & Nidoqueen",
+      "pokemon_files": [
+        "029_Nidoran_F.png",
+        "030_Nidorina.png",
+        "031_Nidoqueen.png"
+      ]
+    },
+    {
+      "folder": "46_Nidoran_M_Nidorino_Nidoking",
+      "title": "Nidoran♂, Nidorino & Nidoking",
+      "pokemon_files": [
+        "032_Nidoran_M.png",
+        "033_Nidorino.png",
+        "034_Nidoking.png"
+      ]
+    },
+    {
+      "folder": "47_Oddish_Gloom_Vileplume_Bellossom",
+      "title": "Oddish, Gloom, Vileplume & Bellossom",
+      "pokemon_files": [
+        "043_Oddish.png",
+        "044_Gloom.png",
+        "045_Vileplume.png",
+        "182_Bellossom.png"
+      ]
+    },
+    {
+      "folder": "48_Omanyte_Omastar",
+      "title": "Omanyte & Omastar",
+      "pokemon_files": [
+        "138_Omanyte.png",
+        "139_Omastar.png"
+      ]
+    },
+    {
+      "folder": "49_Onix_Steelix",
+      "title": "Onix & Steelix",
+      "pokemon_files": [
+        "095_Onix.png",
+        "208_Steelix_Male.png",
+        "208_Steelix_Female.png"
+      ]
+    },
+    {
+      "folder": "50_Paras_Parasect",
+      "title": "Paras & Parasect",
+      "pokemon_files": [
+        "046_Paras.png",
+        "047_Parasect.png"
+      ]
+    },
+    {
+      "folder": "51_Pichu_Pikachu_Raichu",
+      "title": "Pichu, Pikachu & Raichu",
+      "pokemon_files": [
+        "172_Pichu.png",
+        "025_Pikachu_Male.png",
+        "025_Pikachu_Female.png",
+        "026_Raichu_Male.png",
+        "026_Raichu_Female.png"
+      ]
+    },
+    {
+      "folder": "52_Pidgey_Pidgeotto_Pidgeot",
+      "title": "Pidgey, Pidgeotto & Pidgeot",
+      "pokemon_files": [
+        "016_Pidgey.png",
+        "017_Pidgeotto.png",
+        "018_Pidgeot.png"
+      ]
+    },
+    {
+      "folder": "53_Pinsir",
+      "title": "Pinsir",
+      "pokemon_files": [
+        "127_Pinsir.png"
+      ]
+    },
+    {
+      "folder": "54_Poliwag_Poliwhirl_Poliwrath_Politoed",
+      "title": "Poliwag, Poliwhirl, Poliwrath & Politoed",
+      "pokemon_files": [
+        "060_Poliwag.png",
+        "061_Poliwhirl.png",
+        "062_Poliwrath.png",
+        "186_Politoed.png"
+      ]
+    },
+    {
+      "folder": "55_Ponyta_Rapidash",
+      "title": "Ponyta & Rapidash",
+      "pokemon_files": [
+        "077_Ponyta.png",
+        "078_Rapidash.png"
+      ]
+    },
+    {
+      "folder": "56_Porygon_Porygon2_Porygon_Z",
+      "title": "Porygon, Porygon2 & Porygon-Z",
+      "pokemon_files": [
+        "137_Porygon.png",
+        "233_Porygon2.png",
+        "474_Porygon_Z.png"
+      ]
+    },
+    {
+      "folder": "57_Psyduck_Golduck",
+      "title": "Psyduck & Golduck",
+      "pokemon_files": [
+        "054_Psyduck.png",
+        "055_Golduck.png"
+      ]
+    },
+    {
+      "folder": "58_Rattata_Raticate",
+      "title": "Rattata & Raticate",
+      "pokemon_files": [
+        "019_Rattata.png",
+        "020_Raticate.png"
+      ]
+    },
+    {
+      "folder": "59_Rhyhorn_Rhydon_Rhyperior",
+      "title": "Rhyhorn, Rhydon & Rhyperior",
+      "pokemon_files": [
+        "111_Rhyhorn.png",
+        "112_Rhydon.png",
+        "464_Rhyperior.png"
+      ]
+    },
+    {
+      "folder": "60_Sandshrew_Sandslash",
+      "title": "Sandshrew & Sandslash",
+      "pokemon_files": [
+        "027_Sandshrew.png",
+        "028_Sandslash.png"
+      ]
+    },
+    {
+      "folder": "61_Scyther_Scizor",
+      "title": "Scyther & Scizor",
+      "pokemon_files": [
+        "123_Scyther.png",
+        "212_Scizor.png"
+      ]
+    },
+    {
+      "folder": "62_Seel_Dewgong",
+      "title": "Seel & Dewgong",
+      "pokemon_files": [
+        "086_Seel.png",
+        "087_Dewgong.png"
+      ]
+    },
+    {
+      "folder": "63_Shellder_Cloyster",
+      "title": "Shellder & Cloyster",
+      "pokemon_files": [
+        "090_Shellder.png",
+        "091_Cloyster.png"
+      ]
+    },
+    {
+      "folder": "64_Slowpoke_Slowbro_Slowking",
+      "title": "Slowpoke, Slowbro & Slowking",
+      "pokemon_files": [
+        "079_Slowpoke.png",
+        "080_Slowbro.png",
+        "199_Slowking.png"
+      ]
+    },
+    {
+      "folder": "65_Smoochum_Jynx",
+      "title": "Smoochum & Jynx",
+      "pokemon_files": [
+        "238_Smoochum.png",
+        "124_Jynx.png"
+      ]
+    },
+    {
+      "folder": "66_Spearow_Fearow",
+      "title": "Spearow & Fearow",
+      "pokemon_files": [
+        "021_Spearow.png",
+        "022_Fearow.png"
+      ]
+    },
+    {
+      "folder": "67_Squirtle_Wartortle_Blastoise",
+      "title": "Squirtle, Wartortle & Blastoise",
+      "pokemon_files": [
+        "007_Squirtle.png",
+        "008_Wartortle.png",
+        "009_Blastoise.png"
+      ]
+    },
+    {
+      "folder": "68_Staryu_Starmie",
+      "title": "Staryu & Starmie",
+      "pokemon_files": [
+        "120_Staryu.png",
+        "121_Starmie.png"
+      ]
+    },
+    {
+      "folder": "69_Tangela_Tangrowth",
+      "title": "Tangela & Tangrowth",
+      "pokemon_files": [
+        "114_Tangela.png",
+        "465_Tangrowth.png"
+      ]
+    },
+    {
+      "folder": "70_Tauros",
+      "title": "Tauros",
+      "pokemon_files": [
+        "128_Tauros.png"
+      ]
+    },
+    {
+      "folder": "71_Tentacool_Tentacruel",
+      "title": "Tentacool & Tentacruel",
+      "pokemon_files": [
+        "072_Tentacool.png",
+        "073_Tentacruel.png"
+      ]
+    },
+    {
+      "folder": "72_Tyrogue_Hitmonlee_Hitmonchan_Hitmontop",
+      "title": "Tyrogue, Hitmonlee, Hitmonchan & Hitmontop",
+      "pokemon_files": [
+        "236_Tyrogue.png",
+        "106_Hitmonlee.png",
+        "107_Hitmonchan.png",
+        "237_Hitmontop.png"
+      ]
+    },
+    {
+      "folder": "73_Venonat_Venomoth",
+      "title": "Venonat & Venomoth",
+      "pokemon_files": [
+        "048_Venonat.png",
+        "049_Venomoth.png"
+      ]
+    },
+    {
+      "folder": "74_Voltorb_Electrode",
+      "title": "Voltorb & Electrode",
+      "pokemon_files": [
+        "100_Voltorb.png",
+        "101_Electrode.png"
+      ]
+    },
+    {
+      "folder": "75_Vulpix_Ninetails",
+      "title": "Vulpix & Ninetails",
+      "pokemon_files": [
+        "037_Vulpix.png",
+        "038_Ninetales.png"
+      ]
+    },
+    {
+      "folder": "76_Weedle_Kakuna_Beedrill",
+      "title": "Weedle, Kakuna & Beedrill",
+      "pokemon_files": [
+        "013_Weedle.png",
+        "014_Kakuna.png",
+        "015_Beedrill.png"
+      ]
+    },
+    {
+      "folder": "77_Zapdos",
+      "title": "Zapdos",
+      "pokemon_files": [
+        "145_Zapdos.png"
+      ]
+    },
+    {
+      "folder": "78_Zubat_Golbat_Crobat",
+      "title": "Zubat, Golbat & Crobat",
+      "pokemon_files": [
+        "041_Zubat.png",
+        "042_Golbat.png",
+        "169_Crobat.png"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "sheet_num": 25,
+  "family_title": "Happiny, Chansey & Blissey",
+  "source_file": "IMG_2452.PNG",
+  "pokemon": [
+    {
+      "file": "440_Happiny.png",
+      "dex": 440,
+      "name": "Happiny",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        656
+      ],
+      "total_frames": 90,
+      "detected_texts": [
+        "Attack",
+        "Idle Movement",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 22,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 207,
+          "cell_w": 22,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 28
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 361,
+          "cell_w": 22,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 28
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 515,
+          "cell_w": 22,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 576,
+          "cell_w": 26,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        }
+      }
+    },
+    {
+      "file": "113_Chansey.png",
+      "dex": 113,
+      "name": "Chansey",
+      "gender": "neutral",
+      "sheet_size": [
+        292,
+        574
+      ],
+      "total_frames": 64,
+      "detected_texts": [
+        "Special Attack",
+        "Idle Movement &",
+        "Attack",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement &"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 28,
+          "cell_h": 40,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 27
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 290,
+          "cell_w": 30,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 353,
+          "cell_w": 31,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 488,
+          "cell_w": 28,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 9
+        }
+      }
+    },
+    {
+      "file": "242_Blissey.png",
+      "dex": 242,
+      "name": "Blissey",
+      "gender": "neutral",
+      "sheet_size": [
+        348,
+        659
+      ],
+      "total_frames": 90,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt By",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 30,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 30
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 250,
+          "cell_w": 30,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 350,
+          "cell_w": 38,
+          "cell_h": 39,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 509,
+          "cell_w": 34,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt By"
+          ],
+          "x": 8,
+          "y": 573,
+          "cell_w": 30,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        }
+      }
+    }
+  ]
+}
