@@ -1,7 +1,17 @@
 {
+  "version": 2,
   "total_families": 78,
   "total_pokemon_sheets": 190,
-  "total_frames_embedded": 12823,
+  "total_frames_embedded": 12846,
+  "categories_summary": {
+    "idle": 1068,
+    "movement": 2784,
+    "attack": 3381,
+    "special_attack": 2916,
+    "sleep": 749,
+    "hurt": 1751,
+    "other": 197
+  },
   "families": [
     {
       "folder": "01_Abra_Kadabra_Alakazam",
