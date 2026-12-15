@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 19,
   "family_title": "Farfetch'd",
   "source_file": "IMG_2446.PNG",
@@ -10,86 +11,119 @@
       "gender": "neutral",
       "sheet_size": [
         388,
-        657
+        588
       ],
       "total_frames": 79,
       "detected_texts": [
         "Attack 2",
-        "Idle Movement",
-        "Attack 1",
+        "Idle/",
+        "Attack 1]",
         "Special Attack",
+        "Movement",
         "Asleep",
         "Hurt",
         "Next",
-        "Ripped",
+        "Ripped by redblueyellow",
         "No credit needed"
       ],
       "categories": {
-        "movement": {
-          "raw_labels": [
-            "Idle Movement"
-          ],
-          "x": 8,
-          "y": 84,
-          "cell_w": 24,
-          "cell_h": 26,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 17
-        },
         "attack": {
           "raw_labels": [
-            "Attack 1",
+            "Attack 1]",
             "Attack 2"
           ],
           "x": 8,
-          "y": 204,
+          "y": 84,
           "cell_w": 43,
-          "cell_h": 38,
+          "cell_h": 35,
           "gap": 4,
           "cols": 8,
           "rows": 5,
-          "count": 40
+          "count": 39
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
           "x": 8,
-          "y": 444,
+          "y": 309,
           "cell_w": 25,
           "cell_h": 29,
           "gap": 4,
           "cols": 8,
-          "rows": 1,
-          "count": 8
+          "rows": 2,
+          "count": 9
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 507,
-          "cell_w": 23,
+          "y": 405,
+          "cell_w": 21,
           "cell_h": 26,
           "gap": 4,
-          "cols": 4,
+          "cols": 8,
           "rows": 1,
-          "count": 4
+          "count": 8
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 567,
-          "cell_w": 23,
-          "cell_h": 32,
+          "y": 465,
+          "cell_w": 24,
+          "cell_h": 31,
           "gap": 4,
           "cols": 8,
-          "rows": 2,
-          "count": 10
+          "rows": 3,
+          "count": 23
+        }
+      },
+      "dirs": {
+        "c": "attack",
+        "d": {
+          "S": [
+            0,
+            5,
+            0
+          ],
+          "N": [
+            5,
+            5,
+            0
+          ],
+          "W": [
+            10,
+            5,
+            0
+          ],
+          "E": [
+            15,
+            4,
+            0
+          ],
+          "SW": [
+            19,
+            5,
+            0
+          ],
+          "SE": [
+            24,
+            5,
+            0
+          ],
+          "NW": [
+            29,
+            5,
+            0
+          ],
+          "NE": [
+            34,
+            4,
+            0
+          ]
         }
       }
     }

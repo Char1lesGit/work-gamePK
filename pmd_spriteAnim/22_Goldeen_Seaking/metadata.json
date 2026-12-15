@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 22,
   "family_title": "Goldeen & Seaking",
   "source_file": "IMG_2449.PNG",
@@ -10,13 +11,15 @@
       "gender": "neutral",
       "sheet_size": [
         268,
-        429
+        373
       ],
       "total_frames": 52,
       "detected_texts": [
-        "Special Attack 1",
+        "Idle/",
+        "Special Attack",
         "Special Attack 2",
-        "Idle Movement Attack",
+        "Movement",
+        "Attack",
         "Asleep",
         "Next",
         "Hurt",
@@ -24,26 +27,13 @@
         "No credit needed"
       ],
       "categories": {
-        "attack": {
-          "raw_labels": [
-            "Idle Movement Attack"
-          ],
-          "x": 8,
-          "y": 84,
-          "cell_w": 27,
-          "cell_h": 25,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 12
-        },
         "special_attack": {
           "raw_labels": [
-            "Special Attack 1",
+            "Special Attack",
             "Special Attack 2"
           ],
           "x": 8,
-          "y": 172,
+          "y": 84,
           "cell_w": 28,
           "cell_h": 27,
           "gap": 4,
@@ -56,26 +46,71 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 326,
-          "cell_w": 25,
-          "cell_h": 22,
+          "y": 238,
+          "cell_w": 26,
+          "cell_h": 25,
           "gap": 4,
-          "cols": 3,
+          "cols": 8,
           "rows": 1,
-          "count": 3
+          "count": 8
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 382,
+          "y": 297,
           "cell_w": 27,
           "cell_h": 25,
           "gap": 4,
-          "cols": 7,
-          "rows": 1,
-          "count": 7
+          "cols": 8,
+          "rows": 2,
+          "count": 14
+        }
+      },
+      "dirs": {
+        "c": "special_attack",
+        "d": {
+          "S": [
+            0,
+            6,
+            0
+          ],
+          "N": [
+            6,
+            6,
+            0
+          ],
+          "W": [
+            12,
+            6,
+            0
+          ],
+          "E": [
+            12,
+            6,
+            1
+          ],
+          "SW": [
+            18,
+            7,
+            0
+          ],
+          "SE": [
+            18,
+            7,
+            1
+          ],
+          "NW": [
+            26,
+            4,
+            0
+          ],
+          "NE": [
+            26,
+            4,
+            1
+          ]
         }
       }
     },
@@ -85,24 +120,26 @@
       "name": "Seaking",
       "gender": "neutral",
       "sheet_size": [
-        570,
-        875
+        4476,
+        1279
       ],
-      "total_frames": 76,
+      "total_frames": 78,
       "detected_texts": [
         "Attack",
-        "Idle Movement",
-        "Special Attack 1 &",
+        "Idle/",
+        "Special Attack",
         "Special Attack 2",
-        "Asleep"
+        "Movement",
+        "Asleep",
+        "Hurt"
       ],
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle Movement"
+            "Idle/ Movement"
           ],
           "x": 8,
-          "y": 84,
+          "y": 83,
           "cell_w": 31,
           "cell_h": 33,
           "gap": 4,
@@ -115,53 +152,98 @@
             "Attack"
           ],
           "x": 8,
-          "y": 225,
-          "cell_w": 33,
-          "cell_h": 33,
+          "y": 224,
+          "cell_w": 554,
+          "cell_h": 239,
           "gap": 4,
           "cols": 8,
           "rows": 3,
-          "count": 19
+          "count": 23
         },
         "special_attack": {
           "raw_labels": [
-            "Special Attack 1 &",
+            "Special Attack",
             "Special Attack 2"
           ],
           "x": 8,
-          "y": 366,
+          "y": 983,
           "cell_w": 33,
-          "cell_h": 34,
+          "cell_h": 35,
           "gap": 4,
           "cols": 8,
           "rows": 4,
-          "count": 32
+          "count": 31
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 548,
+          "y": 1169,
+          "cell_w": 29,
+          "cell_h": 22,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 1225,
           "cell_w": 32,
           "cell_h": 32,
           "gap": 4,
-          "cols": 7,
+          "cols": 5,
           "rows": 1,
-          "count": 7
-        },
-        "other": {
-          "raw_labels": [
-            "Untagged"
+          "count": 5
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
           ],
-          "x": 8,
-          "y": 614,
-          "cell_w": 554,
-          "cell_h": 239,
-          "gap": 4,
-          "cols": 1,
-          "rows": 1,
-          "count": 1
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            4,
+            0
+          ],
+          "E": [
+            6,
+            4,
+            1
+          ],
+          "SW": [
+            10,
+            4,
+            0
+          ],
+          "SE": [
+            10,
+            4,
+            1
+          ],
+          "NW": [
+            14,
+            3,
+            0
+          ],
+          "NE": [
+            14,
+            3,
+            1
+          ]
         }
       }
     }

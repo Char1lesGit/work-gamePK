@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 20,
   "family_title": "Gastly, Haunter & Gengar",
   "source_file": "IMG_2447.PNG",
@@ -10,20 +11,22 @@
       "gender": "neutral",
       "sheet_size": [
         332,
-        421
+        409
       ],
       "total_frames": 32,
       "detected_texts": [
-        "Idle Movement Attack",
+        "Idle/",
         "Special Attack",
+        "Movement",
+        "Attack",
         "Asleep",
-        "Next 2%",
+        "Next",
         "Hurt"
       ],
       "categories": {
         "attack": {
           "raw_labels": [
-            "Idle Movement Attack"
+            "Idle/ Movement Attack"
           ],
           "x": 8,
           "y": 84,
@@ -41,7 +44,7 @@
           "x": 8,
           "y": 190,
           "cell_w": 34,
-          "cell_h": 36,
+          "cell_h": 32,
           "gap": 4,
           "cols": 8,
           "rows": 2,
@@ -52,8 +55,152 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 300,
+          "y": 292,
           "cell_w": 28,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 352,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      },
+      "dirs": {
+        "c": "attack",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            6,
+            3,
+            1
+          ],
+          "SW": [
+            9,
+            3,
+            0
+          ],
+          "SE": [
+            9,
+            3,
+            1
+          ],
+          "NW": [
+            12,
+            3,
+            0
+          ],
+          "NE": [
+            12,
+            3,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "file": "093_Haunter.png",
+      "dex": 93,
+      "name": "Haunter",
+      "gender": "neutral",
+      "sheet_size": [
+        468,
+        932
+      ],
+      "total_frames": 109,
+      "detected_texts": [
+        "Idle",
+        "Movement",
+        "Special Attack",
+        "Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 82,
+          "cell_w": 30,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 188,
+          "cell_w": 38,
+          "cell_h": 37,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 341,
+          "cell_w": 53,
+          "cell_h": 42,
+          "gap": 4,
+          "cols": 8,
+          "rows": 6,
+          "count": 44
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 647,
+          "cell_w": 38,
+          "cell_h": 42,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 815,
+          "cell_w": 31,
           "cell_h": 30,
           "gap": 4,
           "cols": 2,
@@ -65,71 +212,62 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 364,
-          "cell_w": 36,
-          "cell_h": 35,
+          "y": 879,
+          "cell_w": 30,
+          "cell_h": 31,
           "gap": 4,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
-      }
-    },
-    {
-      "file": "093_Haunter.png",
-      "dex": 93,
-      "name": "Haunter",
-      "gender": "neutral",
-      "sheet_size": [
-        468,
-        820
-      ],
-      "total_frames": 109,
-      "detected_texts": [
-        "Attack",
-        "Special",
-        "Attack",
-        "Asleep"
-      ],
-      "categories": {
-        "attack": {
-          "raw_labels": [
-            "Attack"
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
           ],
-          "x": 8,
-          "y": 84,
-          "cell_w": 53,
-          "cell_h": 42,
-          "gap": 4,
-          "cols": 8,
-          "rows": 9,
-          "count": 70
-        },
-        "special_attack": {
-          "raw_labels": [
-            "Special"
+          "N": [
+            [
+              3,
+              4,
+              5,
+              7
+            ],
+            0
           ],
-          "x": 8,
-          "y": 528,
-          "cell_w": 38,
-          "cell_h": 42,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 14
-        },
-        "sleep": {
-          "raw_labels": [
-            "Asleep"
+          "W": [
+            9,
+            4,
+            0
           ],
-          "x": 8,
-          "y": 650,
-          "cell_w": 31,
-          "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 4,
-          "count": 25
+          "E": [
+            9,
+            4,
+            1
+          ],
+          "SW": [
+            13,
+            4,
+            0
+          ],
+          "SE": [
+            13,
+            4,
+            1
+          ],
+          "NW": [
+            17,
+            3,
+            0
+          ],
+          "NE": [
+            17,
+            3,
+            1
+          ]
         }
       }
     },
@@ -139,14 +277,15 @@
       "name": "Gengar",
       "gender": "neutral",
       "sheet_size": [
-        680,
-        789
+        372,
+        505
       ],
-      "total_frames": 53,
+      "total_frames": 52,
       "detected_texts": [
         "Movement",
         "Attack",
-        "Idle Special Attack",
+        "Idle/",
+        "Special Attack",
         "Asleep",
         "Hurt",
         "Ripped by redblueyellow",
@@ -181,7 +320,7 @@
         },
         "special_attack": {
           "raw_labels": [
-            "Idle Special Attack"
+            "Idle/ Special Attack"
           ],
           "x": 8,
           "y": 290,
@@ -199,7 +338,7 @@
           "x": 8,
           "y": 388,
           "cell_w": 28,
-          "cell_h": 31,
+          "cell_h": 27,
           "gap": 4,
           "cols": 2,
           "rows": 1,
@@ -210,26 +349,58 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 453,
+          "y": 449,
           "cell_w": 33,
-          "cell_h": 30,
+          "cell_h": 34,
           "gap": 4,
           "cols": 5,
           "rows": 1,
           "count": 5
-        },
-        "other": {
-          "raw_labels": [
-            "Untagged"
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
           ],
-          "x": 8,
-          "y": 517,
-          "cell_w": 664,
-          "cell_h": 250,
-          "gap": 4,
-          "cols": 1,
-          "rows": 1,
-          "count": 1
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            6,
+            3,
+            1
+          ],
+          "SW": [
+            9,
+            3,
+            0
+          ],
+          "SE": [
+            9,
+            3,
+            1
+          ],
+          "NW": [
+            12,
+            3,
+            0
+          ],
+          "NE": [
+            12,
+            3,
+            1
+          ]
         }
       }
     }

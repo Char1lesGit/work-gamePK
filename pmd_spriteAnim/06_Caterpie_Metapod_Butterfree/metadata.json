@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 6,
   "family_title": "Caterpie, Metapod & Butterfree",
   "source_file": "IMG_2433.PNG",
@@ -10,7 +11,7 @@
       "gender": "neutral",
       "sheet_size": [
         268,
-        611
+        580
       ],
       "total_frames": 72,
       "detected_texts": [
@@ -31,77 +32,122 @@
           ],
           "x": 8,
           "y": 84,
-          "cell_w": 27,
-          "cell_h": 25,
+          "cell_w": 16,
+          "cell_h": 20,
           "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 12
+          "cols": 3,
+          "rows": 1,
+          "count": 3
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
           "x": 8,
-          "y": 172,
+          "y": 138,
           "cell_w": 28,
           "cell_h": 27,
           "gap": 4,
           "cols": 8,
           "rows": 2,
-          "count": 15
+          "count": 16
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
           "x": 8,
-          "y": 264,
+          "y": 230,
           "cell_w": 28,
           "cell_h": 27,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 17
+          "rows": 2,
+          "count": 14
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
           "x": 8,
-          "y": 387,
+          "y": 322,
           "cell_w": 26,
           "cell_h": 27,
           "gap": 4,
           "cols": 8,
           "rows": 3,
-          "count": 18
+          "count": 20
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 510,
-          "cell_w": 25,
-          "cell_h": 20,
+          "y": 445,
+          "cell_w": 27,
+          "cell_h": 25,
           "gap": 4,
-          "cols": 4,
+          "cols": 8,
           "rows": 1,
-          "count": 4
+          "count": 8
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 564,
-          "cell_w": 23,
+          "y": 504,
+          "cell_w": 25,
           "cell_h": 25,
           "gap": 4,
-          "cols": 6,
-          "rows": 1,
-          "count": 6
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            4,
+            0
+          ],
+          "E": [
+            6,
+            4,
+            1
+          ],
+          "SW": [
+            10,
+            3,
+            0
+          ],
+          "SE": [
+            10,
+            3,
+            1
+          ],
+          "NW": [
+            13,
+            3,
+            0
+          ],
+          "NE": [
+            13,
+            3,
+            1
+          ]
         }
       }
     },
@@ -112,69 +158,14 @@
       "gender": "neutral",
       "sheet_size": [
         300,
-        486
+        580
       ],
       "total_frames": 62,
       "detected_texts": [
         "Movement",
         "Attack",
-        "Special Attack"
-      ],
-      "categories": {
-        "movement": {
-          "raw_labels": [
-            "Movement"
-          ],
-          "x": 8,
-          "y": 84,
-          "cell_w": 31,
-          "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 5,
-          "count": 37
-        },
-        "attack": {
-          "raw_labels": [
-            "Attack"
-          ],
-          "x": 8,
-          "y": 309,
-          "cell_w": 32,
-          "cell_h": 28,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 19
-        },
-        "special_attack": {
-          "raw_labels": [
-            "Special Attack"
-          ],
-          "x": 8,
-          "y": 435,
-          "cell_w": 31,
-          "cell_h": 29,
-          "gap": 4,
-          "cols": 6,
-          "rows": 1,
-          "count": 6
-        }
-      }
-    },
-    {
-      "file": "012_Butterfree.png",
-      "dex": 12,
-      "name": "Butterfree",
-      "gender": "neutral",
-      "sheet_size": [
-        316,
-        461
-      ],
-      "total_frames": 42,
-      "detected_texts": [
-        "Idle",
         "Special Attack",
+        "Idle",
         "Asleep",
         "Hurt"
       ],
@@ -185,19 +176,150 @@
           ],
           "x": 8,
           "y": 84,
-          "cell_w": 34,
-          "cell_h": 30,
+          "cell_w": 28,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 184,
+          "cell_w": 31,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 284,
+          "cell_w": 32,
+          "cell_h": 28,
           "gap": 4,
           "cols": 8,
           "rows": 3,
-          "count": 18
+          "count": 17
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
           "x": 8,
-          "y": 216,
+          "y": 410,
+          "cell_w": 31,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 471,
+          "cell_w": 31,
+          "cell_h": 23,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 528,
+          "cell_w": 27,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            6,
+            3,
+            1
+          ],
+          "SW": [
+            9,
+            3,
+            0
+          ],
+          "SE": [
+            9,
+            3,
+            1
+          ],
+          "NW": [
+            12,
+            3,
+            0
+          ],
+          "NE": [
+            12,
+            3,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "file": "012_Butterfree.png",
+      "dex": 12,
+      "name": "Butterfree",
+      "gender": "neutral",
+      "sheet_size": [
+        316,
+        486
+      ],
+      "total_frames": 42,
+      "detected_texts": [
+        "Idle/",
+        "Attack",
+        "Special Attack",
+        "Movement",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle/ Movement"
+          ],
+          "x": 8,
+          "y": 84,
           "cell_w": 34,
           "cell_h": 30,
           "gap": 4,
@@ -205,14 +327,40 @@
           "rows": 3,
           "count": 17
         },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 216,
+          "cell_w": 26,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 278,
+          "cell_w": 34,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 348,
+          "y": 376,
           "cell_w": 31,
-          "cell_h": 26,
+          "cell_h": 23,
           "gap": 4,
           "cols": 2,
           "rows": 1,
@@ -223,13 +371,58 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 408,
+          "y": 433,
           "cell_w": 36,
           "cell_h": 31,
           "gap": 4,
           "cols": 5,
           "rows": 1,
           "count": 5
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            4,
+            0
+          ],
+          "N": [
+            4,
+            3,
+            0
+          ],
+          "W": [
+            7,
+            4,
+            0
+          ],
+          "E": [
+            7,
+            4,
+            1
+          ],
+          "SW": [
+            11,
+            3,
+            0
+          ],
+          "SE": [
+            11,
+            3,
+            1
+          ],
+          "NW": [
+            14,
+            3,
+            0
+          ],
+          "NE": [
+            14,
+            3,
+            1
+          ]
         }
       }
     }

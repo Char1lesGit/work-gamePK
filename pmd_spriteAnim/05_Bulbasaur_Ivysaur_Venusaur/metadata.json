@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 5,
   "family_title": "Bulbasaur, Ivysaur & Venusaur",
   "source_file": "IMG_2432.PNG",
@@ -10,21 +11,25 @@
       "gender": "neutral",
       "sheet_size": [
         308,
-        707
+        679
       ],
       "total_frames": 116,
       "detected_texts": [
-        "Special Attack 1",
-        "Special Attack 2",
+        "Special",
+        "Special",
         "Idle/Move/Attack",
+        "Attack 1",
+        "Attack ?",
         "Hurt",
         "Asleep",
         "Others",
-        "Sinking"
+        "sinking"
       ],
       "categories": {
         "attack": {
           "raw_labels": [
+            "Attack 1",
+            "Attack ?",
             "Idle/Move/Attack"
           ],
           "x": 8,
@@ -33,31 +38,17 @@
           "cell_h": 26,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 24
-        },
-        "special_attack": {
-          "raw_labels": [
-            "Special Attack 1",
-            "Special Attack 2"
-          ],
-          "x": 8,
-          "y": 200,
-          "cell_w": 26,
-          "cell_h": 25,
-          "gap": 4,
-          "cols": 8,
-          "rows": 4,
-          "count": 32
+          "rows": 7,
+          "count": 56
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 346,
+          "y": 320,
           "cell_w": 24,
-          "cell_h": 24,
+          "cell_h": 22,
           "gap": 4,
           "cols": 2,
           "rows": 1,
@@ -68,7 +59,7 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 404,
+          "y": 376,
           "cell_w": 31,
           "cell_h": 34,
           "gap": 4,
@@ -79,16 +70,61 @@
         "other": {
           "raw_labels": [
             "Others",
-            "Sinking"
+            "sinking"
           ],
           "x": 8,
-          "y": 472,
+          "y": 444,
           "cell_w": 33,
           "cell_h": 27,
           "gap": 4,
           "cols": 8,
           "rows": 7,
           "count": 50
+        }
+      },
+      "dirs": {
+        "c": "attack",
+        "d": {
+          "S": [
+            0,
+            7,
+            0
+          ],
+          "SE": [
+            7,
+            7,
+            0
+          ],
+          "E": [
+            14,
+            7,
+            0
+          ],
+          "NE": [
+            21,
+            7,
+            0
+          ],
+          "N": [
+            28,
+            7,
+            0
+          ],
+          "NW": [
+            35,
+            7,
+            0
+          ],
+          "W": [
+            42,
+            7,
+            0
+          ],
+          "SW": [
+            49,
+            7,
+            0
+          ]
         }
       }
     },
@@ -98,14 +134,17 @@
       "name": "Ivysaur",
       "gender": "neutral",
       "sheet_size": [
-        692,
-        660
+        308,
+        666
       ],
-      "total_frames": 92,
+      "total_frames": 91,
       "detected_texts": [
-        "Special Attack 1",
-        "Special Attack 2",
+        "Special",
+        "Special",
         "Idle",
+        "HMovefAttack",
+        "Attack 1",
+        "Attack ?",
         "Hurt",
         "Asleep",
         "Fixed"
@@ -121,31 +160,32 @@
           "cell_h": 26,
           "gap": 4,
           "cols": 8,
-          "rows": 4,
-          "count": 25
+          "rows": 3,
+          "count": 17
         },
-        "special_attack": {
+        "attack": {
           "raw_labels": [
-            "Special Attack 1",
-            "Special Attack 2"
+            "Attack 1",
+            "Attack ?",
+            "HMovefAttack"
           ],
           "x": 8,
-          "y": 230,
-          "cell_w": 81,
+          "y": 200,
+          "cell_w": 28,
           "cell_h": 29,
           "gap": 4,
           "cols": 8,
-          "rows": 7,
-          "count": 56
+          "rows": 8,
+          "count": 63
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 491,
+          "y": 494,
           "cell_w": 26,
-          "cell_h": 25,
+          "cell_h": 23,
           "gap": 4,
           "cols": 2,
           "rows": 1,
@@ -156,7 +196,7 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 550,
+          "y": 551,
           "cell_w": 33,
           "cell_h": 34,
           "gap": 4,
@@ -169,13 +209,58 @@
             "Fixed"
           ],
           "x": 8,
-          "y": 618,
+          "y": 619,
           "cell_w": 23,
-          "cell_h": 20,
+          "cell_h": 25,
           "gap": 4,
           "cols": 1,
           "rows": 1,
           "count": 1
+        }
+      },
+      "dirs": {
+        "c": "idle",
+        "d": {
+          "S": [
+            0,
+            2,
+            0
+          ],
+          "SE": [
+            2,
+            2,
+            0
+          ],
+          "E": [
+            4,
+            2,
+            0
+          ],
+          "NE": [
+            6,
+            3,
+            0
+          ],
+          "N": [
+            9,
+            2,
+            0
+          ],
+          "NW": [
+            11,
+            2,
+            0
+          ],
+          "W": [
+            13,
+            2,
+            0
+          ],
+          "SW": [
+            15,
+            2,
+            0
+          ]
         }
       }
     },
@@ -186,13 +271,15 @@
       "gender": "female",
       "sheet_size": [
         332,
-        504
+        474
       ],
       "total_frames": 66,
       "detected_texts": [
-        "Special Attack 1 1",
-        "Special Attack 2",
+        "Special",
+        "Special",
         "Idle/Move/Attack",
+        "Attack 1",
+        "Attack ?",
         "Hurt",
         "Asleep",
         "Female"
@@ -200,39 +287,27 @@
       "categories": {
         "attack": {
           "raw_labels": [
+            "Attack 1",
+            "Attack ?",
             "Idle/Move/Attack"
           ],
           "x": 8,
           "y": 80,
           "cell_w": 32,
-          "cell_h": 30,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 24
-        },
-        "special_attack": {
-          "raw_labels": [
-            "Special Attack 1 1",
-            "Special Attack 2"
-          ],
-          "x": 8,
-          "y": 212,
-          "cell_w": 31,
           "cell_h": 31,
           "gap": 4,
           "cols": 8,
-          "rows": 4,
-          "count": 32
+          "rows": 7,
+          "count": 56
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 382,
+          "y": 355,
           "cell_w": 29,
-          "cell_h": 30,
+          "cell_h": 27,
           "gap": 4,
           "cols": 2,
           "rows": 1,
@@ -243,13 +318,58 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 446,
+          "y": 416,
           "cell_w": 36,
           "cell_h": 36,
           "gap": 4,
           "cols": 8,
           "rows": 1,
           "count": 8
+        }
+      },
+      "dirs": {
+        "c": "attack",
+        "d": {
+          "S": [
+            0,
+            7,
+            0
+          ],
+          "SE": [
+            7,
+            7,
+            0
+          ],
+          "E": [
+            14,
+            7,
+            0
+          ],
+          "NE": [
+            21,
+            7,
+            0
+          ],
+          "N": [
+            28,
+            7,
+            0
+          ],
+          "NW": [
+            35,
+            7,
+            0
+          ],
+          "W": [
+            42,
+            7,
+            0
+          ],
+          "SW": [
+            49,
+            7,
+            0
+          ]
         }
       }
     },
@@ -260,13 +380,15 @@
       "gender": "male",
       "sheet_size": [
         332,
-        503
+        476
       ],
       "total_frames": 66,
       "detected_texts": [
-        "Special Attack 1 1 no",
-        "Special Attack 2",
+        "Special",
+        "Special",
         "Idle/Move/Attack",
+        "Attack 1",
+        "Attack ?",
         "Hurt",
         "Asleep",
         "Next",
@@ -276,37 +398,25 @@
       "categories": {
         "attack": {
           "raw_labels": [
+            "Attack 1",
+            "Attack ?",
             "Idle/Move/Attack"
           ],
           "x": 8,
           "y": 80,
           "cell_w": 32,
-          "cell_h": 30,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 24
-        },
-        "special_attack": {
-          "raw_labels": [
-            "Special Attack 1 1 no",
-            "Special Attack 2"
-          ],
-          "x": 8,
-          "y": 212,
-          "cell_w": 31,
           "cell_h": 31,
           "gap": 4,
           "cols": 8,
-          "rows": 4,
-          "count": 32
+          "rows": 7,
+          "count": 56
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 382,
+          "y": 355,
           "cell_w": 29,
           "cell_h": 29,
           "gap": 4,
@@ -319,13 +429,58 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 445,
+          "y": 418,
           "cell_w": 36,
           "cell_h": 36,
           "gap": 4,
           "cols": 8,
           "rows": 1,
           "count": 8
+        }
+      },
+      "dirs": {
+        "c": "attack",
+        "d": {
+          "S": [
+            0,
+            7,
+            0
+          ],
+          "SE": [
+            7,
+            7,
+            0
+          ],
+          "E": [
+            14,
+            7,
+            0
+          ],
+          "NE": [
+            21,
+            7,
+            0
+          ],
+          "N": [
+            28,
+            7,
+            0
+          ],
+          "NW": [
+            35,
+            7,
+            0
+          ],
+          "W": [
+            42,
+            7,
+            0
+          ],
+          "SW": [
+            49,
+            7,
+            0
+          ]
         }
       }
     }

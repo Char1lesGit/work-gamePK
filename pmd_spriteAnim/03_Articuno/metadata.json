@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sheet_num": 3,
   "family_title": "Articuno",
   "source_file": "IMG_2430.PNG",
@@ -10,24 +11,24 @@
       "gender": "neutral",
       "sheet_size": [
         596,
-        557
+        648
       ],
       "total_frames": 37,
       "detected_texts": [
+        "Idle/",
+        "Attack",
+        "Special Attack",
         "Movement",
-        "Attack",
-        "Attack",
-        "Special",
         "Asleep",
         "Hurt",
         "Next",
         "Ripped by redblueyellow",
-        "No credit"
+        "No credit needed"
       ],
       "categories": {
         "movement": {
           "raw_labels": [
-            "Movement"
+            "Idle/ Movement"
           ],
           "x": 8,
           "y": 84,
@@ -44,21 +45,34 @@
           ],
           "x": 8,
           "y": 242,
-          "cell_w": 69,
+          "cell_w": 63,
           "cell_h": 60,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 336,
+          "cell_w": 69,
+          "cell_h": 59,
           "gap": 4,
           "cols": 8,
           "rows": 2,
-          "count": 15
+          "count": 10
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 400,
+          "y": 492,
           "cell_w": 43,
-          "cell_h": 33,
+          "cell_h": 32,
           "gap": 4,
           "cols": 2,
           "rows": 1,
@@ -69,13 +83,58 @@
             "Hurt"
           ],
           "x": 8,
-          "y": 467,
+          "y": 558,
           "cell_w": 57,
           "cell_h": 68,
           "gap": 4,
           "cols": 5,
           "rows": 1,
           "count": 5
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            3,
+            0
+          ],
+          "N": [
+            3,
+            3,
+            0
+          ],
+          "W": [
+            6,
+            3,
+            0
+          ],
+          "E": [
+            6,
+            3,
+            1
+          ],
+          "SW": [
+            9,
+            3,
+            0
+          ],
+          "SE": [
+            9,
+            3,
+            1
+          ],
+          "NW": [
+            12,
+            3,
+            0
+          ],
+          "NE": [
+            12,
+            3,
+            1
+          ]
         }
       }
     }
