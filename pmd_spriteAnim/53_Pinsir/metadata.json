@@ -1,0 +1,95 @@
+{
+  "sheet_num": 53,
+  "family_title": "Pinsir",
+  "source_file": "IMG_2480.PNG",
+  "pokemon": [
+    {
+      "file": "127_Pinsir.png",
+      "dex": 127,
+      "name": "Pinsir",
+      "gender": "neutral",
+      "sheet_size": [
+        308,
+        518
+      ],
+      "total_frames": 52,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 225,
+          "cell_w": 33,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 14
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 331,
+          "cell_w": 33,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 398,
+          "cell_w": 33,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 464,
+          "cell_w": 31,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    }
+  ]
+}

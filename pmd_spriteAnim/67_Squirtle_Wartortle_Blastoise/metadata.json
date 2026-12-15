@@ -1,0 +1,228 @@
+{
+  "sheet_num": 67,
+  "family_title": "Squirtle, Wartortle & Blastoise",
+  "source_file": "IMG_2494.PNG",
+  "pokemon": [
+    {
+      "file": "007_Squirtle.png",
+      "dex": 7,
+      "name": "Squirtle",
+      "gender": "neutral",
+      "sheet_size": [
+        308,
+        498
+      ],
+      "total_frames": 54,
+      "detected_texts": [
+        "Special Attack 2",
+        "Special Attack 1",
+        "Idle Movement Attack 1 1",
+        "Other",
+        "Asleep",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Idle Movement Attack 1 1"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 28,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 14
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack 1",
+            "Special Attack 2"
+          ],
+          "x": 8,
+          "y": 170,
+          "cell_w": 33,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 293,
+          "cell_w": 26,
+          "cell_h": 21,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 348,
+          "cell_w": 27,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "other": {
+          "raw_labels": [
+            "Other"
+          ],
+          "x": 8,
+          "y": 408,
+          "cell_w": 33,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        }
+      }
+    },
+    {
+      "file": "008_Wartortle.png",
+      "dex": 8,
+      "name": "Wartortle",
+      "gender": "neutral",
+      "sheet_size": [
+        292,
+        537
+      ],
+      "total_frames": 74,
+      "detected_texts": [
+        "Movement Special Attack 1 Attack",
+        "Special Attack 2",
+        "Asleep",
+        "Next"
+      ],
+      "categories": {
+        "special_attack": {
+          "raw_labels": [
+            "Movement Special Attack 1 Attack",
+            "Special Attack 2"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 8,
+          "count": 64
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 394,
+          "cell_w": 27,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 9
+        },
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 488,
+          "cell_w": 24,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
+        }
+      }
+    },
+    {
+      "file": "009_Blastoise.png",
+      "dex": 9,
+      "name": "Blastoise",
+      "gender": "neutral",
+      "sheet_size": [
+        308,
+        487
+      ],
+      "total_frames": 47,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack 1",
+        "Asleep",
+        "Hurt Special Attack 2"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 33,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 225,
+          "cell_w": 31,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Hurt Special Attack 2",
+            "Special Attack 1"
+          ],
+          "x": 8,
+          "y": 292,
+          "cell_w": 33,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 433,
+          "cell_w": 32,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        }
+      }
+    }
+  ]
+}

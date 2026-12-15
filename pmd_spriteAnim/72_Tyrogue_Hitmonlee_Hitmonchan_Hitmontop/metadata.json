@@ -1,0 +1,354 @@
+{
+  "sheet_num": 72,
+  "family_title": "Tyrogue, Hitmonlee, Hitmonchan & Hitmontop",
+  "source_file": "IMG_2499.PNG",
+  "pokemon": [
+    {
+      "file": "236_Tyrogue.png",
+      "dex": 236,
+      "name": "Tyrogue",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        656
+      ],
+      "total_frames": 82,
+      "detected_texts": [
+        "Idle",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 25,
+          "cell_h": 39,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 33
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 329,
+          "cell_w": 25,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 503,
+          "cell_w": 23,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 568,
+          "cell_w": 26,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        }
+      }
+    },
+    {
+      "file": "106_Hitmonlee.png",
+      "dex": 106,
+      "name": "Hitmonlee",
+      "gender": "neutral",
+      "sheet_size": [
+        380,
+        838
+      ],
+      "total_frames": 91,
+      "detected_texts": [
+        "Idle Special Attack",
+        "Attack",
+        "Movement",
+        "Asleep",
+        "Other",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 36,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 25
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 262,
+          "cell_w": 42,
+          "cell_h": 41,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 36
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Idle Special Attack"
+          ],
+          "x": 8,
+          "y": 517,
+          "cell_w": 34,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 658,
+          "cell_w": 35,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 721,
+          "cell_w": 32,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "other": {
+          "raw_labels": [
+            "Other"
+          ],
+          "x": 8,
+          "y": 787,
+          "cell_w": 33,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
+        }
+      }
+    },
+    {
+      "file": "107_Hitmonchan.png",
+      "dex": 107,
+      "name": "Hitmonchan",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        1147
+      ],
+      "total_frames": 154,
+      "detected_texts": [
+        "Special Attack",
+        "Movement",
+        "Attack 2",
+        "Attack 1",
+        "Attack 3",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 35,
+          "cell_h": 41,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 33
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack 1",
+            "Attack 2",
+            "Attack 3"
+          ],
+          "x": 8,
+          "y": 339,
+          "cell_w": 36,
+          "cell_h": 44,
+          "gap": 4,
+          "cols": 8,
+          "rows": 11,
+          "count": 88
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 897,
+          "cell_w": 27,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 991,
+          "cell_w": 25,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 1057,
+          "cell_w": 29,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        }
+      }
+    },
+    {
+      "file": "237_Hitmontop.png",
+      "dex": 237,
+      "name": "Hitmontop",
+      "gender": "neutral",
+      "sheet_size": [
+        276,
+        498
+      ],
+      "total_frames": 50,
+      "detected_texts": [
+        "Idle Movement",
+        "Special Attack",
+        "Attack",
+        "Asleep",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 27,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 219,
+          "cell_w": 27,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 284,
+          "cell_w": 27,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 349,
+          "cell_w": 25,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 412,
+          "cell_w": 29,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        }
+      }
+    }
+  ]
+}

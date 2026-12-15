@@ -1,0 +1,152 @@
+{
+  "sheet_num": 58,
+  "family_title": "Rattata & Raticate",
+  "source_file": "IMG_2485.PNG",
+  "pokemon": [
+    {
+      "file": "019_Rattata.png",
+      "dex": 19,
+      "name": "Rattata",
+      "gender": "neutral",
+      "sheet_size": [
+        300,
+        585
+      ],
+      "total_frames": 72,
+      "detected_texts": [
+        "Attack",
+        "Movement",
+        "Special Attack",
+        "Idle",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 194,
+          "cell_w": 32,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 284,
+          "cell_w": 32,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 413,
+          "cell_w": 31,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 536,
+          "cell_w": 26,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    },
+    {
+      "file": "020_Raticate.png",
+      "dex": 20,
+      "name": "Raticate",
+      "gender": "neutral",
+      "sheet_size": [
+        268,
+        435
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Attack Special Attack 1 Special Attack 2",
+        "Idle Movement",
+        "Asleep"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 28,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack 1 Special Attack 2"
+          ],
+          "x": 8,
+          "y": 174,
+          "cell_w": 28,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 40
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 359,
+          "cell_w": 26,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 11
+        }
+      }
+    }
+  ]
+}

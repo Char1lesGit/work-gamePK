@@ -1,0 +1,265 @@
+{
+  "sheet_num": 76,
+  "family_title": "Weedle, Kakuna & Beedrill",
+  "source_file": "IMG_2504.PNG",
+  "pokemon": [
+    {
+      "file": "013_Weedle.png",
+      "dex": 13,
+      "name": "Weedle",
+      "gender": "neutral",
+      "sheet_size": [
+        300,
+        517
+      ],
+      "total_frames": 46,
+      "detected_texts": [
+        "idle",
+        "Movement",
+        "Attack Special Attack",
+        "Asleep",
+        "Next",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 26,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 154,
+          "cell_w": 27,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 264,
+          "cell_w": 32,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 408,
+          "cell_w": 26,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 467,
+          "cell_w": 22,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    },
+    {
+      "file": "014_Kakuna.png",
+      "dex": 14,
+      "name": "Kakuna",
+      "gender": "neutral",
+      "sheet_size": [
+        276,
+        523
+      ],
+      "total_frames": 57,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 20,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 201,
+          "cell_w": 19,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 318,
+          "cell_w": 29,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 418,
+          "cell_w": 20,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 477,
+          "cell_w": 22,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    },
+    {
+      "file": "015_Beedrill.png",
+      "dex": 15,
+      "name": "Beedrill",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        670
+      ],
+      "total_frames": 82,
+      "detected_texts": [
+        "Special Attack",
+        "Idle Movement",
+        "Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 33,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 23
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 216,
+          "cell_w": 35,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 35
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 441,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 549,
+          "cell_w": 25,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 615,
+          "cell_w": 31,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    }
+  ]
+}

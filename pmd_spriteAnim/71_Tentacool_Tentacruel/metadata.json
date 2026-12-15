@@ -1,0 +1,166 @@
+{
+  "sheet_num": 71,
+  "family_title": "Tentacool & Tentacruel",
+  "source_file": "IMG_2498.PNG",
+  "pokemon": [
+    {
+      "file": "072_Tentacool.png",
+      "dex": 72,
+      "name": "Tentacool",
+      "gender": "neutral",
+      "sheet_size": [
+        316,
+        556
+      ],
+      "total_frames": 67,
+      "detected_texts": [
+        "Special Attack",
+        "Attack",
+        "Movement",
+        "Asleep",
+        "Hurt",
+        "Ripped Wo",
+        "credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 23,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 213,
+          "cell_w": 34,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 345,
+          "cell_w": 29,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 443,
+          "cell_w": 31,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 505,
+          "cell_w": 23,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "073_Tentacruel.png",
+      "dex": 73,
+      "name": "Tentacruel",
+      "gender": "neutral",
+      "sheet_size": [
+        276,
+        451
+      ],
+      "total_frames": 52,
+      "detected_texts": [
+        "Special Attack",
+        "Idle Movement",
+        "Asleep",
+        "Hurt",
+        "Next"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 23
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 207,
+          "cell_w": 29,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 339,
+          "cell_w": 27,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 400,
+          "cell_w": 29,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    }
+  ]
+}

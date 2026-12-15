@@ -1,0 +1,53 @@
+{
+  "sheet_num": 77,
+  "family_title": "Zapdos",
+  "source_file": "IMG_2505.PNG",
+  "pokemon": [
+    {
+      "file": "145_Zapdos.png",
+      "dex": 145,
+      "name": "Zapdos",
+      "gender": "neutral",
+      "sheet_size": [
+        580,
+        629
+      ],
+      "total_frames": 54,
+      "detected_texts": [
+        "Idle Movement",
+        "Special Attack",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 52,
+          "cell_h": 54,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 33
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 404,
+          "cell_w": 67,
+          "cell_h": 65,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        }
+      }
+    }
+  ]
+}

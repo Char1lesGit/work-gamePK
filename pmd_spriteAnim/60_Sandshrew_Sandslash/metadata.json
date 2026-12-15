@@ -1,0 +1,194 @@
+{
+  "sheet_num": 60,
+  "family_title": "Sandshrew & Sandslash",
+  "source_file": "IMG_2487.PNG",
+  "pokemon": [
+    {
+      "file": "027_Sandshrew.png",
+      "dex": 27,
+      "name": "Sandshrew",
+      "gender": "neutral",
+      "sheet_size": [
+        300,
+        552
+      ],
+      "total_frames": 57,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Idle",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 26,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 144,
+          "cell_w": 26,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 234,
+          "cell_w": 32,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 330,
+          "cell_w": 26,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 450,
+          "cell_w": 24,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 509,
+          "cell_w": 20,
+          "cell_h": 21,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    },
+    {
+      "file": "028_Sandslash.png",
+      "dex": 28,
+      "name": "Sandslash",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        516
+      ],
+      "total_frames": 47,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Idle Movement",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 14
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 184,
+          "cell_w": 36,
+          "cell_h": 38,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 298,
+          "cell_w": 29,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 398,
+          "cell_w": 26,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 461,
+          "cell_w": 30,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    }
+  ]
+}

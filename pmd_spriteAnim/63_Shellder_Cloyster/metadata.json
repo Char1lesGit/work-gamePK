@@ -1,0 +1,113 @@
+{
+  "sheet_num": 63,
+  "family_title": "Shellder & Cloyster",
+  "source_file": "IMG_2490.PNG",
+  "pokemon": [
+    {
+      "file": "090_Shellder.png",
+      "dex": 90,
+      "name": "Shellder",
+      "gender": "neutral",
+      "sheet_size": [
+        284,
+        442
+      ],
+      "total_frames": 60,
+      "detected_texts": [
+        "Movement",
+        "Attack Special Attack 1 Special Attack 2",
+        "2 Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 26,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 27
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Attack Special Attack 1 Special Attack 2"
+          ],
+          "x": 8,
+          "y": 230,
+          "cell_w": 30,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 26
+        },
+        "hurt": {
+          "raw_labels": [
+            "2 Hurt"
+          ],
+          "x": 8,
+          "y": 392,
+          "cell_w": 23,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "091_Cloyster.png",
+      "dex": 91,
+      "name": "Cloyster",
+      "gender": "neutral",
+      "sheet_size": [
+        308,
+        465
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Attack 1 Special",
+        "Attack 2",
+        "Special",
+        "Asleep"
+      ],
+      "categories": {
+        "special_attack": {
+          "raw_labels": [
+            "Attack 1 Special",
+            "Special"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 33,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 6,
+          "count": 43
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 336,
+          "cell_w": 31,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        }
+      }
+    }
+  ]
+}

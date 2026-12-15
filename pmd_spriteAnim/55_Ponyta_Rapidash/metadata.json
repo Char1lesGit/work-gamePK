@@ -1,0 +1,194 @@
+{
+  "sheet_num": 55,
+  "family_title": "Ponyta & Rapidash",
+  "source_file": "IMG_2482.PNG",
+  "pokemon": [
+    {
+      "file": "077_Ponyta.png",
+      "dex": 77,
+      "name": "Ponyta",
+      "gender": "neutral",
+      "sheet_size": [
+        284,
+        597
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Movement",
+        "Idle",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 28,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 148,
+          "cell_w": 30,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 248,
+          "cell_w": 30,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 383,
+          "cell_w": 28,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 481,
+          "cell_w": 29,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 539,
+          "cell_w": 31,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "078_Rapidash.png",
+      "dex": 78,
+      "name": "Rapidash",
+      "gender": "neutral",
+      "sheet_size": [
+        372,
+        616
+      ],
+      "total_frames": 57,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 41,
+          "cell_h": 39,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 243,
+          "cell_w": 41,
+          "cell_h": 43,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 367,
+          "cell_w": 32,
+          "cell_h": 43,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 491,
+          "cell_w": 36,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 558,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    }
+  ]
+}

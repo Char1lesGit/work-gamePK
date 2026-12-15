@@ -1,0 +1,198 @@
+{
+  "sheet_num": 75,
+  "family_title": "Vulpix & Ninetails",
+  "source_file": "IMG_2503.PNG",
+  "pokemon": [
+    {
+      "file": "037_Vulpix.png",
+      "dex": 37,
+      "name": "Vulpix",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        617
+      ],
+      "total_frames": 82,
+      "detected_texts": [
+        "Idle",
+        "Special Attack 2",
+        "Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 24,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 143,
+          "cell_w": 25,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 237,
+          "cell_w": 25,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack",
+            "Special Attack 2"
+          ],
+          "x": 8,
+          "y": 331,
+          "cell_w": 25,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 35
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 511,
+          "cell_w": 25,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 569,
+          "cell_w": 25,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    },
+    {
+      "file": "038_Ninetales.png",
+      "dex": 38,
+      "name": "Ninetales",
+      "gender": "neutral",
+      "sheet_size": [
+        316,
+        598
+      ],
+      "total_frames": 67,
+      "detected_texts": [
+        "Attack",
+        "Movement",
+        "Idle Special Attack",
+        "Special Attack 2",
+        "Asleep",
+        "Hurt",
+        "Next"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 32,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 180,
+          "cell_w": 32,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Idle Special Attack",
+            "Special Attack 2"
+          ],
+          "x": 8,
+          "y": 286,
+          "cell_w": 34,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 35
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 486,
+          "cell_w": 28,
+          "cell_h": 23,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 543,
+          "cell_w": 32,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    }
+  ]
+}

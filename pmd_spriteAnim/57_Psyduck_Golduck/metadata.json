@@ -1,0 +1,170 @@
+{
+  "sheet_num": 57,
+  "family_title": "Psyduck & Golduck",
+  "source_file": "IMG_2484.PNG",
+  "pokemon": [
+    {
+      "file": "054_Psyduck.png",
+      "dex": 54,
+      "name": "Psyduck",
+      "gender": "neutral",
+      "sheet_size": [
+        292,
+        583
+      ],
+      "total_frames": 77,
+      "detected_texts": [
+        "Attack",
+        "Idle Movement",
+        "Special Attack",
+        "Attack 2",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 26,
+          "cell_h": 40,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack",
+            "Attack 2"
+          ],
+          "x": 8,
+          "y": 202,
+          "cell_w": 31,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 37
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 397,
+          "cell_w": 28,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 526,
+          "cell_w": 30,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "055_Golduck.png",
+      "dex": 55,
+      "name": "Golduck",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        641
+      ],
+      "total_frames": 72,
+      "detected_texts": [
+        "Idle Movement",
+        "Attack",
+        "Attack 2",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 14
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack",
+            "Attack 2"
+          ],
+          "x": 8,
+          "y": 188,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 35
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 413,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 521,
+          "cell_w": 31,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 584,
+          "cell_w": 34,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    }
+  ]
+}

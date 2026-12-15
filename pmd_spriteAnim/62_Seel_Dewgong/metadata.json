@@ -1,0 +1,152 @@
+{
+  "sheet_num": 62,
+  "family_title": "Seel & Dewgong",
+  "source_file": "IMG_2489.PNG",
+  "pokemon": [
+    {
+      "file": "086_Seel.png",
+      "dex": 86,
+      "name": "Seel",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        509
+      ],
+      "total_frames": 52,
+      "detected_texts": [
+        "Special Attack",
+        "Movement",
+        "Attack",
+        "Asleep",
+        "Next",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 210,
+          "cell_w": 36,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 308,
+          "cell_w": 29,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 402,
+          "cell_w": 31,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 460,
+          "cell_w": 27,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    },
+    {
+      "file": "087_Dewgong.png",
+      "dex": 87,
+      "name": "Dewgong",
+      "gender": "neutral",
+      "sheet_size": [
+        380,
+        444
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Movement",
+        "Attack",
+        "Special Attack"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 36,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 258,
+          "cell_w": 42,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 360,
+          "cell_w": 39,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        }
+      }
+    }
+  ]
+}

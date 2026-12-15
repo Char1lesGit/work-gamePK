@@ -1,0 +1,152 @@
+{
+  "sheet_num": 74,
+  "family_title": "Voltorb & Electrode",
+  "source_file": "IMG_2502.PNG",
+  "pokemon": [
+    {
+      "file": "100_Voltorb.png",
+      "dex": 100,
+      "name": "Voltorb",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        414
+      ],
+      "total_frames": 46,
+      "detected_texts": [
+        "Idle Attack Special Attack",
+        "Movement",
+        "Asleep",
+        "Hurt",
+        "Next"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 20,
+          "cell_h": 20,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Idle Attack Special Attack"
+          ],
+          "x": 8,
+          "y": 186,
+          "cell_w": 20,
+          "cell_h": 20,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 264,
+          "cell_w": 20,
+          "cell_h": 20,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 318,
+          "cell_w": 36,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        }
+      }
+    },
+    {
+      "file": "101_Electrode.png",
+      "dex": 101,
+      "name": "Electrode",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        366
+      ],
+      "total_frames": 39,
+      "detected_texts": [
+        "Special Attack",
+        "Idle Movement",
+        "Asleep",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 83,
+          "cell_w": 23,
+          "cell_h": 23,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 194,
+          "cell_w": 23,
+          "cell_h": 23,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 251,
+          "cell_w": 23,
+          "cell_h": 23,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 308,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        }
+      }
+    }
+  ]
+}

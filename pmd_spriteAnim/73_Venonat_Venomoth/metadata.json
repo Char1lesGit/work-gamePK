@@ -1,0 +1,122 @@
+{
+  "sheet_num": 73,
+  "family_title": "Venonat & Venomoth",
+  "source_file": "IMG_2501.PNG",
+  "pokemon": [
+    {
+      "file": "048_Venonat.png",
+      "dex": 48,
+      "name": "Venonat",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        419
+      ],
+      "total_frames": 42,
+      "detected_texts": [
+        "Movement Special Attack Attack",
+        "Hurt"
+      ],
+      "categories": {
+        "special_attack": {
+          "raw_labels": [
+            "Movement Special Attack Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 25,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 34
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 309,
+          "cell_w": 28,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        },
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 370,
+          "cell_w": 23,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
+        }
+      }
+    },
+    {
+      "file": "049_Venomoth.png",
+      "dex": 49,
+      "name": "Venomoth",
+      "gender": "neutral",
+      "sheet_size": [
+        324,
+        374
+      ],
+      "total_frames": 42,
+      "detected_texts": [
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit"
+      ],
+      "categories": {
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 35,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 186,
+          "cell_w": 28,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
+        },
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 324,
+          "cell_w": 35,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "sheet_num": 64,
+  "family_title": "Slowpoke, Slowbro & Slowking",
+  "source_file": "IMG_2491.PNG",
+  "pokemon": [
+    {
+      "file": "079_Slowpoke.png",
+      "dex": 79,
+      "name": "Slowpoke",
+      "gender": "neutral",
+      "sheet_size": [
+        268,
+        422
+      ],
+      "total_frames": 47,
+      "detected_texts": [
+        "Movement",
+        "Special Attack",
+        "Asleep",
+        "Next",
+        "Hurt",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 28,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 207,
+          "cell_w": 28,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 309,
+          "cell_w": 32,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 368,
+          "cell_w": 28,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        }
+      }
+    },
+    {
+      "file": "080_Slowbro.png",
+      "dex": 80,
+      "name": "Slowbro",
+      "gender": "neutral",
+      "sheet_size": [
+        332,
+        528
+      ],
+      "total_frames": 62,
+      "detected_texts": [
+        "Moveme",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Moveme"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 35,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 26
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 250,
+          "cell_w": 36,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 25
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 416,
+          "cell_w": 33,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 475,
+          "cell_w": 35,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    },
+    {
+      "file": "199_Slowking.png",
+      "dex": 199,
+      "name": "Slowking",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        488
+      ],
+      "total_frames": 42,
+      "detected_texts": [
+        "Idle Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 24,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 192,
+          "cell_w": 26,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 300,
+          "cell_w": 28,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 367,
+          "cell_w": 24,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 432,
+          "cell_w": 26,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 7,
+          "rows": 1,
+          "count": 7
+        }
+      }
+    }
+  ]
+}

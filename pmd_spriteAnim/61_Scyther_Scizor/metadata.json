@@ -1,0 +1,222 @@
+{
+  "sheet_num": 61,
+  "family_title": "Scyther & Scizor",
+  "source_file": "IMG_2488.PNG",
+  "pokemon": [
+    {
+      "file": "123_Scyther.png",
+      "dex": 123,
+      "name": "Scyther",
+      "gender": "neutral",
+      "sheet_size": [
+        476,
+        777
+      ],
+      "total_frames": 90,
+      "detected_texts": [
+        "Attack",
+        "Movement",
+        "Idle",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 34,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 14
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 188,
+          "cell_w": 35,
+          "cell_h": 33,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 329,
+          "cell_w": 54,
+          "cell_h": 44,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 503,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 16
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 613,
+          "cell_w": 34,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 679,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        }
+      }
+    },
+    {
+      "file": "212_Scizor.png",
+      "dex": 212,
+      "name": "Scizor",
+      "gender": "neutral",
+      "sheet_size": [
+        340,
+        954
+      ],
+      "total_frames": 107,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Idle",
+        "Movement",
+        "Asleep",
+        "Hurt",
+        "Other"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 33,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 10
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 190,
+          "cell_w": 33,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 31
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 376,
+          "cell_w": 37,
+          "cell_h": 39,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 25
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 578,
+          "cell_w": 35,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 722,
+          "cell_w": 34,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 790,
+          "cell_w": 35,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        },
+        "other": {
+          "raw_labels": [
+            "Other"
+          ],
+          "x": 8,
+          "y": 890,
+          "cell_w": 41,
+          "cell_h": 42,
+          "gap": 4,
+          "cols": 3,
+          "rows": 1,
+          "count": 3
+        }
+      }
+    }
+  ]
+}

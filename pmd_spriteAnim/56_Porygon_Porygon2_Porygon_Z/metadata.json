@@ -1,0 +1,236 @@
+{
+  "sheet_num": 56,
+  "family_title": "Porygon, Porygon2 & Porygon-Z",
+  "source_file": "IMG_2483.PNG",
+  "pokemon": [
+    {
+      "file": "137_Porygon.png",
+      "dex": 137,
+      "name": "Porygon",
+      "gender": "neutral",
+      "sheet_size": [
+        284,
+        575
+      ],
+      "total_frames": 80,
+      "detected_texts": [
+        "Special Attack",
+        "Movement",
+        "Attack",
+        "Asleep <3 <3 Hurt",
+        "Ripped by",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 30,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 31
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 230,
+          "cell_w": 30,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 21
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 356,
+          "cell_w": 30,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep <3 <3 Hurt"
+          ],
+          "x": 8,
+          "y": 491,
+          "cell_w": 29,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 9
+        }
+      }
+    },
+    {
+      "file": "233_Porygon2.png",
+      "dex": 233,
+      "name": "Porygon2",
+      "gender": "neutral",
+      "sheet_size": [
+        372,
+        634
+      ],
+      "total_frames": 90,
+      "detected_texts": [
+        "Special Attack",
+        "Attack",
+        "Movement",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 32,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 30
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 234,
+          "cell_w": 32,
+          "cell_h": 25,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 25
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 380,
+          "cell_w": 33,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 23
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 518,
+          "cell_w": 26,
+          "cell_h": 24,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 576,
+          "cell_w": 41,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 1,
+          "count": 8
+        }
+      }
+    },
+    {
+      "file": "474_Porygon_Z.png",
+      "dex": 474,
+      "name": "Porygon-Z",
+      "gender": "neutral",
+      "sheet_size": [
+        260,
+        660
+      ],
+      "total_frames": 95,
+      "detected_texts": [
+        "Attack Movement",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 25,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 38
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 294,
+          "cell_w": 21,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 32
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 468,
+          "cell_w": 25,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 534,
+          "cell_w": 25,
+          "cell_h": 32,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 19
+        }
+      }
+    }
+  ]
+}

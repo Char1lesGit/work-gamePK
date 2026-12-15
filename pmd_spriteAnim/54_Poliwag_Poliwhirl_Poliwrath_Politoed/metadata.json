@@ -1,0 +1,278 @@
+{
+  "sheet_num": 54,
+  "family_title": "Poliwag, Poliwhirl, Poliwrath & Politoed",
+  "source_file": "IMG_2481.PNG",
+  "pokemon": [
+    {
+      "file": "060_Poliwag.png",
+      "dex": 60,
+      "name": "Poliwag",
+      "gender": "neutral",
+      "sheet_size": [
+        300,
+        575
+      ],
+      "total_frames": 74,
+      "detected_texts": [
+        "Movement Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt",
+        "Next"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Movement Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 29,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 35
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 279,
+          "cell_w": 32,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 17
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 408,
+          "cell_w": 28,
+          "cell_h": 22,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 464,
+          "cell_w": 28,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        }
+      }
+    },
+    {
+      "file": "061_Poliwhirl.png",
+      "dex": 61,
+      "name": "Poliwhirl",
+      "gender": "neutral",
+      "sheet_size": [
+        372,
+        702
+      ],
+      "total_frames": 90,
+      "detected_texts": [
+        "Idle Movement",
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 33,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 27
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 246,
+          "cell_w": 39,
+          "cell_h": 42,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 414,
+          "cell_w": 41,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 558,
+          "cell_w": 28,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 618,
+          "cell_w": 33,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        }
+      }
+    },
+    {
+      "file": "062_Poliwrath.png",
+      "dex": 62,
+      "name": "Poliwrath",
+      "gender": "neutral",
+      "sheet_size": [
+        404,
+        652
+      ],
+      "total_frames": 90,
+      "detected_texts": [
+        "Asleep",
+        "Ripped by"
+      ],
+      "categories": {
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 45,
+          "cell_h": 40,
+          "gap": 4,
+          "cols": 8,
+          "rows": 10,
+          "count": 76
+        },
+        "other": {
+          "raw_labels": [
+            "Untagged"
+          ],
+          "x": 8,
+          "y": 554,
+          "cell_w": 45,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 14
+        }
+      }
+    },
+    {
+      "file": "186_Politoed.png",
+      "dex": 186,
+      "name": "Politoed",
+      "gender": "neutral",
+      "sheet_size": [
+        292,
+        746
+      ],
+      "total_frames": 106,
+      "detected_texts": [
+        "Idle",
+        "Attack",
+        "Movement",
+        "Special Attack"
+      ],
+      "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 34
+        },
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 314,
+          "cell_w": 31,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 464,
+          "cell_w": 31,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 614,
+          "cell_w": 31,
+          "cell_h": 34,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        }
+      }
+    }
+  ]
+}

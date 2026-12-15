@@ -1,0 +1,237 @@
+{
+  "sheet_num": 59,
+  "family_title": "Rhyhorn, Rhydon & Rhyperior",
+  "source_file": "IMG_2486.PNG",
+  "pokemon": [
+    {
+      "file": "111_Rhyhorn.png",
+      "dex": 111,
+      "name": "Rhyhorn",
+      "gender": "neutral",
+      "sheet_size": [
+        300,
+        592
+      ],
+      "total_frames": 82,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Movement",
+        "Asleep",
+        "Ripped by redblueyellow",
+        "No credit needed"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 32,
+          "cell_h": 29,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 28
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 246,
+          "cell_w": 32,
+          "cell_h": 31,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 12
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 346,
+          "cell_w": 32,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 20
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 478,
+          "cell_w": 32,
+          "cell_h": 28,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 22
+        }
+      }
+    },
+    {
+      "file": "112_Rhydon.png",
+      "dex": 112,
+      "name": "Rhydon",
+      "gender": "neutral",
+      "sheet_size": [
+        396,
+        708
+      ],
+      "total_frames": 90,
+      "detected_texts": [
+        "Attack",
+        "Special Attack",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 36,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 6,
+          "count": 44
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special Attack"
+          ],
+          "x": 8,
+          "y": 354,
+          "cell_w": 44,
+          "cell_h": 36,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 504,
+          "cell_w": 43,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 573,
+          "cell_w": 43,
+          "cell_h": 35,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 18
+        }
+      }
+    },
+    {
+      "file": "464_Rhyperior.png",
+      "dex": 464,
+      "name": "Rhyperior",
+      "gender": "neutral",
+      "sheet_size": [
+        436,
+        847
+      ],
+      "total_frames": 82,
+      "detected_texts": [
+        "Attack",
+        "Attack",
+        "Special",
+        "Movement",
+        "Asleep",
+        "Hurt"
+      ],
+      "categories": {
+        "movement": {
+          "raw_labels": [
+            "Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 45,
+          "cell_h": 44,
+          "gap": 4,
+          "cols": 8,
+          "rows": 4,
+          "count": 25
+        },
+        "attack": {
+          "raw_labels": [
+            "Attack"
+          ],
+          "x": 8,
+          "y": 306,
+          "cell_w": 49,
+          "cell_h": 44,
+          "gap": 4,
+          "cols": 8,
+          "rows": 5,
+          "count": 34
+        },
+        "special_attack": {
+          "raw_labels": [
+            "Special"
+          ],
+          "x": 8,
+          "y": 576,
+          "cell_w": 47,
+          "cell_h": 48,
+          "gap": 4,
+          "cols": 6,
+          "rows": 1,
+          "count": 6
+        },
+        "sleep": {
+          "raw_labels": [
+            "Asleep"
+          ],
+          "x": 8,
+          "y": 658,
+          "cell_w": 45,
+          "cell_h": 43,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
+        },
+        "hurt": {
+          "raw_labels": [
+            "Hurt"
+          ],
+          "x": 8,
+          "y": 735,
+          "cell_w": 47,
+          "cell_h": 43,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 13
+        }
+      }
+    }
+  ]
+}
