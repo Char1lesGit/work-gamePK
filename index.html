@@ -304,6 +304,7 @@
               </button>
               <button id="btnToggleHudControls" type="button" aria-expanded="false" aria-controls="hudTopRightControls" onclick="const p=document.getElementById('hudTopRightControls'); if(!p)return; const open=p.classList.toggle('hidden')===false; this.setAttribute('aria-expanded', String(open)); this.textContent = open ? '✕ Ocultar' : '⚙️ Ajustes 2.5D';" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 backdrop-blur-md border border-cyan-400/35 text-[10px] font-bold text-cyan-200 shadow-lg cursor-pointer transition-colors">⚙️ Ajustes 2.5D</button>
               <button id="btnToggleMapEditor" type="button" onclick="if(window.PG1_TOGGLE_MAP_EDITOR) PG1_TOGGLE_MAP_EDITOR();" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-900/80 backdrop-blur-md border border-emerald-400/40 text-[10px] font-bold text-emerald-200 shadow-lg cursor-pointer transition-colors">🛠️ Editor</button>
+              <button id="btnTogglePokeEditor" type="button" onclick="if(window.PG1_TOGGLE_POKE_EDITOR) PG1_TOGGLE_POKE_EDITOR();" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-amber-900/80 backdrop-blur-md border border-amber-400/40 text-[10px] font-bold text-amber-200 shadow-lg cursor-pointer transition-colors">🐾 Pokémon</button>
             </div>
             <div id="hudTopRightControls" class="hidden flex flex-col items-end gap-1.5">
             <div class="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950/80 backdrop-blur-md border border-amber-400/25 text-[10px] text-amber-200 shadow-lg">
@@ -327,6 +328,38 @@
               <button id="btnWeatherStorm" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('storm')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Tormenta (360 trazos + charcos al 100% en 22s + relámpagos)">⛈️ Tormenta</button>
               <button id="btnWeatherSnow" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('snow')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Nieve blanca (360 copos blancos + acumulación en suelo)">❄️ Nieve</button>
             </div>
+            </div>
+                        <div id="pokeEditorPanel" class="hidden pointer-events-auto w-[285px] sm:w-[325px] max-h-[70vh] overflow-y-auto flex flex-col gap-1.5 p-2 rounded-xl bg-slate-950/92 backdrop-blur-md border border-amber-400/45 text-[10px] text-slate-100 shadow-2xl">
+              <div class="flex items-center justify-between gap-1 border-b border-white/10 pb-1">
+                <span class="font-bold text-amber-300">🐾 Selector de Pokémon</span>
+                <span id="pokeEditorStatusBadge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-mono text-[9px]">0 puestos</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <input id="pokeEditorSearch" type="text" placeholder="Buscar Pokémon o # (ej. Pikachu, 6)..." oninput="if(window.PG1_REFRESH_POKE_EDITOR_UI) PG1_REFRESH_POKE_EDITOR_UI();" class="flex-1 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[10px] text-slate-100 placeholder-slate-400 focus:outline-none focus:border-amber-400" />
+                <button id="btnPokeModePlace" type="button" onclick="if(window.PG1_SET_POKE_MODE) PG1_SET_POKE_MODE('place');" class="px-2 py-1 rounded bg-amber-600 text-white font-bold text-[9px] cursor-pointer">➕ Poner</button>
+                <button id="btnPokeModeErase" type="button" onclick="if(window.PG1_SET_POKE_MODE) PG1_SET_POKE_MODE('erase');" class="px-2 py-1 rounded bg-slate-800 border border-slate-600 text-slate-200 font-bold text-[9px] cursor-pointer">🗑️</button>
+              </div>
+              <div id="pokeEditorGrid" class="grid grid-cols-3 gap-1 max-h-[148px] overflow-y-auto pr-0.5"></div>
+              <div class="flex flex-col gap-1 border-t border-white/10 pt-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-slate-300 font-semibold">Tamaño: <strong id="pokeEditorScaleVal" class="text-amber-300 font-mono">1.00x</strong></span>
+                  <button type="button" onclick="if(window.PG1_APPLY_POKE_SCALE_TO_ZONE) PG1_APPLY_POKE_SCALE_TO_ZONE();" class="px-1.5 py-0.5 rounded bg-amber-600/85 hover:bg-amber-500 text-white font-bold text-[9px] cursor-pointer" title="Cambiar el tamaño de esta especie ya colocada en esta zona">✨ Aplicar a puestos</button>
+                </div>
+                <input id="pokeEditorScaleSlider" type="range" min="0.30" max="4.00" step="0.05" value="1.00" oninput="if(window.PG1_SET_POKE_SCALE) PG1_SET_POKE_SCALE(this.value);" class="w-full accent-amber-400 cursor-pointer" />
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="if(window.PG1_SET_POKE_SCALE) PG1_SET_POKE_SCALE(0.5);" class="flex-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[9px] cursor-pointer">0.5x</button>
+                  <button type="button" onclick="if(window.PG1_SET_POKE_SCALE) PG1_SET_POKE_SCALE(1.0);" class="flex-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[9px] cursor-pointer">1.0x</button>
+                  <button type="button" onclick="if(window.PG1_SET_POKE_SCALE) PG1_SET_POKE_SCALE(1.5);" class="flex-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[9px] cursor-pointer">1.5x</button>
+                  <button type="button" onclick="if(window.PG1_SET_POKE_SCALE) PG1_SET_POKE_SCALE(2.0);" class="flex-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[9px] cursor-pointer">2.0x</button>
+                  <button type="button" onclick="if(window.PG1_SET_POKE_SCALE) PG1_SET_POKE_SCALE(3.0);" class="flex-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[9px] cursor-pointer">3.0x</button>
+                </div>
+              </div>
+              <div id="pokeEditorPlacedList" class="flex flex-col gap-1 max-h-[96px] overflow-y-auto border-t border-white/10 pt-1"></div>
+              <div class="grid grid-cols-2 gap-1 pt-0.5">
+                <button type="button" onclick="if(window.PG1_WORLD_25D){PG1_WORLD_25D.undoPokeEditor(); if(window.PG1_REFRESH_POKE_EDITOR_UI) PG1_REFRESH_POKE_EDITOR_UI();}" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-semibold cursor-pointer">↩️ Deshacer</button>
+                <button type="button" onclick="if(window.PG1_WORLD_25D){PG1_WORLD_25D.clearPokeEditorZone(); if(window.PG1_REFRESH_POKE_EDITOR_UI) PG1_REFRESH_POKE_EDITOR_UI();}" class="py-1 rounded bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 font-semibold cursor-pointer">🧹 Limpiar</button>
+              </div>
+              <div class="text-[9px] text-slate-400 leading-tight">Toca el suelo para colocar el Pokémon seleccionado o usa los controles para cambiar su tamaño.</div>
             </div>
             <div id="mapEditorPanel" class="hidden pointer-events-auto w-[275px] sm:w-[310px] max-h-[68vh] overflow-y-auto flex flex-col gap-1.5 p-2 rounded-xl bg-slate-950/92 backdrop-blur-md border border-emerald-400/45 text-[10px] text-slate-100 shadow-2xl">
               <div class="flex items-center justify-between gap-1 border-b border-white/10 pb-1">
@@ -1693,9 +1726,9 @@
       </div>
     </div>
   </div>
-  <script src="./data/essentials_sprites.js?v=v113o"></script>
-  <script src="./data/essentials_anims.js?v=v113o"></script>
-  <script src="./engine/essentials_renderer.js?v=v113o"></script>
+  <script src="./data/essentials_sprites.js?v=v114"></script>
+  <script src="./data/essentials_anims.js?v=v114"></script>
+  <script src="./engine/essentials_renderer.js?v=v114"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -1927,7 +1960,7 @@
     let tilesetImg = null;
 
     // --- 151 GEN 1 POKÉDEX ([id, name, t1, t2, isLegend, isBaseStage]) ---
-    const GEN1_RAW = [
+    const GEN1_RAW = window.GEN1_RAW = [
       [1,"Bulbasaur","Grass","Poison",0,1],[2,"Ivysaur","Grass","Poison",0,0],[3,"Venusaur","Grass","Poison",0,0],
       [4,"Charmander","Fire",null,0,1],[5,"Charmeleon","Fire",null,0,0],[6,"Charizard","Fire","Flying",0,0],
       [7,"Squirtle","Water",null,0,1],[8,"Wartortle","Water",null,0,0],[9,"Blastoise","Water",null,0,0],
@@ -2087,7 +2120,7 @@
         if (typeof document === "undefined") return POKE_ACTION_POSES;
         if (typeof onProgress === "function") onProgress(25);
         const base = window.__PG1_DATA_BASE__ || "./";
-        const ver = window.__PG1_ASSET_VER__ || "v113o";
+        const ver = window.__PG1_ASSET_VER__ || "v114";
         const urls = [
           `${base}poke_rigs_data.js?v=${ver}`,
           `./data/poke_rigs_data.js?v=${ver}`,
@@ -3692,6 +3725,9 @@
     let activeBattle = null;
     let pendingLearnQueue = [];
 
+    if (typeof getFrontImage === "function") window.getFrontImage = getFrontImage;
+    if (typeof getStandImage === "function") window.getStandImage = getStandImage;
+    if (typeof getCompleteDataUri === "function") window.getCompleteDataUri = getCompleteDataUri;
     function initThree() {
       const canvas = document.getElementById("viewport3d");
       scene = new THREE.Scene();
@@ -3717,11 +3753,16 @@
         if (activeLookPointerId !== null && e.pointerId !== activeLookPointerId) return;
         const wasDragging = isDragging;
         isDragging = false; activeLookPointerId = null;
-        if (wasDragging && window.PG1_WORLD_25D && PG1_WORLD_25D._mapEditor && PG1_WORLD_25D._mapEditor.active) {
+        if (wasDragging && window.PG1_WORLD_25D) {
           const moveDist = Math.hypot((e.clientX || 0) - edTapDownX, (e.clientY || 0) - edTapDownY);
           if (moveDist < 12) {
-            PG1_WORLD_25D.placeEditorObjectScreen(e.clientX, e.clientY, camera, canvas);
-            if (window.PG1_REFRESH_MAP_EDITOR_UI) PG1_REFRESH_MAP_EDITOR_UI();
+            if (PG1_WORLD_25D._mapEditor && PG1_WORLD_25D._mapEditor.active) {
+              PG1_WORLD_25D.placeEditorObjectScreen(e.clientX, e.clientY, camera, canvas);
+              if (window.PG1_REFRESH_MAP_EDITOR_UI) PG1_REFRESH_MAP_EDITOR_UI();
+            } else if (PG1_WORLD_25D._pokeEditor && PG1_WORLD_25D._pokeEditor.active) {
+              PG1_WORLD_25D.placePokeEditorScreen(e.clientX, e.clientY, camera, canvas);
+              if (window.PG1_REFRESH_POKE_EDITOR_UI) PG1_REFRESH_POKE_EDITOR_UI();
+            }
           }
         }
       };
@@ -6445,8 +6486,12 @@
       } else if (type === "switch") {
         if (state.party.length <= 1) { showToast("Solo tienes 1 Pokémon."); return; }
         state.activePartyIdx = (state.activePartyIdx + 1) % state.party.length;
-        const nextStats = getMemberStats(getActivePartyMember());
+        const nextMember = getActivePartyMember();
+        const nextStats = getMemberStats(nextMember);
         activeBattle.playerMaxHp = nextStats.maxHp; activeBattle.playerHp = Math.min(nextStats.maxHp, activeBattle.playerHp + 15);
+        if (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled && typeof PG1_WORLD_25D.updateBattleAlly === "function") {
+          PG1_WORLD_25D.updateBattleAlly(nextMember);
+        }
         saveState(); renderAllUI(); renderBattleUI(`¡Cambiaste de Pokémon!`);
       } else if (type === "run") {
         activeBattle = null; renderBattleUI();
@@ -12706,7 +12751,7 @@
     </div>
   </div>
 
-  <script src="./engine/pmdcollab_loader.js?v=v113o"></script>
+  <script src="./engine/pmdcollab_loader.js?v=v114"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -13064,7 +13109,7 @@
     })();
 
   </script>
-  <script src="./engine/multi_sprite_gba.js?v=v113o"></script>
+  <script src="./engine/multi_sprite_gba.js?v=v114"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -13257,7 +13302,7 @@
     })();
 
   </script>
-  <script src="./engine/nano_banana_anim.js?v=v113o"></script>
+  <script src="./engine/nano_banana_anim.js?v=v114"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -13531,10 +13576,153 @@
       });
     };
 
+
+    window.PG1_REFRESH_POKE_EDITOR_UI = function () {
+      if (!window.PG1_WORLD_25D || !PG1_WORLD_25D.getPokeEditorState) return;
+      const st = PG1_WORLD_25D.getPokeEditorState();
+      const badge = document.getElementById("pokeEditorStatusBadge");
+      if (badge) badge.textContent = `${st.items.length} puestos`;
+      const btn = document.getElementById("btnTogglePokeEditor");
+      if (btn) {
+        btn.className = st.active
+          ? "pointer-events-auto px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 border border-amber-300 text-[10px] font-bold text-white shadow-lg cursor-pointer transition-colors"
+          : "pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-amber-900/80 backdrop-blur-md border border-amber-400/40 text-[10px] font-bold text-amber-200 shadow-lg cursor-pointer transition-colors";
+        btn.textContent = st.active ? "🐾 Pokémon ON" : "🐾 Pokémon";
+      }
+      const bPlace = document.getElementById("btnPokeModePlace");
+      const bErase = document.getElementById("btnPokeModeErase");
+      if (bPlace && bErase) {
+        bPlace.className = st.mode === "place"
+          ? "px-2 py-1 rounded bg-amber-600 text-white font-bold text-[9px] cursor-pointer"
+          : "px-2 py-1 rounded bg-slate-800 border border-slate-600 text-slate-200 font-bold text-[9px] cursor-pointer";
+        bErase.className = st.mode === "erase"
+          ? "px-2 py-1 rounded bg-rose-600 text-white font-bold text-[9px] cursor-pointer"
+          : "px-2 py-1 rounded bg-slate-800 border border-slate-600 text-slate-200 font-bold text-[9px] cursor-pointer";
+      }
+      const sVal = document.getElementById("pokeEditorScaleVal");
+      if (sVal) sVal.textContent = Number(st.scale || 1).toFixed(2) + "x";
+      const sSlider = document.getElementById("pokeEditorScaleSlider");
+      if (sSlider && Math.abs(parseFloat(sSlider.value) - st.scale) > 0.01) sSlider.value = st.scale;
+
+      const listRaw = window.GEN1_RAW || [];
+      const searchEl = document.getElementById("pokeEditorSearch");
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : "";
+      const grid = document.getElementById("pokeEditorGrid");
+      if (grid) {
+        grid.innerHTML = "";
+        const filtered = listRaw.filter((row) => {
+          if (!q) return true;
+          return String(row[0]).includes(q) || String(row[1]).toLowerCase().includes(q);
+        });
+        filtered.forEach((row) => {
+          const id = row[0], name = row[1];
+          const b = document.createElement("button");
+          b.type = "button";
+          const sel = st.pokeId === id;
+          b.className = sel
+            ? "px-1.5 py-1 rounded bg-amber-600 text-white border border-amber-300 text-[9px] font-bold truncate cursor-pointer text-left"
+            : "px-1.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-[9px] truncate cursor-pointer text-left";
+          b.textContent = `#${String(id).padStart(3, "0")} ${name}`;
+          b.onclick = () => {
+            PG1_WORLD_25D.setPokeEditorSpecies(id);
+            PG1_WORLD_25D.setPokeEditorMode("place");
+            window.PG1_REFRESH_POKE_EDITOR_UI();
+          };
+          grid.appendChild(b);
+        });
+      }
+
+      const placedBox = document.getElementById("pokeEditorPlacedList");
+      if (placedBox) {
+        placedBox.innerHTML = "";
+        const nameOf = (pid) => {
+          const r = listRaw.find((x) => x[0] === pid);
+          return r ? r[1] : ("#" + pid);
+        };
+        st.items.slice().reverse().forEach((it) => {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between gap-1 px-1.5 py-0.5 rounded bg-slate-900/90 border border-slate-700/70 text-[9px]";
+          const lbl = document.createElement("span");
+          lbl.className = "truncate text-slate-200 font-semibold flex-1";
+          lbl.textContent = `#${it.pokeId} ${nameOf(it.pokeId)} (${Number(it.scale || 1).toFixed(2)}x)`;
+          const minus = document.createElement("button");
+          minus.type = "button";
+          minus.className = "px-1.5 py-0.2 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer";
+          minus.textContent = "−";
+          minus.onclick = () => {
+            PG1_WORLD_25D.resizePokeEditorItem(it.id, Math.max(0.3, (it.scale || 1) - 0.25));
+            window.PG1_REFRESH_POKE_EDITOR_UI();
+          };
+          const plus = document.createElement("button");
+          plus.type = "button";
+          plus.className = "px-1.5 py-0.2 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer";
+          plus.textContent = "+";
+          plus.onclick = () => {
+            PG1_WORLD_25D.resizePokeEditorItem(it.id, Math.min(4.0, (it.scale || 1) + 0.25));
+            window.PG1_REFRESH_POKE_EDITOR_UI();
+          };
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "px-1.5 py-0.2 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 cursor-pointer";
+          del.textContent = "✕";
+          del.onclick = () => {
+            PG1_WORLD_25D.removePokeEditorItem(it.id);
+            window.PG1_REFRESH_POKE_EDITOR_UI();
+          };
+          row.appendChild(lbl);
+          row.appendChild(minus);
+          row.appendChild(plus);
+          row.appendChild(del);
+          placedBox.appendChild(row);
+        });
+      }
+    };
+
+    window.PG1_TOGGLE_POKE_EDITOR = function () {
+      if (!window.PG1_WORLD_25D || !PG1_WORLD_25D.setPokeEditorActive) return;
+      const panel = document.getElementById("pokeEditorPanel");
+      const next = !(PG1_WORLD_25D._pokeEditor && PG1_WORLD_25D._pokeEditor.active);
+      if (next && PG1_WORLD_25D._mapEditor && PG1_WORLD_25D._mapEditor.active) {
+        PG1_WORLD_25D.setMapEditorActive(false);
+        const mp = document.getElementById("mapEditorPanel");
+        if (mp) mp.classList.add("hidden");
+        if (window.PG1_REFRESH_MAP_EDITOR_UI) window.PG1_REFRESH_MAP_EDITOR_UI();
+      }
+      PG1_WORLD_25D.setPokeEditorActive(next);
+      if (panel) panel.classList.toggle("hidden", !next);
+      window.PG1_REFRESH_POKE_EDITOR_UI();
+    };
+
     window.PG1_TOGGLE_MAP_EDITOR = function () {
       if (!window.PG1_WORLD_25D) return;
       const panel = document.getElementById("mapEditorPanel");
       const next = !(PG1_WORLD_25D._mapEditor && PG1_WORLD_25D._mapEditor.active);
+      if (next && PG1_WORLD_25D._pokeEditor && PG1_WORLD_25D._pokeEditor.active) {
+        PG1_WORLD_25D.setPokeEditorActive(false);
+        const pp = document.getElementById("pokeEditorPanel");
+        if (pp) pp.classList.add("hidden");
+        if (window.PG1_REFRESH_POKE_EDITOR_UI) window.PG1_REFRESH_POKE_EDITOR_UI();
+      }
+
+    window.PG1_SET_POKE_SCALE = function (s) {
+      if (!window.PG1_WORLD_25D || !PG1_WORLD_25D.setPokeEditorScale) return;
+      PG1_WORLD_25D.setPokeEditorScale(s);
+      window.PG1_REFRESH_POKE_EDITOR_UI();
+    };
+
+    window.PG1_SET_POKE_MODE = function (m) {
+      if (!window.PG1_WORLD_25D || !PG1_WORLD_25D.setPokeEditorMode) return;
+      PG1_WORLD_25D.setPokeEditorMode(m);
+      window.PG1_REFRESH_POKE_EDITOR_UI();
+    };
+
+    window.PG1_APPLY_POKE_SCALE_TO_ZONE = function () {
+      if (!window.PG1_WORLD_25D || !PG1_WORLD_25D.getPokeEditorState) return;
+      const st = PG1_WORLD_25D.getPokeEditorState();
+      PG1_WORLD_25D.resizePokeEditorSpeciesInZone(st.pokeId, st.scale);
+      window.PG1_REFRESH_POKE_EDITOR_UI();
+    };
+
       PG1_WORLD_25D.setMapEditorActive(next);
       if (panel) panel.classList.toggle("hidden", !next);
       window.PG1_REFRESH_MAP_EDITOR_UI();
@@ -13580,11 +13768,11 @@
       }
     };
 
-    window.__PG1_ASSET_VER__ = "v113o";
+    window.__PG1_ASSET_VER__ = "v114";
     window._preloadWorldAssets = function(onProgress) {
       if (window.__pg1WorldAssetsPromise) return window.__pg1WorldAssetsPromise;
       const base = window.__PG1_DATA_BASE__ || "./";
-      const ver = window.__PG1_ASSET_VER__ || "v113o";
+      const ver = window.__PG1_ASSET_VER__ || "v114";
       const files = [
         { file: "farm_assets_25d.js", label: "Texturas de Pueblo Paleta..." },
         { file: "farm_shadows_25d.js", label: "Sombras HD-2D..." },
@@ -13619,9 +13807,9 @@
       return window.__pg1WorldAssetsPromise;
     };
   </script>
-  <script src="./engine/collision_pipeline.js?v=v113o"></script>
-  <script src="./engine/building_perspectives.js?v=v113o"></script>
-  <script src="./engine/world_25d_engine.js?v=v113o"></script>
+  <script src="./engine/collision_pipeline.js?v=v114"></script>
+  <script src="./engine/building_perspectives.js?v=v114"></script>
+  <script src="./engine/world_25d_engine.js?v=v114"></script>
 
   <!-- Debug Menu Modal (Constantes en vivo + Telemetría + Teletransporte) -->
   <div id="debugMenuModal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
@@ -13749,12 +13937,14 @@
       });
     })();
   </script>
-  <script src="engine/Cloud_Save_Supabase.js"></script>
-<script>
-  PG1CloudSave.init({
-    url: "https://cezpxfvzfohkcjukgfep.supabase.co",
-    anonKey: "sb_publishable_IYBRBGciJktYgETzmYtxIA_Y_nHlpzI"
-  });
-</script>
+  <script src="engine/Cloud_Save_Supabase.js?v=v114"></script>
+  <script>
+    if (window.PG1CloudSave) {
+      PG1CloudSave.init({
+        url: "https://cezpxfvzfohkcjukgfep.supabase.co",
+        anonKey: "PEGA_AQUI_TU_PUBLISHABLE_KEY"
+      });
+    }
+  </script>
 </body>
 </html>
