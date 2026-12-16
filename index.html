@@ -267,7 +267,7 @@
           <canvas id="viewport3d" class="w-full h-full block"></canvas>
 
           <!-- Top-Left HUD (Trainer + Zone) -->
-          <div class="absolute top-2.5 left-2.5 z-20 pointer-events-none space-y-1 max-w-[64vw] sm:max-w-md">
+          <div id="hudTopLeftPanel" class="absolute top-2.5 left-2.5 z-20 pointer-events-none space-y-1 max-w-[64vw] sm:max-w-md">
             <div class="px-2.5 py-1 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] flex flex-wrap items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded bg-gradient-to-br from-rose-500 via-amber-400 to-sky-400 text-slate-950 font-extrabold text-[9px]">G1</span>
               <span id="hdrTrainerBadge" class="font-bold text-sky-300">Entrenador: Rojo</span>
@@ -329,17 +329,17 @@
               <button id="btnWeatherSnow" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('snow')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Nieve blanca (360 copos blancos + acumulación en suelo)">❄️ Nieve</button>
             </div>
             </div>
-                        <div id="pokeEditorPanel" class="hidden pointer-events-auto w-[285px] sm:w-[325px] max-h-[70vh] overflow-y-auto flex flex-col gap-1.5 p-2 rounded-xl bg-slate-950/92 backdrop-blur-md border border-amber-400/45 text-[10px] text-slate-100 shadow-2xl">
+                        <div id="pokeEditorPanel" class="hidden pointer-events-auto w-[285px] sm:w-[325px] max-h-[70vh] overflow-y-auto flex flex-col [&>*]:shrink-0 gap-1.5 p-2 rounded-xl bg-slate-950/92 backdrop-blur-md border border-amber-400/45 text-[10px] text-slate-100 shadow-2xl">
               <div class="flex items-center justify-between gap-1 border-b border-white/10 pb-1">
                 <span class="font-bold text-amber-300">🐾 Selector de Pokémon</span>
-                <span id="pokeEditorStatusBadge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-mono text-[9px]">0 puestos</span>
+                <div class="flex items-center gap-1"><button id="btnPokeDirArrows" type="button" onclick="if(window.PG1_WORLD_25D && PG1_WORLD_25D.toggleDirArrows){const on=PG1_WORLD_25D.toggleDirArrows(); this.classList.toggle('bg-sky-600',on); this.classList.toggle('text-white',on);}" class="px-1.5 py-0.5 rounded bg-slate-800 border border-sky-400/40 text-sky-200 font-bold text-[9px] cursor-pointer" title="Mostrar flecha y dirección 8D sobre cada Pokémon">🧭 Dir</button><span id="pokeEditorStatusBadge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-mono text-[9px]">0 puestos</span></div>
               </div>
               <div class="flex items-center gap-1">
                 <input id="pokeEditorSearch" type="text" placeholder="Buscar Pokémon o # (ej. Pikachu, 6)..." oninput="if(window.PG1_REFRESH_POKE_EDITOR_UI) PG1_REFRESH_POKE_EDITOR_UI();" class="flex-1 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[10px] text-slate-100 placeholder-slate-400 focus:outline-none focus:border-amber-400" />
                 <button id="btnPokeModePlace" type="button" onclick="if(window.PG1_SET_POKE_MODE) PG1_SET_POKE_MODE('place');" class="px-2 py-1 rounded bg-amber-600 text-white font-bold text-[9px] cursor-pointer">➕ Poner</button>
                 <button id="btnPokeModeErase" type="button" onclick="if(window.PG1_SET_POKE_MODE) PG1_SET_POKE_MODE('erase');" class="px-2 py-1 rounded bg-slate-800 border border-slate-600 text-slate-200 font-bold text-[9px] cursor-pointer">🗑️</button>
               </div>
-              <div id="pokeEditorGrid" class="grid grid-cols-3 gap-1 max-h-[148px] overflow-y-auto pr-0.5"></div>
+              <div id="pokeEditorGrid" class="grid grid-cols-3 auto-rows-max gap-1 min-h-[104px] max-h-[148px] overflow-y-auto pr-0.5 shrink-0"></div>
               <div class="flex flex-col gap-1 border-t border-white/10 pt-1">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-slate-300 font-semibold">Tamaño: <strong id="pokeEditorScaleVal" class="text-amber-300 font-mono">1.00x</strong></span>
@@ -354,7 +354,7 @@
                   <button type="button" onclick="if(window.PG1_SET_POKE_SCALE) PG1_SET_POKE_SCALE(3.0);" class="flex-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[9px] cursor-pointer">3.0x</button>
                 </div>
               </div>
-              <div id="pokeEditorPlacedList" class="flex flex-col gap-1 max-h-[96px] overflow-y-auto border-t border-white/10 pt-1"></div>
+              <div id="pokeEditorPlacedList" class="flex flex-col [&>*]:shrink-0 gap-1 max-h-[110px] overflow-y-auto border-t border-white/10 pt-1 shrink-0"></div>
               <div class="grid grid-cols-2 gap-1 pt-0.5">
                 <button type="button" onclick="if(window.PG1_WORLD_25D){PG1_WORLD_25D.undoPokeEditor(); if(window.PG1_REFRESH_POKE_EDITOR_UI) PG1_REFRESH_POKE_EDITOR_UI();}" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-semibold cursor-pointer">↩️ Deshacer</button>
                 <button type="button" onclick="if(window.PG1_WORLD_25D){PG1_WORLD_25D.clearPokeEditorZone(); if(window.PG1_REFRESH_POKE_EDITOR_UI) PG1_REFRESH_POKE_EDITOR_UI();}" class="py-1 rounded bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 font-semibold cursor-pointer">🧹 Limpiar</button>
@@ -1726,9 +1726,9 @@
       </div>
     </div>
   </div>
-  <script src="./data/essentials_sprites.js?v=v122"></script>
-  <script src="./data/essentials_anims.js?v=v122"></script>
-  <script src="./engine/essentials_renderer.js?v=v122"></script>
+  <script src="./data/essentials_sprites.js?v=v125"></script>
+  <script src="./data/essentials_anims.js?v=v125"></script>
+  <script src="./engine/essentials_renderer.js?v=v125"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -2120,7 +2120,7 @@
         if (typeof document === "undefined") return POKE_ACTION_POSES;
         if (typeof onProgress === "function") onProgress(25);
         const base = window.__PG1_DATA_BASE__ || "./";
-        const ver = window.__PG1_ASSET_VER__ || "v122";
+        const ver = window.__PG1_ASSET_VER__ || "v125";
         const urls = [
           `${base}poke_rigs_data.js?v=${ver}`,
           `./data/poke_rigs_data.js?v=${ver}`,
@@ -12751,7 +12751,7 @@
     </div>
   </div>
 
-  <script src="./engine/pmdcollab_loader.js?v=v122"></script>
+  <script src="./engine/pmdcollab_loader.js?v=v125"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -13109,7 +13109,7 @@
     })();
 
   </script>
-  <script src="./engine/multi_sprite_gba.js?v=v122"></script>
+  <script src="./engine/multi_sprite_gba.js?v=v125"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -13302,7 +13302,7 @@
     })();
 
   </script>
-  <script src="./engine/nano_banana_anim.js?v=v122"></script>
+  <script src="./engine/nano_banana_anim.js?v=v125"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -13768,11 +13768,11 @@
       }
     };
 
-    window.__PG1_ASSET_VER__ = "v122";
+    window.__PG1_ASSET_VER__ = "v125";
     window._preloadWorldAssets = function(onProgress) {
       if (window.__pg1WorldAssetsPromise) return window.__pg1WorldAssetsPromise;
       const base = window.__PG1_DATA_BASE__ || "./";
-      const ver = window.__PG1_ASSET_VER__ || "v122";
+      const ver = window.__PG1_ASSET_VER__ || "v125";
       const files = [
         { file: "farm_assets_25d.js", label: "Texturas de Pueblo Paleta..." },
         { file: "farm_shadows_25d.js", label: "Sombras HD-2D..." },
@@ -13807,10 +13807,10 @@
       return window.__pg1WorldAssetsPromise;
     };
   </script>
-  <script src="./engine/collision_pipeline.js?v=v122"></script>
-  <script src="./engine/building_perspectives.js?v=v122"></script>
-  <script src="./engine/pg1_idle_patch.js?v=v122"></script>
-  <script src="./engine/world_25d_engine.js?v=v122"></script>
+  <script src="./engine/collision_pipeline.js?v=v125"></script>
+  <script src="./engine/building_perspectives.js?v=v125"></script>
+  <script src="./engine/pg1_idle_patch.js?v=v125"></script>
+  <script src="./engine/world_25d_engine.js?v=v125"></script>
 
   <!-- Debug Menu Modal (Constantes en vivo + Telemetría + Teletransporte) -->
   <div id="debugMenuModal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
@@ -13938,7 +13938,7 @@
       });
     })();
   </script>
-  <script src="engine/Cloud_Save_Supabase.js?v=v122"></script>
+  <script src="engine/Cloud_Save_Supabase.js?v=v125"></script>
   <script>
     if (window.PG1CloudSave) {
       PG1CloudSave.init({
