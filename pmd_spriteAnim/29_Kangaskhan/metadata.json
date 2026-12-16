@@ -10,8 +10,8 @@
       "name": "Kangaskhan",
       "gender": "neutral",
       "sheet_size": [
-        332,
-        871
+        1158,
+        292
       ],
       "total_frames": 107,
       "detected_texts": [
@@ -27,67 +27,67 @@
         "No credit needed"
       ],
       "categories": {
-        "idle": {
+        "movement": {
           "raw_labels": [
-            "Idle"
+            "movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 36,
           "cell_h": 36,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
-        "movement": {
+        "movement_2": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 234,
+          "x": 4,
+          "y": 46,
           "cell_w": 34,
           "cell_h": 36,
-          "gap": 4,
-          "cols": 8,
-          "rows": 4,
+          "gap": 2,
+          "cols": 32,
+          "rows": 1,
           "count": 32
-        },
-        "attack": {
-          "raw_labels": [
-            "Attack"
-          ],
-          "x": 8,
-          "y": 424,
-          "cell_w": 34,
-          "cell_h": 36,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 24
         },
         "special_attack": {
           "raw_labels": [
-            "Special Attack"
+            "Altack"
           ],
-          "x": 8,
-          "y": 574,
+          "x": 4,
+          "y": 88,
           "cell_w": 34,
           "cell_h": 36,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
+          "count": 24
+        },
+        "special_attack_2": {
+          "raw_labels": [
+            "Special Atlack"
+          ],
+          "x": 4,
+          "y": 130,
+          "cell_w": 34,
+          "cell_h": 36,
+          "gap": 2,
+          "cols": 13,
+          "rows": 1,
           "count": 13
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 684,
+          "x": 4,
+          "y": 172,
           "cell_w": 33,
-          "cell_h": 31,
-          "gap": 4,
+          "cell_h": 33,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -96,72 +96,27 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 749,
+          "x": 4,
+          "y": 211,
           "cell_w": 32,
-          "cell_h": 31,
-          "gap": 4,
+          "cell_h": 32,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         },
-        "other": {
+        "other_6": {
           "raw_labels": [
             "Other"
           ],
-          "x": 8,
-          "y": 814,
+          "x": 4,
+          "y": 249,
           "cell_w": 34,
           "cell_h": 35,
-          "gap": 4,
+          "gap": 2,
           "cols": 4,
           "rows": 1,
           "count": 4
-        }
-      },
-      "dirs": {
-        "c": "movement",
-        "d": {
-          "S": [
-            0,
-            4,
-            0
-          ],
-          "N": [
-            4,
-            4,
-            0
-          ],
-          "W": [
-            8,
-            4,
-            0
-          ],
-          "E": [
-            12,
-            4,
-            0
-          ],
-          "SW": [
-            16,
-            4,
-            0
-          ],
-          "SE": [
-            20,
-            4,
-            0
-          ],
-          "NW": [
-            24,
-            4,
-            0
-          ],
-          "NE": [
-            28,
-            4,
-            0
-          ]
         }
       }
     }

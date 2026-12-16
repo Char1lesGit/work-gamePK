@@ -10,8 +10,8 @@
       "name": "Mewtwo",
       "gender": "neutral",
       "sheet_size": [
-        404,
-        632
+        1181,
+        217
       ],
       "total_frames": 52,
       "detected_texts": [
@@ -26,54 +26,54 @@
         "No credit needed"
       ],
       "categories": {
-        "idle": {
+        "movement": {
           "raw_labels": [
-            "Idle"
+            "movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 35,
           "cell_h": 36,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
-        "movement": {
+        "movement_2": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 194,
+          "x": 4,
+          "y": 46,
           "cell_w": 35,
           "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "special_attack": {
           "raw_labels": [
-            "Attack Special Attack"
+            "Attack / Special Attack"
           ],
-          "x": 8,
-          "y": 300,
+          "x": 4,
+          "y": 86,
           "cell_w": 45,
           "cell_h": 41,
-          "gap": 4,
-          "cols": 8,
-          "rows": 4,
+          "gap": 2,
+          "cols": 25,
+          "rows": 1,
           "count": 25
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 510,
+          "x": 4,
+          "y": 133,
           "cell_w": 30,
-          "cell_h": 28,
-          "gap": 4,
+          "cell_h": 32,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -82,19 +82,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 572,
+          "x": 4,
+          "y": 171,
           "cell_w": 34,
           "cell_h": 38,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             2,

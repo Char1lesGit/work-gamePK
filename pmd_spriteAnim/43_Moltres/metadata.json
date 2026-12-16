@@ -10,8 +10,8 @@
       "name": "Moltres",
       "gender": "neutral",
       "sheet_size": [
-        708,
-        583
+        1281,
+        314
       ],
       "total_frames": 32,
       "detected_texts": [
@@ -28,26 +28,26 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle/ Movement"
+            "Idle {/ Movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 83,
           "cell_h": 59,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 240,
+          "x": 4,
+          "y": 69,
           "cell_w": 67,
           "cell_h": 59,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
@@ -56,11 +56,11 @@
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 333,
+          "x": 4,
+          "y": 134,
           "cell_w": 94,
           "cell_h": 54,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
@@ -69,11 +69,11 @@
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 421,
+          "x": 4,
+          "y": 194,
           "cell_w": 52,
           "cell_h": 43,
-          "gap": 4,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -82,19 +82,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 498,
+          "x": 4,
+          "y": 243,
           "cell_w": 57,
           "cell_h": 63,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,

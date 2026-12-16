@@ -1,17 +1,17 @@
 {
   "version": 2,
   "sheet_num": 45,
-  "family_title": "Nidoran♀, Nidorina & Nidoqueen",
+  "family_title": "Nidoran\u2640, Nidorina & Nidoqueen",
   "source_file": "IMG_2472.PNG",
   "pokemon": [
     {
       "file": "029_Nidoran_F.png",
       "dex": 29,
-      "name": "Nidoran♀",
+      "name": "Nidoran\u2640",
       "gender": "neutral",
       "sheet_size": [
-        276,
-        509
+        502,
+        174
       ],
       "total_frames": 62,
       "detected_texts": [
@@ -26,71 +26,70 @@
           "raw_labels": [
             "idle"
           ],
-          "x": 8,
-          "y": 83,
+          "x": 4,
+          "y": 4,
           "cell_w": 24,
           "cell_h": 27,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 175,
+          "x": 4,
+          "y": 37,
           "cell_w": 24,
           "cell_h": 28,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 14,
+          "rows": 1,
           "count": 14
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 269,
+          "x": 4,
+          "y": 71,
           "cell_w": 29,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 369,
+          "x": 4,
+          "y": 108,
           "cell_w": 24,
           "cell_h": 28,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 463,
+          "x": 4,
+          "y": 142,
           "cell_w": 23,
           "cell_h": 24,
-          "gap": 4,
+          "gap": 2,
           "cols": 7,
           "rows": 1,
           "count": 7
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
@@ -140,8 +139,8 @@
       "name": "Nidorina",
       "gender": "neutral",
       "sheet_size": [
-        292,
-        559
+        633,
+        174
       ],
       "total_frames": 67,
       "detected_texts": [
@@ -159,50 +158,50 @@
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 83,
+          "x": 4,
+          "y": 4,
           "cell_w": 27,
           "cell_h": 26,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 21,
+          "rows": 1,
           "count": 21
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 203,
+          "x": 4,
+          "y": 36,
           "cell_w": 31,
           "cell_h": 28,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 19,
+          "rows": 1,
           "count": 19
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 329,
+          "x": 4,
+          "y": 70,
           "cell_w": 27,
           "cell_h": 26,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 20,
+          "rows": 1,
           "count": 20
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 449,
+          "x": 4,
+          "y": 102,
           "cell_w": 24,
-          "cell_h": 25,
-          "gap": 4,
+          "cell_h": 29,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -211,19 +210,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 508,
+          "x": 4,
+          "y": 137,
           "cell_w": 25,
           "cell_h": 29,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             5,
@@ -273,8 +271,8 @@
       "name": "Nidoqueen",
       "gender": "neutral",
       "sheet_size": [
-        324,
-        659
+        672,
+        222
       ],
       "total_frames": 67,
       "detected_texts": [
@@ -288,65 +286,65 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 82,
+          "x": 4,
+          "y": 4,
           "cell_w": 29,
           "cell_h": 29,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 178,
+          "x": 4,
+          "y": 39,
           "cell_w": 29,
           "cell_h": 29,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 17,
+          "rows": 1,
           "count": 17
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 307,
+          "x": 4,
+          "y": 74,
           "cell_w": 35,
           "cell_h": 32,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 18,
+          "rows": 1,
           "count": 18
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 445,
+          "x": 4,
+          "y": 112,
           "cell_w": 31,
           "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 551,
+          "x": 4,
+          "y": 152,
           "cell_w": 26,
-          "cell_h": 25,
-          "gap": 4,
+          "cell_h": 29,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -355,19 +353,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 610,
+          "x": 4,
+          "y": 187,
           "cell_w": 29,
           "cell_h": 27,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,

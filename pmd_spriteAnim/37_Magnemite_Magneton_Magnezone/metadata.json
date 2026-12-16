@@ -10,8 +10,8 @@
       "name": "Magnemite",
       "gender": "neutral",
       "sheet_size": [
-        308,
-        504
+        654,
+        168
       ],
       "total_frames": 68,
       "detected_texts": [
@@ -26,39 +26,39 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "IdlefHMove"
+            "Idle \u00a7 Movement"
           ],
-          "x": 8,
-          "y": 80,
+          "x": 4,
+          "y": 4,
           "cell_w": 25,
           "cell_h": 23,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 191,
+          "x": 4,
+          "y": 33,
           "cell_w": 23,
           "cell_h": 22,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "special_attack": {
           "raw_labels": [
-            "Special"
+            "Special Attack"
           ],
-          "x": 8,
-          "y": 299,
+          "x": 4,
+          "y": 61,
           "cell_w": 19,
           "cell_h": 18,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
@@ -67,11 +67,11 @@
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 351,
+          "x": 4,
+          "y": 85,
           "cell_w": 25,
           "cell_h": 17,
-          "gap": 4,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -80,48 +80,47 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 402,
+          "x": 4,
+          "y": 108,
           "cell_w": 33,
           "cell_h": 31,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         },
-        "other": {
+        "other_5": {
           "raw_labels": [
             "Other"
           ],
-          "x": 8,
-          "y": 467,
+          "x": 4,
+          "y": 145,
           "cell_w": 23,
           "cell_h": 15,
-          "gap": 4,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
             0
           ],
-          "SE": [
+          "SW": [
             3,
             3,
             0
           ],
-          "E": [
+          "W": [
             6,
             3,
             0
           ],
-          "NE": [
+          "NW": [
             9,
             3,
             0
@@ -131,17 +130,17 @@
             3,
             0
           ],
-          "NW": [
+          "NE": [
             15,
             3,
             0
           ],
-          "W": [
+          "E": [
             18,
             3,
             0
           ],
-          "SW": [
+          "SE": [
             21,
             3,
             0
@@ -155,8 +154,8 @@
       "name": "Magneton",
       "gender": "neutral",
       "sheet_size": [
-        324,
-        423
+        750,
+        152
       ],
       "total_frames": 50,
       "detected_texts": [
@@ -169,39 +168,39 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle/Move/Attack"
+            "Idle { Move / Attack"
           ],
-          "x": 8,
-          "y": 80,
+          "x": 4,
+          "y": 4,
           "cell_w": 29,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
-        "attack": {
+        "special_attack": {
           "raw_labels": [
-            "Attack"
+            "Special Attack"
           ],
-          "x": 8,
-          "y": 215,
+          "x": 4,
+          "y": 41,
           "cell_w": 25,
           "cell_h": 28,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 309,
+          "x": 4,
+          "y": 75,
           "cell_w": 27,
-          "cell_h": 23,
-          "gap": 4,
+          "cell_h": 27,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -210,35 +209,34 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 366,
+          "x": 4,
+          "y": 108,
           "cell_w": 35,
-          "cell_h": 35,
-          "gap": 4,
+          "cell_h": 36,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
             0
           ],
-          "SE": [
+          "SW": [
             3,
             3,
             0
           ],
-          "E": [
+          "W": [
             6,
             3,
             0
           ],
-          "NE": [
+          "NW": [
             9,
             3,
             0
@@ -248,17 +246,17 @@
             3,
             0
           ],
-          "NW": [
+          "NE": [
             15,
             3,
             0
           ],
-          "W": [
+          "E": [
             18,
             3,
             0
           ],
-          "SW": [
+          "SE": [
             21,
             3,
             0
@@ -272,10 +270,10 @@
       "name": "Magnezone",
       "gender": "neutral",
       "sheet_size": [
-        332,
-        413
+        870,
+        165
       ],
-      "total_frames": 42,
+      "total_frames": 38,
       "detected_texts": [
         "Anything",
         "Hurt",
@@ -290,24 +288,24 @@
           "raw_labels": [
             "Anything"
           ],
-          "x": 8,
-          "y": 80,
+          "x": 4,
+          "y": 4,
           "cell_w": 34,
           "cell_h": 33,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 221,
+          "x": 4,
+          "y": 43,
           "cell_w": 33,
           "cell_h": 30,
-          "gap": 4,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -316,48 +314,47 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 285,
+          "x": 4,
+          "y": 79,
           "cell_w": 36,
           "cell_h": 44,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         },
-        "other": {
+        "other_3": {
           "raw_labels": [
-            "Others"
+            "Other"
           ],
-          "x": 8,
-          "y": 363,
+          "x": 4,
+          "y": 129,
           "cell_w": 35,
           "cell_h": 28,
-          "gap": 4,
-          "cols": 8,
+          "gap": 2,
+          "cols": 4,
           "rows": 1,
-          "count": 8
+          "count": 4
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
             0
           ],
-          "SE": [
+          "SW": [
             3,
             3,
             0
           ],
-          "E": [
+          "W": [
             6,
             3,
             0
           ],
-          "NE": [
+          "NW": [
             9,
             3,
             0
@@ -367,17 +364,17 @@
             3,
             0
           ],
-          "NW": [
+          "NE": [
             15,
             3,
             0
           ],
-          "W": [
+          "E": [
             18,
             3,
             0
           ],
-          "SW": [
+          "SE": [
             21,
             3,
             0

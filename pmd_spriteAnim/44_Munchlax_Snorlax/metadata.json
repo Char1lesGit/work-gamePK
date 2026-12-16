@@ -10,12 +10,12 @@
       "name": "Munchlax",
       "gender": "neutral",
       "sheet_size": [
-        308,
-        563
+        812,
+        227
       ],
-      "total_frames": 55,
+      "total_frames": 58,
       "detected_texts": [
-        "thysal” Soccal Other",
+        "thysal\u201d Soccal Other",
         "dle Movement",
         "Special Other",
         "Sleeping",
@@ -26,39 +26,65 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "dle Movement"
+            "Idle \u00a7 Movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 33,
-          "cell_h": 47,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "cell_h": 39,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
+        },
+        "attack": {
+          "raw_labels": [
+            "o"
+          ],
+          "x": 4,
+          "y": 49,
+          "cell_w": 16,
+          "cell_h": 8,
+          "gap": 2,
+          "cols": 1,
+          "rows": 1,
+          "count": 1
         },
         "special_attack": {
           "raw_labels": [
-            "Special Other"
+            "Special / Other"
           ],
-          "x": 8,
-          "y": 216,
+          "x": 4,
+          "y": 63,
           "cell_w": 28,
-          "cell_h": 35,
-          "gap": 4,
+          "cell_h": 27,
+          "gap": 2,
           "cols": 6,
           "rows": 1,
           "count": 6
         },
+        "other_3": {
+          "raw_labels": [
+            "o o"
+          ],
+          "x": 4,
+          "y": 96,
+          "cell_w": 16,
+          "cell_h": 8,
+          "gap": 2,
+          "cols": 2,
+          "rows": 1,
+          "count": 2
+        },
         "sleep": {
           "raw_labels": [
-            "Sleeping"
+            "Asleep"
           ],
-          "x": 8,
-          "y": 285,
+          "x": 4,
+          "y": 110,
           "cell_w": 23,
-          "cell_h": 23,
-          "gap": 4,
+          "cell_h": 28,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -67,32 +93,31 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 342,
+          "x": 4,
+          "y": 144,
           "cell_w": 28,
           "cell_h": 41,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         },
-        "other": {
+        "movement_2": {
           "raw_labels": [
-            "thysal” Soccal Other"
+            "Other Moves"
           ],
-          "x": 8,
-          "y": 417,
+          "x": 4,
+          "y": 191,
           "cell_w": 29,
           "cell_h": 28,
-          "gap": 4,
-          "cols": 8,
-          "rows": 4,
+          "gap": 2,
+          "cols": 26,
+          "rows": 1,
           "count": 26
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
@@ -142,8 +167,8 @@
       "name": "Snorlax",
       "gender": "neutral",
       "sheet_size": [
-        316,
-        720
+        654,
+        245
       ],
       "total_frames": 67,
       "detected_texts": [
@@ -158,67 +183,67 @@
         "No credit needed"
       ],
       "categories": {
-        "idle": {
+        "movement": {
           "raw_labels": [
-            "Idle"
+            "movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 34,
           "cell_h": 37,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
-        "movement": {
+        "movement_2": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 196,
+          "x": 4,
+          "y": 47,
           "cell_w": 32,
           "cell_h": 36,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
-        },
-        "attack": {
-          "raw_labels": [
-            "Attack"
-          ],
-          "x": 8,
-          "y": 306,
-          "cell_w": 34,
-          "cell_h": 37,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 18
         },
         "special_attack": {
           "raw_labels": [
-            "Special Attack"
+            "Altack"
           ],
-          "x": 8,
-          "y": 459,
+          "x": 4,
+          "y": 89,
           "cell_w": 34,
           "cell_h": 37,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 18,
+          "rows": 1,
+          "count": 18
+        },
+        "special_attack_2": {
+          "raw_labels": [
+            "Special Atlack"
+          ],
+          "x": 4,
+          "y": 132,
+          "cell_w": 34,
+          "cell_h": 37,
+          "gap": 2,
+          "cols": 17,
+          "rows": 1,
           "count": 17
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 612,
+          "x": 4,
+          "y": 175,
           "cell_w": 37,
-          "cell_h": 19,
-          "gap": 4,
+          "cell_h": 23,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -227,59 +252,14 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 665,
+          "x": 4,
+          "y": 204,
           "cell_w": 35,
           "cell_h": 33,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
-        }
-      },
-      "dirs": {
-        "c": "movement",
-        "d": {
-          "S": [
-            0,
-            3,
-            0
-          ],
-          "N": [
-            3,
-            3,
-            0
-          ],
-          "W": [
-            6,
-            3,
-            0
-          ],
-          "E": [
-            6,
-            3,
-            1
-          ],
-          "SW": [
-            9,
-            3,
-            0
-          ],
-          "SE": [
-            9,
-            3,
-            1
-          ],
-          "NW": [
-            12,
-            3,
-            0
-          ],
-          "NE": [
-            12,
-            3,
-            1
-          ]
         }
       }
     }

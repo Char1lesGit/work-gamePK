@@ -10,8 +10,8 @@
       "name": "Kabuto",
       "gender": "neutral",
       "sheet_size": [
-        260,
-        455
+        411,
+        174
       ],
       "total_frames": 47,
       "detected_texts": [
@@ -25,13 +25,13 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 22,
-          "cell_h": 21,
-          "gap": 4,
+          "cell_h": 22,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
@@ -40,24 +40,24 @@
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 139,
+          "x": 4,
+          "y": 32,
           "cell_w": 25,
           "cell_h": 23,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 223,
+          "x": 4,
+          "y": 61,
           "cell_w": 28,
           "cell_h": 23,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
@@ -66,24 +66,24 @@
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 280,
+          "x": 4,
+          "y": 90,
           "cell_w": 25,
           "cell_h": 22,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 362,
+          "x": 4,
+          "y": 118,
           "cell_w": 23,
-          "cell_h": 15,
-          "gap": 4,
+          "cell_h": 19,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -92,19 +92,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 411,
+          "x": 4,
+          "y": 143,
           "cell_w": 23,
-          "cell_h": 22,
-          "gap": 4,
+          "cell_h": 23,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
@@ -154,8 +153,8 @@
       "name": "Kabutops",
       "gender": "neutral",
       "sheet_size": [
-        340,
-        579
+        741,
+        196
       ],
       "total_frames": 57,
       "detected_texts": [
@@ -172,52 +171,52 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle/ Movement"
+            "Idle \u00a7 Movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 31,
           "cell_h": 33,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 19,
+          "rows": 1,
           "count": 19
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 225,
+          "x": 4,
+          "y": 43,
           "cell_w": 33,
           "cell_h": 32,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 21,
+          "rows": 1,
           "count": 21
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 363,
+          "x": 4,
+          "y": 81,
           "cell_w": 37,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 463,
+          "x": 4,
+          "y": 118,
           "cell_w": 26,
-          "cell_h": 24,
-          "gap": 4,
+          "cell_h": 28,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -226,19 +225,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 521,
+          "x": 4,
+          "y": 152,
           "cell_w": 35,
           "cell_h": 36,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             4,

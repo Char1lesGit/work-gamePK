@@ -10,8 +10,8 @@
       "name": "Pichu",
       "gender": "neutral",
       "sheet_size": [
-        292,
-        525
+        615,
+        184
       ],
       "total_frames": 50,
       "detected_texts": [
@@ -28,13 +28,13 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 24,
           "cell_h": 30,
-          "gap": 4,
+          "gap": 2,
           "cols": 6,
           "rows": 1,
           "count": 6
@@ -43,37 +43,37 @@
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 148,
+          "x": 4,
+          "y": 40,
           "cell_w": 25,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "special_attack": {
           "raw_labels": [
-            "Attack Special Attack"
+            "Attack / Special Attack"
           ],
-          "x": 8,
-          "y": 248,
+          "x": 4,
+          "y": 77,
           "cell_w": 27,
           "cell_h": 29,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 21,
+          "rows": 1,
           "count": 21
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 377,
+          "x": 4,
+          "y": 112,
           "cell_w": 20,
           "cell_h": 28,
-          "gap": 4,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -82,19 +82,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 439,
+          "x": 4,
+          "y": 146,
           "cell_w": 31,
           "cell_h": 30,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 11,
+          "rows": 1,
           "count": 11
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             1,
@@ -144,8 +143,8 @@
       "name": "Pikachu",
       "gender": "male",
       "sheet_size": [
-        316,
-        530
+        822,
+        188
       ],
       "total_frames": 66,
       "detected_texts": [
@@ -157,54 +156,54 @@
         "Hurt"
       ],
       "categories": {
-        "idle": {
+        "movement": {
           "raw_labels": [
-            "Idle/ Attack"
+            "Idle / Attack"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 34,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
-        "movement": {
+        "movement_2": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 184,
+          "x": 4,
+          "y": 41,
           "cell_w": 29,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 284,
+          "x": 4,
+          "y": 78,
           "cell_w": 32,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 419,
+          "x": 4,
+          "y": 115,
           "cell_w": 28,
-          "cell_h": 24,
-          "gap": 4,
+          "cell_h": 28,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -213,19 +212,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 477,
+          "x": 4,
+          "y": 149,
           "cell_w": 28,
           "cell_h": 31,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             2,
@@ -275,8 +273,8 @@
       "name": "Pikachu",
       "gender": "female",
       "sheet_size": [
-        316,
-        530
+        822,
+        188
       ],
       "total_frames": 66,
       "detected_texts": [
@@ -288,54 +286,54 @@
         "Hurt"
       ],
       "categories": {
-        "idle": {
+        "movement": {
           "raw_labels": [
-            "Idle/ Attack"
+            "Idle / Attack"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 34,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
-        "movement": {
+        "movement_2": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 184,
+          "x": 4,
+          "y": 41,
           "cell_w": 28,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 284,
+          "x": 4,
+          "y": 78,
           "cell_w": 32,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 419,
+          "x": 4,
+          "y": 115,
           "cell_w": 28,
-          "cell_h": 24,
-          "gap": 4,
+          "cell_h": 28,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -344,19 +342,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 477,
+          "x": 4,
+          "y": 149,
           "cell_w": 28,
           "cell_h": 31,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             2,
@@ -406,8 +403,8 @@
       "name": "Raichu",
       "gender": "male",
       "sheet_size": [
-        332,
-        520
+        870,
+        203
       ],
       "total_frames": 58,
       "detected_texts": [
@@ -421,26 +418,26 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle/ Movement"
+            "Idle { Movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 34,
           "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 228,
+          "x": 4,
+          "y": 44,
           "cell_w": 34,
           "cell_h": 32,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
@@ -449,24 +446,24 @@
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 294,
+          "x": 4,
+          "y": 82,
           "cell_w": 33,
           "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 400,
+          "x": 4,
+          "y": 122,
           "cell_w": 30,
-          "cell_h": 29,
-          "gap": 4,
+          "cell_h": 32,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -475,19 +472,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 463,
+          "x": 4,
+          "y": 160,
           "cell_w": 36,
           "cell_h": 35,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
@@ -537,8 +533,8 @@
       "name": "Raichu",
       "gender": "female",
       "sheet_size": [
-        332,
-        518
+        870,
+        201
       ],
       "total_frames": 58,
       "detected_texts": [
@@ -552,26 +548,26 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle/ Movement"
+            "Idle { Movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 34,
           "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 228,
+          "x": 4,
+          "y": 44,
           "cell_w": 34,
           "cell_h": 32,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
@@ -580,24 +576,24 @@
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 294,
+          "x": 4,
+          "y": 82,
           "cell_w": 33,
           "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 400,
+          "x": 4,
+          "y": 122,
           "cell_w": 30,
-          "cell_h": 29,
-          "gap": 4,
+          "cell_h": 32,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -606,19 +602,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 463,
+          "x": 4,
+          "y": 160,
           "cell_w": 36,
           "cell_h": 33,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,

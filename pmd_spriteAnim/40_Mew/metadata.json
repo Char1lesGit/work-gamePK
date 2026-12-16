@@ -10,29 +10,28 @@
       "name": "Mew",
       "gender": "neutral",
       "sheet_size": [
-        332,
-        442
+        2210,
+        51
       ],
       "total_frames": 58,
       "detected_texts": [],
       "categories": {
-        "other": {
+        "movement": {
           "raw_labels": [
-            "Untagged"
+            "Other Actions"
           ],
-          "x": 8,
-          "y": 80,
+          "x": 4,
+          "y": 4,
           "cell_w": 36,
           "cell_h": 39,
-          "gap": 4,
-          "cols": 8,
-          "rows": 8,
+          "gap": 2,
+          "cols": 58,
+          "rows": 1,
           "count": 58
         }
       },
       "dirs": {
-        "c": "other",
-        "d": {
+        "movement": {
           "S": [
             8,
             2,
