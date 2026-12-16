@@ -29,7 +29,7 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle \u00a7 Movement"
+            "Idle § Movement"
           ],
           "x": 4,
           "y": 4,
@@ -107,45 +107,46 @@
         }
       },
       "dirs": {
-        "movement": {
+        "c": "movement",
+        "d": {
           "S": [
-            2,
-            1,
+            0,
+            3,
             0
           ],
           "N": [
             3,
-            1,
+            4,
             0
           ],
           "W": [
-            0,
-            1,
+            7,
+            4,
             0
           ],
           "E": [
-            0,
-            1,
+            7,
+            4,
             1
           ],
           "SW": [
-            1,
-            1,
+            11,
+            4,
             0
           ],
           "SE": [
-            1,
-            1,
+            11,
+            4,
             1
           ],
           "NW": [
-            3,
-            1,
+            15,
+            4,
             0
           ],
           "NE": [
-            3,
-            1,
+            15,
+            4,
             1
           ]
         }
@@ -173,7 +174,7 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle \u00a7 Movement"
+            "Idle § Movement"
           ],
           "x": 4,
           "y": 4,
@@ -251,7 +252,8 @@
         }
       },
       "dirs": {
-        "movement": {
+        "c": "movement",
+        "d": {
           "S": [
             0,
             3,
