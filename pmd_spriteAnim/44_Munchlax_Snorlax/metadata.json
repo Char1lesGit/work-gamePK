@@ -15,7 +15,7 @@
       ],
       "total_frames": 58,
       "detected_texts": [
-        "thysal\u201d Soccal Other",
+        "thysal” Soccal Other",
         "dle Movement",
         "Special Other",
         "Sleeping",
@@ -26,7 +26,7 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle \u00a7 Movement"
+            "Idle § Movement"
           ],
           "x": 4,
           "y": 4,
@@ -117,46 +117,47 @@
         }
       },
       "dirs": {
-        "movement": {
+        "c": "movement",
+        "d": {
           "S": [
             0,
-            3,
+            2,
             0
           ],
           "N": [
-            0,
-            3,
+            2,
+            2,
             0
           ],
           "W": [
-            0,
-            3,
+            4,
+            2,
             0
           ],
           "E": [
-            0,
-            3,
-            1
+            6,
+            2,
+            0
           ],
           "SW": [
-            0,
-            3,
+            8,
+            2,
             0
           ],
           "SE": [
-            0,
-            3,
-            1
+            10,
+            2,
+            0
           ],
           "NW": [
-            0,
-            3,
+            12,
+            2,
             0
           ],
           "NE": [
-            0,
-            3,
-            1
+            14,
+            2,
+            0
           ]
         }
       }
@@ -260,6 +261,51 @@
           "cols": 5,
           "rows": 1,
           "count": 5
+        }
+      },
+      "dirs": {
+        "c": "movement",
+        "d": {
+          "S": [
+            0,
+            2,
+            0
+          ],
+          "N": [
+            2,
+            2,
+            0
+          ],
+          "W": [
+            4,
+            2,
+            0
+          ],
+          "E": [
+            4,
+            2,
+            1
+          ],
+          "SW": [
+            6,
+            2,
+            0
+          ],
+          "SE": [
+            6,
+            2,
+            1
+          ],
+          "NW": [
+            8,
+            2,
+            0
+          ],
+          "NE": [
+            8,
+            2,
+            1
+          ]
         }
       }
     }

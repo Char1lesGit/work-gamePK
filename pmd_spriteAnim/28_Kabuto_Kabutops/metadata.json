@@ -103,7 +103,8 @@
         }
       },
       "dirs": {
-        "movement": {
+        "c": "movement",
+        "d": {
           "S": [
             0,
             3,
@@ -171,7 +172,7 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle \u00a7 Movement"
+            "Idle § Movement"
           ],
           "x": 4,
           "y": 4,
@@ -236,7 +237,8 @@
         }
       },
       "dirs": {
-        "movement": {
+        "c": "movement",
+        "d": {
           "S": [
             0,
             4,

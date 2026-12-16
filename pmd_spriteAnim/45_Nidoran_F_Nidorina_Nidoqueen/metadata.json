@@ -1,13 +1,13 @@
 {
   "version": 2,
   "sheet_num": 45,
-  "family_title": "Nidoran\u2640, Nidorina & Nidoqueen",
+  "family_title": "Nidoran♀, Nidorina & Nidoqueen",
   "source_file": "IMG_2472.PNG",
   "pokemon": [
     {
       "file": "029_Nidoran_F.png",
       "dex": 29,
-      "name": "Nidoran\u2640",
+      "name": "Nidoran♀",
       "gender": "neutral",
       "sheet_size": [
         502,
@@ -89,7 +89,8 @@
         }
       },
       "dirs": {
-        "movement": {
+        "c": "movement",
+        "d": {
           "S": [
             0,
             3,
@@ -221,7 +222,8 @@
         }
       },
       "dirs": {
-        "movement": {
+        "c": "movement",
+        "d": {
           "S": [
             0,
             5,
@@ -364,7 +366,8 @@
         }
       },
       "dirs": {
-        "movement": {
+        "c": "movement",
+        "d": {
           "S": [
             0,
             3,

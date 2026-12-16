@@ -93,7 +93,8 @@
         }
       },
       "dirs": {
-        "movement": {
+        "c": "movement",
+        "d": {
           "S": [
             0,
             2,
