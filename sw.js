@@ -1,22 +1,22 @@
-const CACHE = "pg1-studio-v115";
+const CACHE = "pg1-studio-v122";
 const PRECACHE = [
   "./",
   "./index.html",
-  "./engine/world_25d_engine.js?v=v115",
-  "./engine/pg1_idle_patch.js?v=v115",
-  "./engine/building_perspectives.js?v=v115",
-  "./engine/collision_pipeline.js?v=v115",
-  "./engine/essentials_renderer.js?v=v115",
-  "./engine/pmdcollab_loader.js?v=v115",
-  "./engine/multi_sprite_gba.js?v=v115",
-  "./engine/nano_banana_anim.js?v=v115",
-  "./data/farm_assets_25d.js?v=v115",
-  "./data/farm_shadows_25d.js?v=v115",
-  "./data/forest_asuris_assets.js?v=v115",
-  "./data/pk_world_props_data.js?v=v115",
-  "./data/gen1_overworld_sprites.js?v=v115",
-  "./data/essentials_anims.js?v=v115",
-  "./data/essentials_sprites.js?v=v115"
+  "./engine/world_25d_engine.js?v=v122",
+  "./engine/pg1_idle_patch.js?v=v122",
+  "./engine/building_perspectives.js?v=v122",
+  "./engine/collision_pipeline.js?v=v122",
+  "./engine/essentials_renderer.js?v=v122",
+  "./engine/pmdcollab_loader.js?v=v122",
+  "./engine/multi_sprite_gba.js?v=v122",
+  "./engine/nano_banana_anim.js?v=v122",
+  "./data/farm_assets_25d.js?v=v122",
+  "./data/farm_shadows_25d.js?v=v122",
+  "./data/forest_asuris_assets.js?v=v122",
+  "./data/pk_world_props_data.js?v=v122",
+  "./data/gen1_overworld_sprites.js?v=v122",
+  "./data/essentials_anims.js?v=v122",
+  "./data/essentials_sprites.js?v=v122"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).catch(() => {}));

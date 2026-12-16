@@ -1726,9 +1726,9 @@
       </div>
     </div>
   </div>
-  <script src="./data/essentials_sprites.js?v=v115"></script>
-  <script src="./data/essentials_anims.js?v=v115"></script>
-  <script src="./engine/essentials_renderer.js?v=v115"></script>
+  <script src="./data/essentials_sprites.js?v=v122"></script>
+  <script src="./data/essentials_anims.js?v=v122"></script>
+  <script src="./engine/essentials_renderer.js?v=v122"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -2120,7 +2120,7 @@
         if (typeof document === "undefined") return POKE_ACTION_POSES;
         if (typeof onProgress === "function") onProgress(25);
         const base = window.__PG1_DATA_BASE__ || "./";
-        const ver = window.__PG1_ASSET_VER__ || "v115";
+        const ver = window.__PG1_ASSET_VER__ || "v122";
         const urls = [
           `${base}poke_rigs_data.js?v=${ver}`,
           `./data/poke_rigs_data.js?v=${ver}`,
@@ -12751,7 +12751,7 @@
     </div>
   </div>
 
-  <script src="./engine/pmdcollab_loader.js?v=v115"></script>
+  <script src="./engine/pmdcollab_loader.js?v=v122"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -13109,7 +13109,7 @@
     })();
 
   </script>
-  <script src="./engine/multi_sprite_gba.js?v=v115"></script>
+  <script src="./engine/multi_sprite_gba.js?v=v122"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -13302,7 +13302,7 @@
     })();
 
   </script>
-  <script src="./engine/nano_banana_anim.js?v=v115"></script>
+  <script src="./engine/nano_banana_anim.js?v=v122"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -13768,11 +13768,11 @@
       }
     };
 
-    window.__PG1_ASSET_VER__ = "v115";
+    window.__PG1_ASSET_VER__ = "v122";
     window._preloadWorldAssets = function(onProgress) {
       if (window.__pg1WorldAssetsPromise) return window.__pg1WorldAssetsPromise;
       const base = window.__PG1_DATA_BASE__ || "./";
-      const ver = window.__PG1_ASSET_VER__ || "v115";
+      const ver = window.__PG1_ASSET_VER__ || "v122";
       const files = [
         { file: "farm_assets_25d.js", label: "Texturas de Pueblo Paleta..." },
         { file: "farm_shadows_25d.js", label: "Sombras HD-2D..." },
@@ -13807,10 +13807,10 @@
       return window.__pg1WorldAssetsPromise;
     };
   </script>
-  <script src="./engine/collision_pipeline.js?v=v115"></script>
-  <script src="./engine/building_perspectives.js?v=v115"></script>
-  <script src="./engine/pg1_idle_patch.js?v=v115"></script>
-  <script src="./engine/world_25d_engine.js?v=v115"></script>
+  <script src="./engine/collision_pipeline.js?v=v122"></script>
+  <script src="./engine/building_perspectives.js?v=v122"></script>
+  <script src="./engine/pg1_idle_patch.js?v=v122"></script>
+  <script src="./engine/world_25d_engine.js?v=v122"></script>
 
   <!-- Debug Menu Modal (Constantes en vivo + Telemetría + Teletransporte) -->
   <div id="debugMenuModal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
@@ -13848,8 +13848,8 @@
         </label>
         <label class="flex items-center justify-between gap-2">
           <span class="text-slate-300 font-semibold w-36">Zoom Cámara</span>
-          <input id="dbgCamZoom" data-dbg="camZoomScale" type="range" min="0.55" max="1.65" step="0.05" value="1.00" class="flex-1 accent-fuchsia-400" />
-          <span id="dbgCamZoomVal" class="font-mono text-amber-300 w-11 text-right">1.00</span>
+          <input id="dbgCamZoom" data-dbg="camZoomScale" type="range" min="0.55" max="1.65" step="0.05" value="1.30" class="flex-1 accent-fuchsia-400" />
+          <span id="dbgCamZoomVal" class="font-mono text-amber-300 w-11 text-right">1.30</span>
         </label>
         <label class="flex items-center justify-between gap-2">
           <span class="text-slate-300 font-semibold w-36">Margen Círculo</span>
@@ -13859,7 +13859,7 @@
         <label class="flex items-center justify-between gap-2">
           <span class="text-slate-300 font-semibold w-36">Duración Telequinesis</span>
           <input id="dbgTeleDur" data-dbg="telekinesisDur" type="range" min="0.4" max="3.0" step="0.1" value="1.4" class="flex-1 accent-fuchsia-400" />
-          <span id="dbgTeleDurVal" class="font-mono text-amber-300 w-11 text-right">1.4s</span>
+          <span id="dbgTeleDurVal" class="font-mono text-amber-300 w-11 text-right">1.2s</span>
         </label>
         <label class="flex items-center justify-between gap-2">
           <span class="text-slate-300 font-semibold w-36">Curva Lago Cristal</span>
@@ -13938,7 +13938,7 @@
       });
     })();
   </script>
-  <script src="engine/Cloud_Save_Supabase.js?v=v115"></script>
+  <script src="engine/Cloud_Save_Supabase.js?v=v122"></script>
   <script>
     if (window.PG1CloudSave) {
       PG1CloudSave.init({
