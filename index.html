@@ -1736,9 +1736,9 @@
       </div>
     </div>
   </div>
-  <script src="./data/essentials_sprites.js?v=v125"></script>
-  <script src="./data/essentials_anims.js?v=v125"></script>
-  <script src="./engine/essentials_renderer.js?v=v125"></script>
+  <script src="./data/essentials_sprites.js?v=v126"></script>
+  <script src="./data/essentials_anims.js?v=v126"></script>
+  <script src="./engine/essentials_renderer.js?v=v126"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -2638,12 +2638,40 @@
       Default: [{ lv:1,name:"Placaje",power:18,type:"Normal" },{ lv:5,name:"Golpe Cabeza",power:25,type:"Normal" },{ lv:8,name:"Derribo",power:32,type:"Normal" },{ lv:12,name:"Hipercolmillo",power:38,type:"Normal" },{ lv:16,name:"Hiperrayo",power:46,type:"Normal" }]
     };
 
-    function getLearnsetForPokemon(poke) { return TYPE_MOVES[poke.types[0]] || TYPE_MOVES.Default; }
+    const MOVE_DB = {"placaje":["Placaje",18,"Normal"],"golpe":["Golpe",36,"Normal"],"aranazo":["Arañazo",18,"Normal"],"destructor":["Destructor",18,"Normal"],"grunido":["Gruñido",0,"Normal"],"latigo":["Látigo",0,"Normal"],"malicioso":["Malicioso",0,"Normal"],"ataque_rapido":["Ataque Rápido",19,"Normal"],"golpe_cabeza":["Golpe Cabeza",26,"Normal"],"derribo":["Derribo",34,"Normal"],"doble_filo":["Doble Filo",42,"Normal"],"golpe_cuerpo":["Golpe Cuerpo",33,"Normal"],"golpes_furia":["Golpes Furia",22,"Normal"],"ataque_furia":["Ataque Furia",18,"Normal"],"doble_bofeton":["Doblebofetón",20,"Normal"],"megapuno":["Megapuño",31,"Normal"],"megapatada":["Megapatada",42,"Normal"],"puno_cometa":["Puño Cometa",22,"Normal"],"puno_mareo":["Puño Mareo",27,"Normal"],"cuchillada":["Cuchillada",28,"Normal"],"hipercolmillo":["Hipercolmillo",34,"Normal"],"superdiente":["Superdiente",30,"Normal"],"hiperrayo":["Hiperrayo",46,"Normal"],"cabezazo":["Cabezazo",38,"Normal"],"portazo":["Portazo",31,"Normal"],"atadura":["Atadura",15,"Normal"],"constriccion":["Constricción",14,"Normal"],"pisoton":["Pisotón",26,"Normal"],"cornada":["Cornada",25,"Normal"],"perforador":["Perforador",45,"Normal"],"guillotina":["Guillotina",45,"Normal"],"dia_de_pago":["Día de Pago",20,"Normal"],"triataque":["Triataque",32,"Normal"],"bomba_huevo":["Bomba Huevo",38,"Normal"],"autodestruccion":["Autodestrucción",44,"Normal"],"explosion":["Explosión",48,"Normal"],"bomba_sonica":["Bomba Sónica",22,"Normal"],"viento_cortante":["Viento Cortante",30,"Normal"],"velocidad_extrema":["Velocidad Extrema",34,"Normal"],"giro_rapido":["Giro Rápido",16,"Normal"],"furia":["Furia",16,"Normal"],"chirrido":["Chirrido",0,"Normal"],"supersonico":["Supersónico",0,"Normal"],"canto":["Canto",0,"Normal"],"desarrollo":["Desarrollo",0,"Normal"],"fortaleza":["Fortaleza",0,"Normal"],"rizo_defensa":["Rizo Defensa",0,"Normal"],"minimizar":["Minimizar",0,"Normal"],"foco_energia":["Foco Energía",0,"Normal"],"doble_equipo":["Doble Equipo",0,"Normal"],"pantalla_humo":["Pantalla Humo",0,"Normal"],"destello":["Destello",0,"Normal"],"deslumbrar":["Deslumbrar",0,"Normal"],"recuperacion":["Recuperación",0,"Normal"],"amortiguador":["Amortiguador",0,"Normal"],"danza_espada":["Danza Espada",0,"Normal"],"metronomo":["Metrónomo",24,"Normal"],"mimetismo":["Mimetismo",0,"Normal"],"transformacion":["Transformación",0,"Normal"],"conversion":["Conversión",0,"Normal"],"salpicadura":["Salpicadura",0,"Normal"],"latigo_cepa":["Látigo Cepa",21,"Grass"],"hoja_afilada":["Hoja Afilada",25,"Grass"],"absorber":["Absorber",15,"Grass"],"megaagotar":["Megaagotar",22,"Grass"],"gigadrenado":["Gigadrenado",33,"Grass"],"danza_petalo":["Danza Pétalo",42,"Grass"],"rayo_solar":["Rayo Solar",44,"Grass"],"drenadoras":["Drenadoras",0,"Grass"],"somnifero":["Somnífero",0,"Grass"],"paralizador":["Paralizador",0,"Grass"],"espora":["Espora",0,"Grass"],"ascuas":["Ascuas",21,"Fire"],"rueda_fuego":["Rueda Fuego",27,"Fire"],"puno_fuego":["Puño Fuego",31,"Fire"],"giro_fuego":["Giro Fuego",22,"Fire"],"lanzallamas":["Lanzallamas",38,"Fire"],"llamarada":["Llamarada",46,"Fire"],"burbuja":["Burbuja",19,"Water"],"pistola_agua":["Pistola Agua",21,"Water"],"rayo_burbuja":["Rayo Burbuja",27,"Water"],"hidropulso":["Hidropulso",26,"Water"],"martillazo":["Martillazo",38,"Water"],"tenaza":["Tenaza",20,"Water"],"cascada":["Cascada",32,"Water"],"surf":["Surf",37,"Water"],"hidrobomba":["Hidrobomba",45,"Water"],"refugio":["Refugio",0,"Water"],"impactrueno":["Impactrueno",21,"Electric"],"chispa":["Chispa",27,"Electric"],"puno_trueno":["Puño Trueno",31,"Electric"],"rayo":["Rayo",38,"Electric"],"trueno":["Trueno",46,"Electric"],"onda_trueno":["Onda Trueno",0,"Electric"],"rayo_hielo":["Rayo Hielo",38,"Ice"],"rayo_aurora":["Rayo Aurora",27,"Ice"],"ventisca":["Ventisca",45,"Ice"],"puno_hielo":["Puño Hielo",31,"Ice"],"neblina":["Neblina",0,"Ice"],"golpe_karate":["Golpe Kárate",23,"Fighting"],"doble_patada":["Doble Patada",25,"Fighting"],"patada_baja":["Patada Baja",22,"Fighting"],"patada_giro":["Patada Giro",25,"Fighting"],"patada_salto":["Patada Salto",33,"Fighting"],"pat_salto_alta":["Patada Salto Alta",43,"Fighting"],"sumision":["Sumisión",32,"Fighting"],"tajo_cruzado":["Tajo Cruzado",40,"Fighting"],"puno_dinamico":["Puño Dinámico",39,"Fighting"],"mov_sismico":["Mov. Sísmico",28,"Fighting"],"picotazo_veneno":["Picotazo Veneno",16,"Poison"],"polucion":["Polución",18,"Poison"],"acido":["Ácido",20,"Poison"],"residuos":["Residuos",27,"Poison"],"bomba_lodo":["Bomba Lodo",36,"Poison"],"polvo_veneno":["Polvo Veneno",0,"Poison"],"gas_venenoso":["Gas Venenoso",0,"Poison"],"toxico":["Tóxico",0,"Poison"],"armadura_acida":["Armadura Ácida",0,"Poison"],"bofeton_lodo":["Bofetón Lodo",16,"Ground"],"hueso_palo":["Hueso Palo",27,"Ground"],"huesomerang":["Huesomerang",34,"Ground"],"excavar":["Excavar",32,"Ground"],"terremoto":["Terremoto",41,"Ground"],"fisura":["Fisura",46,"Ground"],"ataque_arena":["Ataque Arena",0,"Ground"],"tornado":["Tornado",20,"Flying"],"picotazo":["Picotazo",18,"Flying"],"ataque_ala":["Ataque Ala",26,"Flying"],"aire_afilado":["Aire Afilado",26,"Flying"],"pico_taladro":["Pico Taladro",32,"Flying"],"ataque_aereo":["Ataque Aéreo",45,"Flying"],"confusion":["Confusión",22,"Psychic"],"psicorrayo":["Psicorrayo",27,"Psychic"],"psiquico":["Psíquico",38,"Psychic"],"psicoonda":["Psicoonda",24,"Psychic"],"premonicion":["Premonición",44,"Psychic"],"hipnosis":["Hipnosis",0,"Psychic"],"teletransporte":["Teletransporte",0,"Psychic"],"amnesia":["Amnesia",0,"Psychic"],"barrera":["Barrera",0,"Psychic"],"reflejo":["Reflejo",0,"Psychic"],"pantalla_luz":["Pantalla de Luz",0,"Psychic"],"agilidad":["Agilidad",0,"Psychic"],"descanso":["Descanso",0,"Psychic"],"chupavidas":["Chupavidas",18,"Bug"],"doble_ataque":["Doble Ataque",24,"Bug"],"pin_misil":["Pin Misil",26,"Bug"],"tijera_x":["Tijera X",32,"Bug"],"zumbido":["Zumbido",36,"Bug"],"disparo_demora":["Disparo Demora",0,"Bug"],"lanzarrocas":["Lanzarrocas",22,"Rock"],"avalancha":["Avalancha",32,"Rock"],"poder_pasado":["Poder Pasado",26,"Rock"],"pedrada":["Pedrada",24,"Rock"],"lenguetazo":["Lengüetazo",18,"Ghost"],"tinieblas":["Tinieblas",25,"Ghost"],"bola_sombra":["Bola Sombra",36,"Ghost"],"rayo_confuso":["Rayo Confuso",0,"Ghost"],"furia_dragon":["Furia Dragón",26,"Dragon"],"garra_dragon":["Garra Dragón",33,"Dragon"],"enfado":["Enfado",44,"Dragon"],"mordisco":["Mordisco",26,"Dark"],"triturar":["Triturar",34,"Dark"],"pulso_umbrio":["Pulso Umbrío",34,"Dark"],"garra_metal":["Garra Metal",24,"Steel"],"ala_acero":["Ala de Acero",30,"Steel"],"voz_cautivadora":["Voz Cautivadora",20,"Fairy"],"beso_drenaje":["Beso Drenaje",24,"Fairy"],"brillo_magico":["Brillo Mágico",33,"Fairy"],"fuerza_lunar":["Fuerza Lunar",39,"Fairy"],"dulce_beso":["Dulce Beso",0,"Fairy"]};
+    const GEN1_LEARNSETS = {"1":[[1,"placaje"],[1,"grunido"],[7,"drenadoras"],[10,"latigo_cepa"],[15,"polvo_veneno"],[15,"somnifero"],[20,"hoja_afilada"],[25,"desarrollo"],[32,"doble_filo"],[39,"rayo_solar"]],"2":[[1,"placaje"],[1,"grunido"],[7,"drenadoras"],[10,"latigo_cepa"],[15,"polvo_veneno"],[15,"somnifero"],[22,"hoja_afilada"],[29,"desarrollo"],[38,"doble_filo"],[47,"rayo_solar"]],"3":[[1,"placaje"],[1,"grunido"],[7,"drenadoras"],[10,"latigo_cepa"],[15,"polvo_veneno"],[15,"somnifero"],[22,"hoja_afilada"],[29,"desarrollo"],[32,"danza_petalo"],[41,"doble_filo"],[53,"rayo_solar"]],"4":[[1,"aranazo"],[1,"grunido"],[7,"ascuas"],[13,"pantalla_humo"],[19,"furia"],[25,"giro_fuego"],[31,"cuchillada"],[37,"lanzallamas"],[43,"llamarada"]],"5":[[1,"aranazo"],[1,"grunido"],[7,"ascuas"],[13,"pantalla_humo"],[20,"furia"],[27,"giro_fuego"],[34,"cuchillada"],[41,"lanzallamas"],[48,"llamarada"]],"6":[[1,"aranazo"],[1,"grunido"],[7,"ascuas"],[13,"pantalla_humo"],[20,"furia"],[27,"giro_fuego"],[34,"cuchillada"],[36,"ataque_ala"],[44,"lanzallamas"],[54,"llamarada"]],"7":[[1,"placaje"],[1,"latigo"],[7,"burbuja"],[10,"refugio"],[13,"pistola_agua"],[18,"mordisco"],[23,"giro_rapido"],[28,"cabezazo"],[33,"hidropulso"],[40,"hidrobomba"]],"8":[[1,"placaje"],[1,"latigo"],[7,"burbuja"],[10,"refugio"],[13,"pistola_agua"],[19,"mordisco"],[25,"giro_rapido"],[31,"cabezazo"],[37,"hidropulso"],[45,"hidrobomba"]],"9":[[1,"placaje"],[1,"latigo"],[7,"burbuja"],[10,"refugio"],[13,"pistola_agua"],[19,"mordisco"],[25,"giro_rapido"],[31,"cabezazo"],[42,"hidropulso"],[52,"hidrobomba"]],"10":[[1,"placaje"],[1,"disparo_demora"]],"11":[[1,"placaje"],[7,"fortaleza"]],"12":[[1,"confusion"],[12,"polvo_veneno"],[14,"paralizador"],[16,"somnifero"],[20,"tornado"],[24,"supersonico"],[28,"psicorrayo"],[34,"zumbido"]],"13":[[1,"picotazo_veneno"],[1,"disparo_demora"]],"14":[[1,"picotazo_veneno"],[7,"fortaleza"]],"15":[[1,"ataque_furia"],[12,"ataque_furia"],[16,"foco_energia"],[20,"doble_ataque"],[25,"furia"],[30,"pin_misil"],[35,"agilidad"]],"16":[[1,"placaje"],[5,"ataque_arena"],[9,"tornado"],[13,"ataque_rapido"],[19,"ataque_ala"],[25,"aire_afilado"],[31,"agilidad"],[39,"viento_cortante"]],"17":[[1,"placaje"],[5,"ataque_arena"],[9,"tornado"],[13,"ataque_rapido"],[20,"ataque_ala"],[27,"aire_afilado"],[34,"agilidad"],[43,"viento_cortante"]],"18":[[1,"placaje"],[5,"ataque_arena"],[9,"tornado"],[13,"ataque_rapido"],[20,"ataque_ala"],[27,"aire_afilado"],[38,"agilidad"],[48,"viento_cortante"]],"19":[[1,"placaje"],[1,"latigo"],[7,"ataque_rapido"],[13,"hipercolmillo"],[20,"foco_energia"],[27,"superdiente"],[34,"doble_filo"]],"20":[[1,"placaje"],[1,"latigo"],[7,"ataque_rapido"],[13,"hipercolmillo"],[20,"foco_energia"],[30,"superdiente"],[40,"doble_filo"]],"21":[[1,"picotazo"],[1,"grunido"],[9,"malicioso"],[15,"ataque_furia"],[22,"ataque_ala"],[29,"pico_taladro"],[36,"agilidad"]],"22":[[1,"picotazo"],[1,"grunido"],[9,"malicioso"],[15,"ataque_furia"],[25,"ataque_ala"],[32,"pico_taladro"],[40,"agilidad"]],"23":[[1,"constriccion"],[1,"malicioso"],[9,"picotazo_veneno"],[15,"mordisco"],[22,"deslumbrar"],[29,"chirrido"],[36,"acido"],[42,"bomba_lodo"]],"24":[[1,"constriccion"],[1,"malicioso"],[9,"picotazo_veneno"],[15,"mordisco"],[25,"deslumbrar"],[33,"chirrido"],[40,"acido"],[48,"bomba_lodo"]],"25":[[1,"impactrueno"],[1,"grunido"],[6,"latigo"],[8,"onda_trueno"],[11,"ataque_rapido"],[15,"doble_equipo"],[20,"portazo"],[26,"rayo"],[33,"agilidad"],[41,"trueno"]],"26":[[1,"impactrueno"],[1,"latigo"],[8,"onda_trueno"],[11,"ataque_rapido"],[26,"rayo"],[41,"trueno"]],"27":[[1,"aranazo"],[6,"rizo_defensa"],[11,"ataque_arena"],[17,"picotazo_veneno"],[23,"cuchillada"],[30,"golpes_furia"],[37,"excavar"],[45,"terremoto"]],"28":[[1,"aranazo"],[6,"rizo_defensa"],[11,"ataque_arena"],[17,"picotazo_veneno"],[24,"cuchillada"],[33,"golpes_furia"],[42,"excavar"],[50,"terremoto"]],"29":[[1,"aranazo"],[1,"grunido"],[8,"latigo"],[12,"doble_patada"],[17,"picotazo_veneno"],[23,"mordisco"],[30,"golpes_furia"],[38,"triturar"]],"30":[[1,"aranazo"],[1,"grunido"],[8,"latigo"],[12,"doble_patada"],[18,"picotazo_veneno"],[25,"mordisco"],[34,"golpes_furia"],[43,"triturar"]],"31":[[1,"aranazo"],[1,"doble_patada"],[1,"picotazo_veneno"],[23,"golpe_cuerpo"],[35,"terremoto"],[43,"bomba_lodo"]],"32":[[1,"picotazo"],[1,"malicioso"],[8,"foco_energia"],[12,"doble_patada"],[17,"picotazo_veneno"],[23,"cornada"],[30,"ataque_furia"],[38,"perforador"]],"33":[[1,"picotazo"],[1,"malicioso"],[8,"foco_energia"],[12,"doble_patada"],[18,"picotazo_veneno"],[25,"cornada"],[34,"ataque_furia"],[43,"perforador"]],"34":[[1,"picotazo"],[1,"doble_patada"],[1,"cornada"],[23,"golpe"],[35,"terremoto"],[43,"megapatada"]],"35":[[1,"destructor"],[1,"grunido"],[8,"canto"],[13,"doble_bofeton"],[19,"minimizar"],[24,"rizo_defensa"],[29,"metronomo"],[35,"golpe_cuerpo"],[42,"fuerza_lunar"]],"36":[[1,"destructor"],[1,"canto"],[1,"doble_bofeton"],[1,"minimizar"],[29,"metronomo"],[42,"fuerza_lunar"]],"37":[[1,"ascuas"],[1,"latigo"],[7,"ataque_rapido"],[13,"rayo_confuso"],[19,"giro_fuego"],[25,"lanzallamas"],[33,"llamarada"]],"38":[[1,"ascuas"],[1,"latigo"],[1,"ataque_rapido"],[1,"rayo_confuso"],[25,"lanzallamas"],[40,"llamarada"]],"39":[[1,"canto"],[4,"rizo_defensa"],[9,"destructor"],[14,"voz_cautivadora"],[19,"doble_bofeton"],[24,"descanso"],[29,"golpe_cuerpo"],[34,"doble_filo"],[39,"hiperrayo"]],"40":[[1,"canto"],[1,"rizo_defensa"],[1,"destructor"],[1,"doble_bofeton"],[29,"golpe_cuerpo"],[39,"hiperrayo"]],"41":[[1,"chupavidas"],[6,"supersonico"],[11,"mordisco"],[16,"rayo_confuso"],[21,"ataque_ala"],[28,"aire_afilado"],[35,"bomba_lodo"]],"42":[[1,"chupavidas"],[6,"supersonico"],[11,"mordisco"],[16,"rayo_confuso"],[21,"ataque_ala"],[30,"aire_afilado"],[40,"bomba_lodo"]],"43":[[1,"absorber"],[7,"dulce_beso"],[14,"polvo_veneno"],[16,"paralizador"],[18,"somnifero"],[23,"acido"],[32,"danza_petalo"],[39,"rayo_solar"]],"44":[[1,"absorber"],[14,"polvo_veneno"],[16,"paralizador"],[18,"somnifero"],[24,"acido"],[35,"danza_petalo"],[44,"rayo_solar"]],"45":[[1,"absorber"],[14,"polvo_veneno"],[18,"somnifero"],[24,"acido"],[35,"danza_petalo"],[46,"rayo_solar"]],"46":[[1,"aranazo"],[7,"paralizador"],[13,"polvo_veneno"],[19,"chupavidas"],[25,"espora"],[31,"cuchillada"],[37,"gigadrenado"]],"47":[[1,"aranazo"],[7,"paralizador"],[13,"polvo_veneno"],[19,"chupavidas"],[27,"espora"],[35,"cuchillada"],[43,"gigadrenado"]],"48":[[1,"placaje"],[9,"supersonico"],[17,"confusion"],[20,"polvo_veneno"],[25,"chupavidas"],[28,"paralizador"],[33,"psicorrayo"],[36,"somnifero"],[41,"psiquico"]],"49":[[1,"placaje"],[9,"supersonico"],[17,"confusion"],[20,"polvo_veneno"],[25,"chupavidas"],[31,"tornado"],[36,"psicorrayo"],[42,"zumbido"],[48,"psiquico"]],"50":[[1,"aranazo"],[5,"grunido"],[9,"ataque_arena"],[17,"excavar"],[25,"golpes_furia"],[33,"cuchillada"],[41,"terremoto"],[49,"fisura"]],"51":[[1,"aranazo"],[5,"grunido"],[9,"ataque_arena"],[17,"excavar"],[25,"golpes_furia"],[37,"cuchillada"],[45,"terremoto"],[55,"fisura"]],"52":[[1,"aranazo"],[1,"grunido"],[11,"mordisco"],[16,"dia_de_pago"],[22,"chirrido"],[29,"golpes_furia"],[36,"cuchillada"]],"53":[[1,"aranazo"],[1,"grunido"],[11,"mordisco"],[16,"dia_de_pago"],[22,"chirrido"],[32,"golpes_furia"],[42,"cuchillada"]],"54":[[1,"aranazo"],[5,"latigo"],[10,"pistola_agua"],[16,"confusion"],[23,"golpes_furia"],[31,"chirrido"],[40,"psiquico"],[48,"hidrobomba"]],"55":[[1,"aranazo"],[5,"latigo"],[10,"pistola_agua"],[16,"confusion"],[23,"golpes_furia"],[31,"chirrido"],[44,"psiquico"],[54,"hidrobomba"]],"56":[[1,"aranazo"],[1,"malicioso"],[9,"patada_baja"],[15,"golpe_karate"],[21,"golpes_furia"],[27,"foco_energia"],[33,"mov_sismico"],[39,"tajo_cruzado"],[45,"enfado"]],"57":[[1,"aranazo"],[1,"malicioso"],[9,"patada_baja"],[15,"golpe_karate"],[21,"golpes_furia"],[27,"foco_energia"],[35,"mov_sismico"],[42,"tajo_cruzado"],[50,"enfado"]],"58":[[1,"mordisco"],[1,"grunido"],[7,"ascuas"],[13,"malicioso"],[19,"derribo"],[26,"rueda_fuego"],[34,"agilidad"],[42,"lanzallamas"]],"59":[[1,"mordisco"],[1,"ascuas"],[1,"derribo"],[34,"agilidad"],[45,"velocidad_extrema"],[50,"llamarada"]],"60":[[1,"burbuja"],[7,"hipnosis"],[13,"pistola_agua"],[19,"doble_bofeton"],[25,"rayo_burbuja"],[31,"golpe_cuerpo"],[38,"amnesia"],[45,"hidrobomba"]],"61":[[1,"burbuja"],[7,"hipnosis"],[13,"pistola_agua"],[19,"doble_bofeton"],[27,"rayo_burbuja"],[35,"golpe_cuerpo"],[43,"amnesia"],[51,"hidrobomba"]],"62":[[1,"pistola_agua"],[1,"hipnosis"],[1,"doble_bofeton"],[35,"sumision"],[43,"puno_dinamico"],[51,"hidrobomba"]],"63":[[1,"teletransporte"],[1,"confusion"]],"64":[[1,"teletransporte"],[16,"confusion"],[21,"psicorrayo"],[26,"recuperacion"],[31,"reflejo"],[38,"psiquico"],[45,"premonicion"]],"65":[[1,"teletransporte"],[16,"confusion"],[21,"psicorrayo"],[26,"recuperacion"],[31,"reflejo"],[38,"psiquico"],[45,"premonicion"]],"66":[[1,"golpe_karate"],[7,"malicioso"],[13,"foco_energia"],[19,"patada_baja"],[25,"mov_sismico"],[31,"sumision"],[37,"tajo_cruzado"],[43,"puno_dinamico"]],"67":[[1,"golpe_karate"],[7,"malicioso"],[13,"foco_energia"],[19,"patada_baja"],[25,"mov_sismico"],[34,"sumision"],[43,"tajo_cruzado"],[52,"puno_dinamico"]],"68":[[1,"golpe_karate"],[7,"malicioso"],[13,"foco_energia"],[19,"patada_baja"],[25,"mov_sismico"],[34,"sumision"],[43,"tajo_cruzado"],[52,"puno_dinamico"]],"69":[[1,"latigo_cepa"],[6,"desarrollo"],[11,"atadura"],[15,"somnifero"],[17,"polvo_veneno"],[19,"paralizador"],[23,"acido"],[30,"hoja_afilada"],[37,"portazo"]],"70":[[1,"latigo_cepa"],[6,"desarrollo"],[11,"atadura"],[15,"somnifero"],[17,"polvo_veneno"],[19,"paralizador"],[24,"acido"],[33,"hoja_afilada"],[42,"portazo"]],"71":[[1,"latigo_cepa"],[1,"somnifero"],[1,"acido"],[33,"hoja_afilada"],[44,"rayo_solar"]],"72":[[1,"picotazo_veneno"],[6,"supersonico"],[12,"constriccion"],[19,"acido"],[25,"rayo_burbuja"],[30,"barrera"],[36,"chirrido"],[43,"hidrobomba"]],"73":[[1,"picotazo_veneno"],[6,"supersonico"],[12,"constriccion"],[19,"acido"],[25,"rayo_burbuja"],[33,"barrera"],[40,"chirrido"],[50,"hidrobomba"]],"74":[[1,"placaje"],[6,"rizo_defensa"],[11,"lanzarrocas"],[16,"bofeton_lodo"],[21,"autodestruccion"],[26,"avalancha"],[31,"terremoto"],[36,"explosion"]],"75":[[1,"placaje"],[6,"rizo_defensa"],[11,"lanzarrocas"],[16,"bofeton_lodo"],[21,"autodestruccion"],[29,"avalancha"],[37,"terremoto"],[45,"explosion"]],"76":[[1,"placaje"],[6,"rizo_defensa"],[11,"lanzarrocas"],[16,"bofeton_lodo"],[21,"autodestruccion"],[29,"avalancha"],[37,"terremoto"],[45,"explosion"]],"77":[[1,"placaje"],[5,"grunido"],[10,"latigo"],[15,"ascuas"],[20,"pisoton"],[25,"rueda_fuego"],[31,"derribo"],[37,"agilidad"],[43,"llamarada"]],"78":[[1,"placaje"],[5,"grunido"],[10,"latigo"],[15,"ascuas"],[20,"pisoton"],[25,"rueda_fuego"],[31,"derribo"],[37,"agilidad"],[40,"ataque_furia"],[48,"llamarada"]],"79":[[1,"placaje"],[6,"grunido"],[13,"pistola_agua"],[18,"confusion"],[24,"golpe_cabeza"],[31,"amnesia"],[39,"psiquico"]],"80":[[1,"placaje"],[6,"grunido"],[13,"pistola_agua"],[18,"confusion"],[24,"golpe_cabeza"],[31,"amnesia"],[37,"refugio"],[44,"psiquico"]],"81":[[1,"placaje"],[6,"impactrueno"],[11,"supersonico"],[16,"bomba_sonica"],[21,"onda_trueno"],[26,"chispa"],[33,"rayo"],[40,"chirrido"],[47,"trueno"]],"82":[[1,"placaje"],[6,"impactrueno"],[11,"supersonico"],[16,"bomba_sonica"],[21,"onda_trueno"],[26,"chispa"],[30,"triataque"],[38,"rayo"],[48,"trueno"]],"83":[[1,"picotazo"],[6,"ataque_arena"],[11,"malicioso"],[16,"ataque_furia"],[21,"ataque_ala"],[26,"cuchillada"],[31,"danza_espada"],[36,"agilidad"]],"84":[[1,"picotazo"],[5,"grunido"],[10,"ataque_furia"],[16,"ataque_rapido"],[22,"furia"],[29,"pico_taladro"],[36,"agilidad"]],"85":[[1,"picotazo"],[5,"grunido"],[10,"ataque_furia"],[16,"ataque_rapido"],[22,"furia"],[31,"triataque"],[38,"pico_taladro"],[45,"agilidad"]],"86":[[1,"golpe_cabeza"],[9,"grunido"],[16,"rayo_aurora"],[21,"descanso"],[28,"derribo"],[35,"rayo_hielo"],[42,"ventisca"]],"87":[[1,"golpe_cabeza"],[9,"grunido"],[16,"rayo_aurora"],[21,"descanso"],[28,"derribo"],[36,"rayo_hielo"],[45,"ventisca"]],"88":[[1,"destructor"],[5,"gas_venenoso"],[10,"fortaleza"],[16,"residuos"],[23,"minimizar"],[31,"chirrido"],[40,"armadura_acida"],[48,"bomba_lodo"]],"89":[[1,"destructor"],[5,"gas_venenoso"],[10,"fortaleza"],[16,"residuos"],[23,"minimizar"],[31,"chirrido"],[42,"armadura_acida"],[52,"bomba_lodo"]],"90":[[1,"placaje"],[9,"refugio"],[17,"supersonico"],[25,"rayo_aurora"],[33,"tenaza"],[41,"rayo_hielo"],[49,"explosion"]],"91":[[1,"refugio"],[1,"supersonico"],[1,"rayo_aurora"],[33,"pin_misil"],[45,"ventisca"]],"92":[[1,"lenguetazo"],[8,"hipnosis"],[13,"rayo_confuso"],[19,"tinieblas"],[26,"pulso_umbrio"],[34,"bola_sombra"]],"93":[[1,"lenguetazo"],[8,"hipnosis"],[13,"rayo_confuso"],[19,"tinieblas"],[28,"pulso_umbrio"],[38,"bola_sombra"]],"94":[[1,"lenguetazo"],[8,"hipnosis"],[13,"rayo_confuso"],[19,"tinieblas"],[28,"pulso_umbrio"],[42,"bola_sombra"]],"95":[[1,"placaje"],[8,"chirrido"],[13,"atadura"],[19,"lanzarrocas"],[25,"furia"],[31,"portazo"],[37,"avalancha"],[43,"terremoto"]],"96":[[1,"destructor"],[1,"hipnosis"],[10,"confusion"],[16,"golpe_cabeza"],[22,"gas_venenoso"],[29,"psicorrayo"],[36,"psiquico"],[43,"premonicion"]],"97":[[1,"destructor"],[1,"hipnosis"],[10,"confusion"],[16,"golpe_cabeza"],[22,"gas_venenoso"],[31,"psicorrayo"],[40,"psiquico"],[49,"premonicion"]],"98":[[1,"burbuja"],[5,"malicioso"],[12,"tenaza"],[19,"fortaleza"],[26,"pisoton"],[33,"guillotina"],[40,"martillazo"]],"99":[[1,"burbuja"],[5,"malicioso"],[12,"tenaza"],[19,"fortaleza"],[26,"pisoton"],[36,"guillotina"],[44,"martillazo"]],"100":[[1,"placaje"],[9,"chirrido"],[17,"bomba_sonica"],[22,"autodestruccion"],[29,"rayo"],[36,"pantalla_luz"],[43,"explosion"]],"101":[[1,"placaje"],[9,"chirrido"],[17,"bomba_sonica"],[22,"autodestruccion"],[29,"rayo"],[39,"pantalla_luz"],[48,"explosion"]],"102":[[1,"pedrada"],[7,"hipnosis"],[13,"reflejo"],[19,"drenadoras"],[25,"paralizador"],[31,"polvo_veneno"],[37,"somnifero"],[43,"rayo_solar"]],"103":[[1,"pedrada"],[1,"hipnosis"],[1,"confusion"],[28,"pisoton"],[40,"bomba_huevo"],[48,"rayo_solar"]],"104":[[1,"grunido"],[5,"latigo"],[9,"hueso_palo"],[13,"golpe_cabeza"],[17,"malicioso"],[21,"foco_energia"],[25,"huesomerang"],[33,"terremoto"]],"105":[[1,"grunido"],[5,"latigo"],[9,"hueso_palo"],[13,"golpe_cabeza"],[17,"malicioso"],[21,"foco_energia"],[25,"huesomerang"],[37,"terremoto"]],"106":[[1,"doble_patada"],[11,"patada_giro"],[16,"patada_salto"],[21,"foco_energia"],[26,"pat_salto_alta"],[33,"megapatada"]],"107":[[1,"puno_cometa"],[11,"agilidad"],[16,"puno_fuego"],[21,"puno_hielo"],[26,"puno_trueno"],[33,"megapuno"]],"108":[[1,"lenguetazo"],[7,"supersonico"],[13,"rizo_defensa"],[19,"pisoton"],[25,"constriccion"],[31,"portazo"],[37,"chirrido"]],"109":[[1,"placaje"],[5,"gas_venenoso"],[12,"polucion"],[19,"pantalla_humo"],[25,"residuos"],[32,"autodestruccion"],[39,"bomba_lodo"],[45,"explosion"]],"110":[[1,"placaje"],[5,"gas_venenoso"],[12,"polucion"],[19,"pantalla_humo"],[25,"residuos"],[32,"autodestruccion"],[42,"bomba_lodo"],[50,"explosion"]],"111":[[1,"cornada"],[10,"latigo"],[15,"pisoton"],[21,"ataque_furia"],[27,"lanzarrocas"],[34,"terremoto"],[42,"perforador"],[50,"derribo"]],"112":[[1,"cornada"],[10,"latigo"],[15,"pisoton"],[21,"ataque_furia"],[27,"lanzarrocas"],[34,"terremoto"],[44,"perforador"],[54,"megapatada"]],"113":[[1,"destructor"],[5,"grunido"],[9,"latigo"],[13,"amortiguador"],[17,"doble_bofeton"],[23,"minimizar"],[29,"canto"],[35,"bomba_huevo"],[42,"doble_filo"]],"114":[[1,"constriccion"],[10,"absorber"],[16,"polvo_veneno"],[20,"latigo_cepa"],[25,"atadura"],[30,"megaagotar"],[36,"somnifero"],[42,"portazo"]],"115":[[1,"puno_cometa"],[7,"malicioso"],[13,"mordisco"],[19,"latigo"],[25,"megapuno"],[31,"furia"],[37,"puno_mareo"],[43,"hiperrayo"]],"116":[[1,"burbuja"],[8,"pantalla_humo"],[15,"malicioso"],[22,"pistola_agua"],[29,"rayo_burbuja"],[36,"agilidad"],[43,"hidrobomba"]],"117":[[1,"burbuja"],[8,"pantalla_humo"],[15,"malicioso"],[22,"pistola_agua"],[29,"rayo_burbuja"],[38,"agilidad"],[48,"hidrobomba"]],"118":[[1,"picotazo"],[1,"latigo"],[10,"supersonico"],[15,"cornada"],[24,"ataque_furia"],[30,"cascada"],[38,"perforador"],[45,"agilidad"]],"119":[[1,"picotazo"],[1,"latigo"],[10,"supersonico"],[15,"cornada"],[24,"ataque_furia"],[30,"cascada"],[40,"perforador"],[50,"agilidad"]],"120":[[1,"placaje"],[6,"fortaleza"],[11,"pistola_agua"],[17,"giro_rapido"],[23,"recuperacion"],[29,"rayo_burbuja"],[35,"pantalla_luz"],[42,"hidrobomba"]],"121":[[1,"placaje"],[1,"pistola_agua"],[1,"giro_rapido"],[29,"psicorrayo"],[38,"psiquico"],[45,"hidrobomba"]],"122":[[1,"confusion"],[6,"barrera"],[13,"doble_bofeton"],[20,"pantalla_luz"],[25,"reflejo"],[31,"psicorrayo"],[38,"psiquico"]],"123":[[1,"ataque_rapido"],[6,"malicioso"],[12,"foco_energia"],[18,"ataque_ala"],[24,"cuchillada"],[30,"doble_equipo"],[36,"tijera_x"],[42,"danza_espada"]],"124":[[1,"destructor"],[9,"lenguetazo"],[15,"dulce_beso"],[21,"puno_hielo"],[28,"golpe_cuerpo"],[35,"psiquico"],[42,"ventisca"]],"125":[[1,"ataque_rapido"],[9,"malicioso"],[17,"impactrueno"],[25,"puno_trueno"],[33,"pantalla_luz"],[41,"rayo"],[49,"trueno"]],"126":[[1,"ascuas"],[7,"malicioso"],[13,"pantalla_humo"],[19,"puno_fuego"],[25,"rayo_confuso"],[33,"lanzallamas"],[41,"llamarada"]],"127":[[1,"atadura"],[7,"foco_energia"],[13,"mov_sismico"],[19,"cuchillada"],[25,"tijera_x"],[31,"sumision"],[38,"guillotina"]],"128":[[1,"placaje"],[8,"latigo"],[15,"cornada"],[22,"pisoton"],[29,"furia"],[36,"derribo"],[43,"hiperrayo"]],"129":[[1,"salpicadura"],[15,"placaje"],[30,"derribo"]],"130":[[1,"mordisco"],[20,"furia_dragon"],[25,"malicioso"],[30,"cascada"],[35,"triturar"],[40,"hidrobomba"],[45,"hiperrayo"]],"131":[[1,"pistola_agua"],[1,"grunido"],[1,"canto"],[15,"neblina"],[21,"golpe_cuerpo"],[28,"rayo_confuso"],[35,"rayo_hielo"],[42,"hidrobomba"]],"132":[[1,"transformacion"]],"133":[[1,"placaje"],[1,"latigo"],[8,"ataque_arena"],[14,"grunido"],[18,"ataque_rapido"],[24,"mordisco"],[30,"foco_energia"],[36,"derribo"]],"134":[[1,"placaje"],[8,"ataque_arena"],[16,"pistola_agua"],[23,"ataque_rapido"],[30,"mordisco"],[36,"rayo_aurora"],[42,"armadura_acida"],[47,"hidrobomba"]],"135":[[1,"placaje"],[8,"ataque_arena"],[16,"impactrueno"],[23,"ataque_rapido"],[30,"doble_patada"],[36,"pin_misil"],[42,"onda_trueno"],[47,"trueno"]],"136":[[1,"placaje"],[8,"ataque_arena"],[16,"ascuas"],[23,"ataque_rapido"],[30,"mordisco"],[36,"giro_fuego"],[42,"lanzallamas"],[47,"llamarada"]],"137":[[1,"placaje"],[1,"conversion"],[12,"psicorrayo"],[20,"recuperacion"],[28,"agilidad"],[35,"triataque"],[42,"hiperrayo"]],"138":[[1,"constriccion"],[1,"refugio"],[13,"pistola_agua"],[19,"malicioso"],[25,"lanzarrocas"],[31,"poder_pasado"],[38,"hidrobomba"]],"139":[[1,"constriccion"],[1,"refugio"],[13,"pistola_agua"],[19,"malicioso"],[25,"lanzarrocas"],[31,"poder_pasado"],[42,"hidrobomba"]],"140":[[1,"aranazo"],[1,"fortaleza"],[13,"absorber"],[19,"malicioso"],[25,"lanzarrocas"],[31,"cuchillada"],[38,"poder_pasado"]],"141":[[1,"aranazo"],[1,"fortaleza"],[13,"absorber"],[19,"malicioso"],[25,"lanzarrocas"],[31,"cuchillada"],[42,"poder_pasado"]],"142":[[1,"ataque_ala"],[8,"agilidad"],[15,"mordisco"],[22,"supersonico"],[29,"poder_pasado"],[36,"triturar"],[43,"derribo"],[50,"hiperrayo"]],"143":[[1,"golpe_cabeza"],[1,"amnesia"],[1,"descanso"],[19,"golpe_cuerpo"],[28,"pisoton"],[36,"doble_filo"],[45,"hiperrayo"]],"144":[[1,"tornado"],[1,"neblina"],[15,"rayo_hielo"],[25,"agilidad"],[35,"ala_acero"],[45,"ventisca"],[55,"ataque_aereo"]],"145":[[1,"picotazo"],[1,"impactrueno"],[15,"onda_trueno"],[25,"agilidad"],[35,"pico_taladro"],[45,"rayo"],[55,"trueno"]],"146":[[1,"picotazo"],[1,"ascuas"],[15,"giro_fuego"],[25,"agilidad"],[35,"ataque_ala"],[45,"lanzallamas"],[55,"llamarada"]],"147":[[1,"constriccion"],[1,"malicioso"],[8,"onda_trueno"],[15,"furia_dragon"],[22,"atadura"],[29,"agilidad"],[36,"garra_dragon"],[45,"hiperrayo"]],"148":[[1,"constriccion"],[1,"malicioso"],[8,"onda_trueno"],[15,"furia_dragon"],[22,"atadura"],[32,"agilidad"],[40,"garra_dragon"],[50,"hiperrayo"]],"149":[[1,"constriccion"],[1,"onda_trueno"],[15,"furia_dragon"],[22,"atadura"],[32,"agilidad"],[40,"garra_dragon"],[55,"ala_acero"],[60,"enfado"],[65,"hiperrayo"]],"150":[[1,"confusion"],[1,"barrera"],[15,"psicorrayo"],[25,"recuperacion"],[35,"amnesia"],[45,"psiquico"],[55,"premonicion"]],"151":[[1,"destructor"],[10,"transformacion"],[20,"megapuno"],[30,"metronomo"],[40,"psiquico"],[50,"fuerza_lunar"]]};
 
-    function createPartyMember(pokeId, equippedItem = null) {
+    function getLearnsetForPokemon(poke) {
+      if (poke && GEN1_LEARNSETS[poke.id]) {
+        return GEN1_LEARNSETS[poke.id].map(([lv, key]) => {
+          const m = MOVE_DB[key] || ["Placaje", 18, "Normal"];
+          return { lv, name: m[0], power: m[1], type: m[2] };
+        });
+      }
+      const t = (poke && poke.types && poke.types[0]) || "Default";
+      return TYPE_MOVES[t] || TYPE_MOVES.Default;
+    }
+
+    const MAX_POKEMON_MOVES = 4;
+
+    function enforceMaxMoves(member) {
+      if (!member || !Array.isArray(member.moves)) return member;
+      if (!Array.isArray(member.forgottenMoves)) member.forgottenMoves = [];
+      while (member.moves.length > MAX_POKEMON_MOVES) {
+        const extra = member.moves.shift();
+        if (extra && !member.forgottenMoves.some(f => f.name === extra.name)) {
+          member.forgottenMoves.push(extra);
+        }
+      }
+      return member;
+    }
+
+    function createPartyMember(pokeId, equippedItem = null, level = 5) {
       const poke = GEN1_DEX.find(p => p.id === pokeId);
       const learnset = getLearnsetForPokemon(poke);
-      return { id: pokeId, level: 5, exp: 0, nextExp: 50, moves: learnset.slice(0, 2).map(m => ({ ...m })), forgottenMoves: [], item: equippedItem };
+      const learned = learnset.filter(m => m.lv <= level);
+      const initialMoves = (learned.length ? learned.slice(-MAX_POKEMON_MOVES) : learnset.slice(0, 2)).slice(0, MAX_POKEMON_MOVES).map(m => ({ ...m }));
+      return enforceMaxMoves({ id: pokeId, level, exp: 0, nextExp: 50, moves: initialMoves, forgottenMoves: [], item: equippedItem });
     }
 
     const CHARACTERS = [
@@ -2696,13 +2724,28 @@
       legendary: [{ name:"Esfera Mewtwo",atk:28,def:22,hp:45 },{ name:"Pluma Fénix",atk:32,def:18,hp:40 },{ name:"Orbe Kanto",atk:26,def:24,hp:45 }]
     };
 
-    function rollSingleLootItem(forcedRarity = null) {
+    function getLootRatesForLevel(level = 5) {
+      const lv = Math.max(1, Number(level) || 5);
+      if (lv >= 50) return { legendary: 2.50, epic: 37.50, rare: 45.00, common: 15.00 };
+      if (lv >= 40) return { legendary: 1.20, epic: 30.80, rare: 46.00, common: 22.00 };
+      if (lv >= 34) return { legendary: 0.60, epic: 22.40, rare: 47.00, common: 30.00 };
+      if (lv >= 28) return { legendary: 0.25, epic: 14.75, rare: 48.00, common: 37.00 };
+      if (lv >= 20) return { legendary: 0.00, epic: 0.00,  rare: 42.00, common: 58.00 };
+      if (lv >= 15) return { legendary: 0.00, epic: 0.00,  rare: 25.00, common: 75.00 };
+      return { legendary: 0.00, epic: 0.00, rare: 12.00, common: 88.00 };
+    }
+
+    function rollSingleLootItem(forcedRarity = null, level = null) {
       let rarity = forcedRarity;
       if (!rarity) {
+        const activeLv = Number.isFinite(Number(level))
+          ? Number(level)
+          : ((typeof getActivePartyMember === "function" && getActivePartyMember()?.level) || 5);
+        const rates = getLootRatesForLevel(activeLv);
         const r = Math.random() * 100;
-        if (r < 3.2) rarity = "legendary";
-        else if (r < 16.0) rarity = "epic";
-        else if (r < 44.0) rarity = "rare";
+        if (r < rates.legendary) rarity = "legendary";
+        else if (r < rates.legendary + rates.epic) rarity = "epic";
+        else if (r < rates.legendary + rates.epic + rates.rare) rarity = "rare";
         else rarity = "common";
       }
       const pool = ITEM_TEMPLATES[rarity];
@@ -6512,14 +6555,16 @@
       member.exp += amount;
       const poke = GEN1_DEX.find(p => p.id === member.id);
       const learnset = getLearnsetForPokemon(poke);
+      enforceMaxMoves(member);
       while (member.exp >= member.nextExp) {
         member.exp -= member.nextExp; member.level += 1;
         member.nextExp = Math.round(member.nextExp * 1.25);
         learnset.forEach(m => {
           const has = member.moves.some(x => x.name === m.name);
           const forg = member.forgottenMoves.some(x => x.name === m.name);
-          if (member.level >= m.lv && !has && !forg) {
-            if (member.moves.length < 4) member.moves.push({ ...m });
+          const queued = pendingLearnQueue.some(q => q.member === member && q.move.name === m.name);
+          if (member.level >= m.lv && !has && !forg && !queued) {
+            if (member.moves.length < MAX_POKEMON_MOVES) member.moves.push({ ...m });
             else pendingLearnQueue.push({ member, move: { ...m }, pokeName: poke.name });
           }
         });
@@ -6567,7 +6612,8 @@
         state.distortionCaptures = 0; state.worldWave += 1; state.zoneId = "pallet";
       } else if (zone.isDistortion) { state.distortionCaptures += 1; }
 
-      const bonusDrops = equippedLoot ? [equippedLoot] : [rollSingleLootItem("common")];
+      const dropLv = Math.max((enemy && enemy.level) || 1, (getActivePartyMember() && getActivePartyMember().level) || 5);
+      const bonusDrops = equippedLoot ? [equippedLoot] : [rollSingleLootItem(null, dropLv)];
       if (!equippedLoot) state.items.unshift(bonusDrops[0]);
 
       activeBattle = null; saveState(); renderBattleUI();
@@ -6603,7 +6649,8 @@
     function onEnemyDefeated() {
       const { enemy, isBoss } = activeBattle;
       playTone(520, 0.12, "triangle");
-      const drops = [rollSingleLootItem(), rollSingleLootItem(), rollSingleLootItem(), rollSingleLootItem()];
+      const dropLv = Math.max((enemy && enemy.level) || 1, (getActivePartyMember() && getActivePartyMember().level) || 5);
+      const drops = [rollSingleLootItem(null, dropLv), rollSingleLootItem(null, dropLv), rollSingleLootItem(null, dropLv), rollSingleLootItem(null, dropLv)];
       state.items.unshift(...drops);
 
       const expGain = isBoss ? 100 : 35;
@@ -7062,6 +7109,10 @@
             <div class="text-xs font-bold text-pink-300 mb-1.5">Recordador (1 Escama Corazón · Tienes ${state.heartScales})</div>
             <div id="forgottenBox" class="space-y-1.5"></div>
           </div>
+          <div class="border-t border-slate-800 pt-2">
+            <div class="text-xs font-bold text-cyan-300 mb-1.5">Aprendizaje por Nivel (${poke.name})</div>
+            <div id="learnsetBox" class="space-y-1 max-h-52 overflow-y-auto pr-1"></div>
+          </div>
         </div>`;
         const cmBox = content.querySelector("#curMovesBox");
         m.moves.forEach(mv => { cmBox.innerHTML += `<div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="font-bold text-white">${mv.name}</span><span class="text-amber-300">${mv.type} · POD ${mv.power}</span></div>`; });
@@ -7080,6 +7131,20 @@
               saveState(); renderAllUI(); showToast(`¡Recuperaste ${fm.name}!`);
             });
             fgBox.appendChild(row);
+          });
+        }
+        const lsBox = content.querySelector("#learnsetBox");
+        if (lsBox) {
+          const fullLearnset = getLearnsetForPokemon(poke);
+          fullLearnset.forEach(lm => {
+            const isKnown = m.moves.some(x => x.name === lm.name);
+            const isForg = m.forgottenMoves.some(x => x.name === lm.name);
+            const badge = isKnown
+              ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Activo</span>`
+              : isForg
+                ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/30">Olvidado</span>`
+                : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Nv. ${lm.lv}</span>`;
+            lsBox.innerHTML += `<div class="px-2 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800/80 flex items-center justify-between text-[11px]"><div><span class="font-bold text-slate-200">${lm.name}</span> <span class="text-slate-400">(${lm.type} · POD ${lm.power})</span></div>${badge}</div>`;
           });
         }
       } else if (state.rightTab === "legendaries") {
@@ -10971,7 +11036,8 @@
         const old = state.party[idx];
         const evolved = createPartyMember(targetDex.id, old.equippedItem);
         evolved.level = old.level; evolved.exp = old.exp; evolved.expNext = old.expNext;
-        evolved.moves = old.moves && old.moves.length ? old.moves : evolved.moves;
+        evolved.moves = old.moves && old.moves.length ? old.moves.slice(0, MAX_POKEMON_MOVES) : evolved.moves;
+        enforceMaxMoves(evolved);
         evolved.hp = evolved.maxHp;
         state.party[idx] = evolved;
         state.capturedCounts[targetDex.id] = (state.capturedCounts[targetDex.id] || 0) + 1;
@@ -12761,7 +12827,7 @@
     </div>
   </div>
 
-  <script src="./engine/pmdcollab_loader.js?v=v125"></script>
+  <script src="./engine/pmdcollab_loader.js?v=v126"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -13119,7 +13185,7 @@
     })();
 
   </script>
-  <script src="./engine/multi_sprite_gba.js?v=v125"></script>
+  <script src="./engine/multi_sprite_gba.js?v=v126"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -13312,7 +13378,7 @@
     })();
 
   </script>
-  <script src="./engine/nano_banana_anim.js?v=v125"></script>
+  <script src="./engine/nano_banana_anim.js?v=v126"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -13778,7 +13844,7 @@
       }
     };
 
-    window.__PG1_ASSET_VER__ = "v125";
+    window.__PG1_ASSET_VER__ = "v126";
     window._preloadWorldAssets = function(onProgress) {
       if (window.__pg1WorldAssetsPromise) return window.__pg1WorldAssetsPromise;
       const base = window.__PG1_DATA_BASE__ || "./";
@@ -13817,10 +13883,10 @@
       return window.__pg1WorldAssetsPromise;
     };
   </script>
-  <script src="./engine/collision_pipeline.js?v=v125"></script>
-  <script src="./engine/building_perspectives.js?v=v125"></script>
-  <script src="./engine/pg1_idle_patch.js?v=v125"></script>
-  <script src="./engine/world_25d_engine.js?v=v125"></script>
+  <script src="./engine/collision_pipeline.js?v=v126"></script>
+  <script src="./engine/building_perspectives.js?v=v126"></script>
+  <script src="./engine/pg1_idle_patch.js?v=v126"></script>
+  <script src="./engine/world_25d_engine.js?v=v126"></script>
 
   <!-- Debug Menu Modal (Constantes en vivo + Telemetría + Teletransporte) -->
   <div id="debugMenuModal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
@@ -13948,7 +14014,7 @@
       });
     })();
   </script>
-  <script src="engine/Cloud_Save_Supabase.js?v=v125"></script>
+  <script src="engine/Cloud_Save_Supabase.js?v=v126"></script>
   <script>
     if (window.PG1CloudSave) {
       PG1CloudSave.init({
