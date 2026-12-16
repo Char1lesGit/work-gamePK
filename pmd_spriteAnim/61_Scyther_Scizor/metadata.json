@@ -10,8 +10,8 @@
       "name": "Scyther",
       "gender": "neutral",
       "sheet_size": [
-        476,
-        734
+        1294,
+        256
       ],
       "total_frames": 89,
       "detected_texts": [
@@ -28,65 +28,65 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 34,
           "cell_h": 33,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 188,
+          "x": 4,
+          "y": 43,
           "cell_w": 35,
           "cell_h": 33,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 329,
+          "x": 4,
+          "y": 82,
           "cell_w": 54,
           "cell_h": 44,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 23,
+          "rows": 1,
           "count": 23
         },
         "special_attack": {
           "raw_labels": [
-            "Special Attack"
+            "Special Atlack"
           ],
-          "x": 8,
-          "y": 503,
+          "x": 4,
+          "y": 132,
           "cell_w": 36,
           "cell_h": 36,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 613,
+          "x": 4,
+          "y": 174,
           "cell_w": 34,
-          "cell_h": 29,
-          "gap": 4,
+          "cell_h": 32,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -95,19 +95,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 676,
+          "x": 4,
+          "y": 212,
           "cell_w": 36,
           "cell_h": 36,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
@@ -157,8 +156,8 @@
       "name": "Scizor",
       "gender": "neutral",
       "sheet_size": [
-        372,
-        962
+        1091,
+        297
       ],
       "total_frames": 107,
       "detected_texts": [
@@ -171,67 +170,67 @@
         "Other"
       ],
       "categories": {
-        "idle": {
+        "movement": {
           "raw_labels": [
-            "Idle"
+            "movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 35,
           "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
-        "movement": {
+        "movement_2": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 190,
+          "x": 4,
+          "y": 44,
           "cell_w": 33,
           "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 4,
+          "gap": 2,
+          "cols": 31,
+          "rows": 1,
           "count": 31
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 376,
+          "x": 4,
+          "y": 85,
           "cell_w": 37,
           "cell_h": 39,
-          "gap": 4,
-          "cols": 8,
-          "rows": 4,
+          "gap": 2,
+          "cols": 25,
+          "rows": 1,
           "count": 25
         },
         "special_attack": {
           "raw_labels": [
-            "Special Attack"
+            "Special Atlack"
           ],
-          "x": 8,
-          "y": 578,
+          "x": 4,
+          "y": 130,
           "cell_w": 35,
           "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 722,
+          "x": 4,
+          "y": 170,
           "cell_w": 34,
-          "cell_h": 31,
-          "gap": 4,
+          "cell_h": 34,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -240,72 +239,27 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 787,
+          "x": 4,
+          "y": 210,
           "cell_w": 41,
           "cell_h": 42,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 9,
+          "rows": 1,
           "count": 9
         },
-        "other": {
+        "other_6": {
           "raw_labels": [
             "Other"
           ],
-          "x": 8,
-          "y": 909,
+          "x": 4,
+          "y": 258,
           "cell_w": 32,
           "cell_h": 31,
-          "gap": 4,
+          "gap": 2,
           "cols": 1,
           "rows": 1,
           "count": 1
-        }
-      },
-      "dirs": {
-        "c": "movement",
-        "d": {
-          "S": [
-            0,
-            3,
-            0
-          ],
-          "N": [
-            3,
-            4,
-            0
-          ],
-          "W": [
-            7,
-            4,
-            0
-          ],
-          "E": [
-            11,
-            4,
-            0
-          ],
-          "SW": [
-            15,
-            4,
-            0
-          ],
-          "SE": [
-            19,
-            4,
-            0
-          ],
-          "NW": [
-            23,
-            4,
-            0
-          ],
-          "NE": [
-            27,
-            3,
-            0
-          ]
         }
       }
     }

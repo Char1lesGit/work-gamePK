@@ -10,8 +10,8 @@
       "name": "Porygon",
       "gender": "neutral",
       "sheet_size": [
-        284,
-        627
+        774,
+        205
       ],
       "total_frames": 81,
       "detected_texts": [
@@ -27,13 +27,13 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 29,
           "cell_h": 25,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
@@ -42,50 +42,50 @@
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 143,
+          "x": 4,
+          "y": 35,
           "cell_w": 30,
           "cell_h": 25,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 260,
+          "x": 4,
+          "y": 66,
           "cell_w": 30,
           "cell_h": 28,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 17,
+          "rows": 1,
           "count": 17
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 386,
+          "x": 4,
+          "y": 100,
           "cell_w": 30,
           "cell_h": 31,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 22,
+          "rows": 1,
           "count": 22
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 521,
+          "x": 4,
+          "y": 137,
           "cell_w": 24,
-          "cell_h": 22,
-          "gap": 4,
+          "cell_h": 25,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -94,19 +94,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 577,
+          "x": 4,
+          "y": 168,
           "cell_w": 29,
-          "cell_h": 28,
-          "gap": 4,
+          "cell_h": 29,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
@@ -156,8 +155,8 @@
       "name": "Porygon2",
       "gender": "neutral",
       "sheet_size": [
-        372,
-        657
+        856,
+        211
       ],
       "total_frames": 90,
       "detected_texts": [
@@ -171,13 +170,13 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 31,
-          "cell_h": 25,
-          "gap": 4,
+          "cell_h": 26,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
@@ -186,50 +185,50 @@
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 143,
+          "x": 4,
+          "y": 36,
           "cell_w": 32,
-          "cell_h": 25,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "cell_h": 26,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 260,
+          "x": 4,
+          "y": 68,
           "cell_w": 32,
           "cell_h": 25,
-          "gap": 4,
-          "cols": 8,
-          "rows": 4,
+          "gap": 2,
+          "cols": 25,
+          "rows": 1,
           "count": 25
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 406,
+          "x": 4,
+          "y": 99,
           "cell_w": 33,
           "cell_h": 32,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 23,
+          "rows": 1,
           "count": 23
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 544,
+          "x": 4,
+          "y": 137,
           "cell_w": 25,
-          "cell_h": 22,
-          "gap": 4,
+          "cell_h": 24,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -238,19 +237,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 600,
+          "x": 4,
+          "y": 167,
           "cell_w": 41,
-          "cell_h": 35,
-          "gap": 4,
+          "cell_h": 36,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
@@ -300,8 +298,8 @@
       "name": "Porygon-Z",
       "gender": "neutral",
       "sheet_size": [
-        260,
-        712
+        762,
+        188
       ],
       "total_frames": 95,
       "detected_texts": [
@@ -315,52 +313,52 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 25,
           "cell_h": 32,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
-        "movement": {
+        "attack": {
           "raw_labels": [
-            "Attack Movement"
+            "Attack {/ Movement"
           ],
-          "x": 8,
-          "y": 222,
+          "x": 4,
+          "y": 42,
           "cell_w": 25,
           "cell_h": 32,
-          "gap": 4,
-          "cols": 8,
-          "rows": 4,
+          "gap": 2,
+          "cols": 28,
+          "rows": 1,
           "count": 28
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 396,
+          "x": 4,
+          "y": 80,
           "cell_w": 21,
           "cell_h": 32,
-          "gap": 4,
-          "cols": 8,
-          "rows": 4,
+          "gap": 2,
+          "cols": 32,
+          "rows": 1,
           "count": 32
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 570,
+          "x": 4,
+          "y": 118,
           "cell_w": 21,
-          "cell_h": 22,
-          "gap": 4,
+          "cell_h": 26,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -369,59 +367,14 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 626,
+          "x": 4,
+          "y": 150,
           "cell_w": 25,
           "cell_h": 30,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 9,
+          "rows": 1,
           "count": 9
-        }
-      },
-      "dirs": {
-        "c": "movement",
-        "d": {
-          "S": [
-            0,
-            3,
-            0
-          ],
-          "N": [
-            3,
-            5,
-            0
-          ],
-          "W": [
-            8,
-            3,
-            0
-          ],
-          "E": [
-            11,
-            3,
-            0
-          ],
-          "SW": [
-            14,
-            4,
-            0
-          ],
-          "SE": [
-            18,
-            3,
-            0
-          ],
-          "NW": [
-            21,
-            4,
-            0
-          ],
-          "NE": [
-            25,
-            3,
-            0
-          ]
         }
       }
     }

@@ -10,8 +10,8 @@
       "name": "Tauros",
       "gender": "neutral",
       "sheet_size": [
-        324,
-        598
+        546,
+        246
       ],
       "total_frames": 52,
       "detected_texts": [
@@ -28,52 +28,52 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 32,
           "cell_h": 36,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 194,
+          "x": 4,
+          "y": 46,
           "cell_w": 34,
           "cell_h": 36,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
-        },
-        "attack": {
-          "raw_labels": [
-            "Attack"
-          ],
-          "x": 8,
-          "y": 304,
-          "cell_w": 35,
-          "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 13
         },
         "special_attack": {
           "raw_labels": [
-            "Special Attack"
+            "Altack"
           ],
-          "x": 8,
-          "y": 412,
+          "x": 4,
+          "y": 88,
+          "cell_w": 35,
+          "cell_h": 35,
+          "gap": 2,
+          "cols": 13,
+          "rows": 1,
+          "count": 13
+        },
+        "special_attack_2": {
+          "raw_labels": [
+            "Special Atlack"
+          ],
+          "x": 4,
+          "y": 129,
           "cell_w": 36,
           "cell_h": 35,
-          "gap": 4,
+          "gap": 2,
           "cols": 7,
           "rows": 1,
           "count": 7
@@ -82,11 +82,11 @@
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 481,
+          "x": 4,
+          "y": 170,
           "cell_w": 33,
-          "cell_h": 25,
-          "gap": 4,
+          "cell_h": 26,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -95,19 +95,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 540,
+          "x": 4,
+          "y": 202,
           "cell_w": 35,
           "cell_h": 36,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,

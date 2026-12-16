@@ -10,10 +10,10 @@
       "name": "Zapdos",
       "gender": "neutral",
       "sheet_size": [
-        580,
-        738
+        861,
+        295
       ],
-      "total_frames": 53,
+      "total_frames": 54,
       "detected_texts": [
         "Idle/",
         "Attack",
@@ -28,52 +28,52 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle/ Movement"
+            "Idle {Movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 49,
           "cell_h": 51,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 224,
+          "x": 4,
+          "y": 61,
           "cell_w": 55,
           "cell_h": 54,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 370,
+          "x": 4,
+          "y": 121,
           "cell_w": 67,
           "cell_h": 65,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 538,
+          "x": 4,
+          "y": 192,
           "cell_w": 51,
-          "cell_h": 36,
-          "gap": 4,
+          "cell_h": 37,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -82,19 +82,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 608,
+          "x": 4,
+          "y": 235,
           "cell_w": 51,
           "cell_h": 52,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 10
+          "gap": 2,
+          "cols": 11,
+          "rows": 1,
+          "count": 11
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,

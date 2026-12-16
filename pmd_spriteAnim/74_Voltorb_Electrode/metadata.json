@@ -10,8 +10,8 @@
       "name": "Voltorb",
       "gender": "neutral",
       "sheet_size": [
-        332,
-        411
+        462,
+        125
       ],
       "total_frames": 46,
       "detected_texts": [
@@ -24,41 +24,41 @@
         "Next"
       ],
       "categories": {
-        "idle": {
+        "movement": {
           "raw_labels": [
-            "Idle/ Attack Special Attack"
+            "Idle / Attack / Special Attack"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 20,
           "cell_h": 20,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
-        "movement": {
+        "movement_2": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 162,
+          "x": 4,
+          "y": 30,
           "cell_w": 20,
           "cell_h": 20,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 17,
+          "rows": 1,
           "count": 17
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 264,
+          "x": 4,
+          "y": 56,
           "cell_w": 20,
-          "cell_h": 17,
-          "gap": 4,
+          "cell_h": 20,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -67,59 +67,14 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 315,
+          "x": 4,
+          "y": 82,
           "cell_w": 36,
           "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 12,
+          "rows": 1,
           "count": 12
-        }
-      },
-      "dirs": {
-        "c": "movement",
-        "d": {
-          "S": [
-            0,
-            3,
-            0
-          ],
-          "N": [
-            3,
-            2,
-            0
-          ],
-          "W": [
-            5,
-            2,
-            0
-          ],
-          "E": [
-            7,
-            2,
-            0
-          ],
-          "SW": [
-            9,
-            2,
-            0
-          ],
-          "SE": [
-            11,
-            2,
-            0
-          ],
-          "NW": [
-            13,
-            2,
-            0
-          ],
-          "NE": [
-            15,
-            2,
-            0
-          ]
         }
       }
     },
@@ -129,8 +84,8 @@
       "name": "Electrode",
       "gender": "neutral",
       "sheet_size": [
-        260,
-        361
+        606,
+        135
       ],
       "total_frames": 39,
       "detected_texts": [
@@ -146,26 +101,26 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle/ Movement Attack"
+            "Idle { Movement ; Attack"
           ],
-          "x": 8,
-          "y": 83,
+          "x": 4,
+          "y": 4,
           "cell_w": 23,
           "cell_h": 23,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 194,
+          "x": 4,
+          "y": 33,
           "cell_w": 23,
           "cell_h": 23,
-          "gap": 4,
+          "gap": 2,
           "cols": 8,
           "rows": 1,
           "count": 8
@@ -174,11 +129,11 @@
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 251,
+          "x": 4,
+          "y": 62,
           "cell_w": 23,
-          "cell_h": 19,
-          "gap": 4,
+          "cell_h": 23,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -187,19 +142,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 304,
+          "x": 4,
+          "y": 91,
           "cell_w": 36,
-          "cell_h": 35,
-          "gap": 4,
+          "cell_h": 36,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
