@@ -11,7 +11,7 @@
       "gender": "neutral",
       "sheet_size": [
         292,
-        589
+        616
       ],
       "total_frames": 77,
       "detected_texts": [
@@ -33,12 +33,12 @@
           ],
           "x": 8,
           "y": 83,
-          "cell_w": 25,
-          "cell_h": 28,
+          "cell_w": 26,
+          "cell_h": 29,
           "gap": 4,
-          "cols": 4,
-          "rows": 1,
-          "count": 4
+          "cols": 8,
+          "rows": 3,
+          "count": 19
         },
         "attack": {
           "raw_labels": [
@@ -46,7 +46,7 @@
             "Attack 2"
           ],
           "x": 8,
-          "y": 145,
+          "y": 212,
           "cell_w": 31,
           "cell_h": 29,
           "gap": 4,
@@ -59,7 +59,7 @@
             "Special Attack"
           ],
           "x": 8,
-          "y": 307,
+          "y": 374,
           "cell_w": 28,
           "cell_h": 29,
           "gap": 4,
@@ -72,52 +72,42 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 436,
-          "cell_w": 24,
-          "cell_h": 27,
+          "y": 503,
+          "cell_w": 22,
+          "cell_h": 24,
           "gap": 4,
-          "cols": 8,
+          "cols": 2,
           "rows": 1,
-          "count": 8
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 497,
+          "y": 561,
           "cell_w": 30,
           "cell_h": 33,
           "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 14
+          "cols": 5,
+          "rows": 1,
+          "count": 5
         }
       },
       "dirs": {
         "c": "movement",
         "d": {
           "S": [
-            0,
+            2,
             1,
             0
           ],
           "N": [
-            0,
+            3,
             1,
             0
           ],
           "W": [
-            0,
-            1,
-            0
-          ],
-          "SW": [
-            0,
-            1,
-            0
-          ],
-          "NW": [
             0,
             1,
             0
@@ -127,13 +117,23 @@
             1,
             1
           ],
+          "SW": [
+            1,
+            1,
+            0
+          ],
           "SE": [
-            0,
+            1,
             1,
             1
           ],
+          "NW": [
+            3,
+            1,
+            0
+          ],
           "NE": [
-            0,
+            3,
             1,
             1
           ]

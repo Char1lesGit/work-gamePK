@@ -11,7 +11,7 @@
       "gender": "neutral",
       "sheet_size": [
         332,
-        390
+        411
       ],
       "total_frames": 46,
       "detected_texts": [
@@ -24,9 +24,9 @@
         "Next"
       ],
       "categories": {
-        "movement": {
+        "idle": {
           "raw_labels": [
-            "Movement"
+            "Idle/ Attack Special Attack"
           ],
           "x": 8,
           "y": 84,
@@ -34,47 +34,47 @@
           "cell_h": 20,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 17
+          "rows": 2,
+          "count": 15
         },
-        "special_attack": {
+        "movement": {
           "raw_labels": [
-            "Idle/ Attack Special Attack"
+            "Movement"
           ],
           "x": 8,
-          "y": 186,
+          "y": 162,
           "cell_w": 20,
           "cell_h": 20,
           "gap": 4,
-          "cols": 7,
-          "rows": 1,
-          "count": 7
+          "cols": 8,
+          "rows": 3,
+          "count": 17
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
           "x": 8,
-          "y": 240,
+          "y": 264,
           "cell_w": 20,
-          "cell_h": 20,
+          "cell_h": 17,
           "gap": 4,
-          "cols": 6,
+          "cols": 2,
           "rows": 1,
-          "count": 6
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 294,
+          "y": 315,
           "cell_w": 36,
           "cell_h": 35,
           "gap": 4,
           "cols": 8,
           "rows": 2,
-          "count": 16
+          "count": 12
         }
       },
       "dirs": {
@@ -144,7 +144,7 @@
         "No credit needed"
       ],
       "categories": {
-        "attack": {
+        "movement": {
           "raw_labels": [
             "Idle/ Movement Attack"
           ],
@@ -198,7 +198,7 @@
         }
       },
       "dirs": {
-        "c": "attack",
+        "c": "movement",
         "d": {
           "S": [
             0,
