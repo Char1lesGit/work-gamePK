@@ -10,8 +10,8 @@
       "name": "Munchlax",
       "gender": "neutral",
       "sheet_size": [
-        276,
-        562
+        308,
+        563
       ],
       "total_frames": 55,
       "detected_texts": [
@@ -33,16 +33,16 @@
           "cell_w": 33,
           "cell_h": 47,
           "gap": 4,
-          "cols": 4,
-          "rows": 1,
-          "count": 4
+          "cols": 8,
+          "rows": 2,
+          "count": 16
         },
         "special_attack": {
           "raw_labels": [
             "Special Other"
           ],
           "x": 8,
-          "y": 165,
+          "y": 216,
           "cell_w": 28,
           "cell_h": 35,
           "gap": 4,
@@ -55,33 +55,33 @@
             "Sleeping"
           ],
           "x": 8,
-          "y": 234,
-          "cell_w": 24,
-          "cell_h": 28,
+          "y": 285,
+          "cell_w": 23,
+          "cell_h": 23,
           "gap": 4,
-          "cols": 8,
+          "cols": 2,
           "rows": 1,
-          "count": 8
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 296,
+          "y": 342,
           "cell_w": 28,
           "cell_h": 41,
           "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 11
+          "cols": 5,
+          "rows": 1,
+          "count": 5
         },
         "other": {
           "raw_labels": [
             "thysal” Soccal Other"
           ],
           "x": 8,
-          "y": 416,
+          "y": 417,
           "cell_w": 29,
           "cell_h": 28,
           "gap": 4,
@@ -95,42 +95,42 @@
         "d": {
           "S": [
             0,
-            4,
+            3,
             0
           ],
           "N": [
             0,
-            4,
+            3,
             0
           ],
           "W": [
             0,
-            4,
-            0
-          ],
-          "SW": [
-            0,
-            4,
-            0
-          ],
-          "NW": [
-            0,
-            4,
+            3,
             0
           ],
           "E": [
             0,
-            4,
+            3,
             1
+          ],
+          "SW": [
+            0,
+            3,
+            0
           ],
           "SE": [
             0,
-            4,
+            3,
             1
+          ],
+          "NW": [
+            0,
+            3,
+            0
           ],
           "NE": [
             0,
-            4,
+            3,
             1
           ]
         }

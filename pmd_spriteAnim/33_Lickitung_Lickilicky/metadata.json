@@ -139,13 +139,13 @@
           ],
           "NW": [
             12,
-            3,
+            2,
             0
           ],
           "NE": [
-            15,
-            3,
-            0
+            12,
+            2,
+            1
           ]
         }
       }
@@ -157,7 +157,7 @@
       "gender": "neutral",
       "sheet_size": [
         332,
-        834
+        787
       ],
       "total_frames": 98,
       "detected_texts": [
@@ -175,12 +175,12 @@
           ],
           "x": 8,
           "y": 84,
-          "cell_w": 32,
+          "cell_w": 33,
           "cell_h": 35,
           "gap": 4,
           "cols": 8,
           "rows": 3,
-          "count": 17
+          "count": 24
         },
         "movement": {
           "raw_labels": [
@@ -228,24 +228,24 @@
           "x": 8,
           "y": 672,
           "cell_w": 32,
-          "cell_h": 34,
+          "cell_h": 28,
           "gap": 4,
-          "cols": 4,
+          "cols": 2,
           "rows": 1,
-          "count": 4
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 740,
+          "y": 734,
           "cell_w": 36,
-          "cell_h": 34,
+          "cell_h": 31,
           "gap": 4,
           "cols": 8,
-          "rows": 2,
-          "count": 13
+          "rows": 1,
+          "count": 8
         }
       },
       "dirs": {
