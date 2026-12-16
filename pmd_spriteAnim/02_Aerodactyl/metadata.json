@@ -10,8 +10,8 @@
       "name": "Aerodactyl",
       "gender": "neutral",
       "sheet_size": [
-        364,
-        533
+        580,
+        210
       ],
       "total_frames": 47,
       "detected_texts": [
@@ -28,52 +28,52 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle/ Movement"
+            "Idle { Movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 36,
           "cell_h": 37,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 196,
+          "x": 4,
+          "y": 47,
           "cell_w": 39,
           "cell_h": 37,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 14,
+          "rows": 1,
           "count": 14
         },
         "special_attack": {
           "raw_labels": [
-            "Special Attack"
+            "Special Atlack"
           ],
-          "x": 8,
-          "y": 308,
+          "x": 4,
+          "y": 90,
           "cell_w": 40,
           "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 11,
+          "rows": 1,
           "count": 11
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 416,
+          "x": 4,
+          "y": 131,
           "cell_w": 32,
-          "cell_h": 25,
-          "gap": 4,
+          "cell_h": 29,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -82,19 +82,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 475,
+          "x": 4,
+          "y": 166,
           "cell_w": 35,
           "cell_h": 36,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,

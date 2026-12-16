@@ -10,8 +10,8 @@
       "name": "Doduo",
       "gender": "male",
       "sheet_size": [
-        316,
-        601
+        582,
+        208
       ],
       "total_frames": 67,
       "detected_texts": [
@@ -25,65 +25,65 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 83,
+          "x": 4,
+          "y": 4,
           "cell_w": 27,
           "cell_h": 29,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 179,
+          "x": 4,
+          "y": 39,
           "cell_w": 27,
           "cell_h": 30,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 19,
+          "rows": 1,
           "count": 19
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 311,
+          "x": 4,
+          "y": 75,
           "cell_w": 34,
           "cell_h": 29,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 407,
+          "x": 4,
+          "y": 110,
           "cell_w": 34,
           "cell_h": 28,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 501,
+          "x": 4,
+          "y": 144,
           "cell_w": 26,
-          "cell_h": 15,
-          "gap": 4,
+          "cell_h": 21,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -92,19 +92,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 550,
+          "x": 4,
+          "y": 171,
           "cell_w": 31,
           "cell_h": 29,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
@@ -154,8 +153,8 @@
       "name": "Doduo",
       "gender": "female",
       "sheet_size": [
-        316,
-        634
+        654,
+        208
       ],
       "total_frames": 67,
       "detected_texts": [
@@ -172,65 +171,65 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 82,
+          "x": 4,
+          "y": 4,
           "cell_w": 27,
           "cell_h": 29,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 178,
+          "x": 4,
+          "y": 39,
           "cell_w": 27,
           "cell_h": 30,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 17,
+          "rows": 1,
           "count": 17
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 310,
+          "x": 4,
+          "y": 75,
           "cell_w": 34,
           "cell_h": 29,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 18,
+          "rows": 1,
           "count": 18
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 439,
+          "x": 4,
+          "y": 110,
           "cell_w": 34,
           "cell_h": 28,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 533,
+          "x": 4,
+          "y": 144,
           "cell_w": 26,
-          "cell_h": 16,
-          "gap": 4,
+          "cell_h": 21,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -239,19 +238,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 583,
+          "x": 4,
+          "y": 171,
           "cell_w": 31,
           "cell_h": 29,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
@@ -301,8 +299,8 @@
       "name": "Dodrio",
       "gender": "male",
       "sheet_size": [
-        332,
-        706
+        754,
+        247
       ],
       "total_frames": 72,
       "detected_texts": [
@@ -316,65 +314,65 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 82,
+          "x": 4,
+          "y": 4,
           "cell_w": 32,
           "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 22,
+          "rows": 1,
           "count": 22
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 229,
+          "x": 4,
+          "y": 45,
           "cell_w": 33,
           "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 18,
+          "rows": 1,
           "count": 18
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 376,
+          "x": 4,
+          "y": 86,
           "cell_w": 31,
           "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "special_attack": {
           "raw_labels": [
-            "Special Attack"
+            "Special Atlack"
           ],
-          "x": 8,
-          "y": 484,
+          "x": 4,
+          "y": 127,
           "cell_w": 36,
-          "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "cell_h": 35,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 590,
+          "x": 4,
+          "y": 168,
           "cell_w": 28,
-          "cell_h": 25,
-          "gap": 4,
+          "cell_h": 30,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -383,19 +381,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 649,
+          "x": 4,
+          "y": 204,
           "cell_w": 35,
           "cell_h": 35,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
@@ -445,8 +442,8 @@
       "name": "Dodrio",
       "gender": "female",
       "sheet_size": [
-        332,
-        667
+        822,
+        247
       ],
       "total_frames": 72,
       "detected_texts": [
@@ -460,65 +457,65 @@
       "categories": {
         "idle": {
           "raw_labels": [
-            "Idle"
+            "idle"
           ],
-          "x": 8,
-          "y": 82,
+          "x": 4,
+          "y": 4,
           "cell_w": 32,
           "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
-          "x": 8,
-          "y": 229,
+          "x": 4,
+          "y": 45,
           "cell_w": 33,
           "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 16,
+          "rows": 1,
           "count": 16
         },
         "attack": {
           "raw_labels": [
             "Attack"
           ],
-          "x": 8,
-          "y": 337,
+          "x": 4,
+          "y": 86,
           "cell_w": 31,
           "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "gap": 2,
+          "cols": 15,
+          "rows": 1,
           "count": 15
         },
         "special_attack": {
           "raw_labels": [
-            "Special Attack"
+            "Special Atlack"
           ],
-          "x": 8,
-          "y": 445,
+          "x": 4,
+          "y": 127,
           "cell_w": 36,
-          "cell_h": 34,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "cell_h": 35,
+          "gap": 2,
+          "cols": 10,
+          "rows": 1,
           "count": 10
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 551,
+          "x": 4,
+          "y": 168,
           "cell_w": 28,
-          "cell_h": 25,
-          "gap": 4,
+          "cell_h": 30,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -527,19 +524,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 610,
+          "x": 4,
+          "y": 204,
           "cell_w": 35,
           "cell_h": 35,
-          "gap": 4,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,

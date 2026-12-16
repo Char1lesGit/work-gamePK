@@ -10,8 +10,8 @@
       "name": "Farfetch'd",
       "gender": "neutral",
       "sheet_size": [
-        388,
-        629
+        861,
+        225
       ],
       "total_frames": 79,
       "detected_texts": [
@@ -29,53 +29,65 @@
       "categories": {
         "movement": {
           "raw_labels": [
-            "Idle/ Movement"
+            "Idle \u00a7 Movement"
           ],
-          "x": 8,
-          "y": 84,
+          "x": 4,
+          "y": 4,
           "cell_w": 24,
           "cell_h": 26,
-          "gap": 4,
-          "cols": 8,
-          "rows": 3,
+          "gap": 2,
+          "cols": 24,
+          "rows": 1,
           "count": 24
         },
         "attack": {
           "raw_labels": [
-            "Attack 1]",
+            "Attack 1"
+          ],
+          "x": 4,
+          "y": 36,
+          "cell_w": 43,
+          "cell_h": 38,
+          "gap": 2,
+          "cols": 19,
+          "rows": 1,
+          "count": 19
+        },
+        "attack_2": {
+          "raw_labels": [
             "Attack 2"
           ],
-          "x": 8,
-          "y": 204,
-          "cell_w": 43,
+          "x": 4,
+          "y": 80,
+          "cell_w": 39,
           "cell_h": 35,
-          "gap": 4,
-          "cols": 8,
-          "rows": 5,
-          "count": 39
+          "gap": 2,
+          "cols": 20,
+          "rows": 1,
+          "count": 20
         },
         "special_attack": {
           "raw_labels": [
             "Special Attack"
           ],
-          "x": 8,
-          "y": 429,
+          "x": 4,
+          "y": 121,
           "cell_w": 25,
-          "cell_h": 29,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
+          "cell_h": 30,
+          "gap": 2,
+          "cols": 9,
+          "rows": 1,
           "count": 9
         },
         "sleep": {
           "raw_labels": [
             "Asleep"
           ],
-          "x": 8,
-          "y": 525,
+          "x": 4,
+          "y": 157,
           "cell_w": 21,
-          "cell_h": 17,
-          "gap": 4,
+          "cell_h": 22,
+          "gap": 2,
           "cols": 2,
           "rows": 1,
           "count": 2
@@ -84,19 +96,18 @@
           "raw_labels": [
             "Hurt"
           ],
-          "x": 8,
-          "y": 576,
+          "x": 4,
+          "y": 185,
           "cell_w": 23,
-          "cell_h": 31,
-          "gap": 4,
+          "cell_h": 32,
+          "gap": 2,
           "cols": 5,
           "rows": 1,
           "count": 5
         }
       },
       "dirs": {
-        "c": "movement",
-        "d": {
+        "movement": {
           "S": [
             0,
             3,
