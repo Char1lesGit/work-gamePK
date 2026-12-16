@@ -11,7 +11,7 @@
       "gender": "neutral",
       "sheet_size": [
         292,
-        531
+        491
       ],
       "total_frames": 66,
       "detected_texts": [
@@ -31,19 +31,19 @@
           ],
           "x": 8,
           "y": 84,
-          "cell_w": 23,
-          "cell_h": 22,
+          "cell_w": 25,
+          "cell_h": 25,
           "gap": 4,
-          "cols": 2,
-          "rows": 1,
-          "count": 2
+          "cols": 8,
+          "rows": 2,
+          "count": 16
         },
-        "attack": {
+        "movement": {
           "raw_labels": [
             "Movement Attack"
           ],
           "x": 8,
-          "y": 140,
+          "y": 172,
           "cell_w": 31,
           "cell_h": 28,
           "gap": 4,
@@ -56,7 +56,7 @@
             "Special Attack"
           ],
           "x": 8,
-          "y": 266,
+          "y": 298,
           "cell_w": 25,
           "cell_h": 26,
           "gap": 4,
@@ -69,70 +69,70 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 356,
+          "y": 388,
           "cell_w": 28,
-          "cell_h": 24,
+          "cell_h": 18,
           "gap": 4,
-          "cols": 6,
+          "cols": 2,
           "rows": 1,
-          "count": 6
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 414,
+          "y": 440,
           "cell_w": 30,
           "cell_h": 29,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 18
+          "rows": 1,
+          "count": 8
         }
       },
       "dirs": {
-        "c": "idle",
+        "c": "movement",
         "d": {
           "S": [
             0,
-            2,
+            3,
             0
           ],
           "N": [
-            0,
-            2,
+            3,
+            3,
             0
           ],
           "W": [
-            0,
-            2,
-            0
-          ],
-          "SW": [
-            0,
-            2,
-            0
-          ],
-          "NW": [
-            0,
-            2,
+            6,
+            3,
             0
           ],
           "E": [
-            0,
-            2,
-            1
+            9,
+            3,
+            0
+          ],
+          "SW": [
+            12,
+            3,
+            0
           ],
           "SE": [
-            0,
-            2,
-            1
+            15,
+            3,
+            0
+          ],
+          "NW": [
+            18,
+            3,
+            0
           ],
           "NE": [
-            0,
-            2,
-            1
+            21,
+            3,
+            0
           ]
         }
       }
@@ -432,7 +432,7 @@
       "gender": "neutral",
       "sheet_size": [
         332,
-        595
+        587
       ],
       "total_frames": 75,
       "detected_texts": [
@@ -454,15 +454,15 @@
           "cell_h": 28,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 19
+          "rows": 4,
+          "count": 25
         },
-        "attack": {
+        "movement": {
           "raw_labels": [
             "Attack Movement"
           ],
           "x": 8,
-          "y": 210,
+          "y": 242,
           "cell_w": 30,
           "cell_h": 31,
           "gap": 4,
@@ -475,7 +475,7 @@
             "Special Attack"
           ],
           "x": 8,
-          "y": 345,
+          "y": 377,
           "cell_w": 32,
           "cell_h": 29,
           "gap": 4,
@@ -488,30 +488,30 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 441,
+          "y": 473,
           "cell_w": 30,
-          "cell_h": 26,
+          "cell_h": 24,
           "gap": 4,
-          "cols": 4,
+          "cols": 2,
           "rows": 1,
-          "count": 4
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 501,
+          "y": 531,
           "cell_w": 36,
           "cell_h": 34,
           "gap": 4,
           "cols": 8,
-          "rows": 2,
-          "count": 12
+          "rows": 1,
+          "count": 8
         }
       },
       "dirs": {
-        "c": "idle",
+        "c": "movement",
         "d": {
           "S": [
             0,
@@ -520,37 +520,37 @@
           ],
           "N": [
             3,
-            4,
+            3,
             0
           ],
           "W": [
-            7,
-            2,
+            6,
+            3,
             0
           ],
           "E": [
             9,
-            2,
+            3,
             0
           ],
           "SW": [
-            11,
-            2,
+            12,
+            3,
             0
           ],
           "SE": [
-            13,
-            2,
+            15,
+            3,
             0
           ],
           "NW": [
-            15,
-            2,
+            18,
+            3,
             0
           ],
           "NE": [
-            17,
-            2,
+            21,
+            3,
             0
           ]
         }
@@ -563,7 +563,7 @@
       "gender": "neutral",
       "sheet_size": [
         300,
-        620
+        613
       ],
       "total_frames": 75,
       "detected_texts": [
@@ -585,15 +585,15 @@
           "cell_h": 32,
           "gap": 4,
           "cols": 8,
-          "rows": 3,
-          "count": 19
+          "rows": 4,
+          "count": 25
         },
-        "attack": {
+        "movement": {
           "raw_labels": [
             "Movement Attack"
           ],
           "x": 8,
-          "y": 222,
+          "y": 258,
           "cell_w": 32,
           "cell_h": 33,
           "gap": 4,
@@ -606,7 +606,7 @@
             "Special Attack"
           ],
           "x": 8,
-          "y": 363,
+          "y": 399,
           "cell_w": 30,
           "cell_h": 31,
           "gap": 4,
@@ -619,30 +619,30 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 463,
+          "y": 499,
           "cell_w": 29,
-          "cell_h": 31,
+          "cell_h": 25,
           "gap": 4,
-          "cols": 4,
+          "cols": 2,
           "rows": 1,
-          "count": 4
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 528,
+          "y": 558,
           "cell_w": 31,
           "cell_h": 33,
           "gap": 4,
           "cols": 8,
-          "rows": 2,
-          "count": 12
+          "rows": 1,
+          "count": 8
         }
       },
       "dirs": {
-        "c": "idle",
+        "c": "movement",
         "d": {
           "S": [
             0,
@@ -651,37 +651,37 @@
           ],
           "N": [
             3,
-            4,
+            3,
             0
           ],
           "W": [
-            7,
-            2,
+            6,
+            3,
             0
           ],
           "E": [
             9,
-            2,
+            3,
             0
           ],
           "SW": [
-            11,
-            2,
+            12,
+            3,
             0
           ],
           "SE": [
-            13,
-            2,
+            15,
+            3,
             0
           ],
           "NW": [
-            15,
-            2,
+            18,
+            3,
             0
           ],
           "NE": [
-            17,
-            2,
+            21,
+            3,
             0
           ]
         }

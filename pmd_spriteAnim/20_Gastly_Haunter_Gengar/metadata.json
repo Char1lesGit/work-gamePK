@@ -24,7 +24,7 @@
         "Hurt"
       ],
       "categories": {
-        "attack": {
+        "movement": {
           "raw_labels": [
             "Idle/ Movement Attack"
           ],
@@ -78,7 +78,7 @@
         }
       },
       "dirs": {
-        "c": "attack",
+        "c": "movement",
         "d": {
           "S": [
             0,
@@ -292,12 +292,25 @@
         "No credit needed"
       ],
       "categories": {
+        "idle": {
+          "raw_labels": [
+            "Idle/ Special Attack"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 31,
+          "cell_h": 30,
+          "gap": 4,
+          "cols": 8,
+          "rows": 2,
+          "count": 15
+        },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
           "x": 8,
-          "y": 84,
+          "y": 182,
           "cell_w": 30,
           "cell_h": 29,
           "gap": 4,
@@ -310,22 +323,9 @@
             "Attack"
           ],
           "x": 8,
-          "y": 180,
+          "y": 278,
           "cell_w": 41,
           "cell_h": 36,
-          "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 15
-        },
-        "special_attack": {
-          "raw_labels": [
-            "Idle/ Special Attack"
-          ],
-          "x": 8,
-          "y": 290,
-          "cell_w": 31,
-          "cell_h": 30,
           "gap": 4,
           "cols": 8,
           "rows": 2,

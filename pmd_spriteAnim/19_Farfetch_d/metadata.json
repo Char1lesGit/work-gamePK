@@ -11,7 +11,7 @@
       "gender": "neutral",
       "sheet_size": [
         388,
-        588
+        629
       ],
       "total_frames": 79,
       "detected_texts": [
@@ -27,13 +27,26 @@
         "No credit needed"
       ],
       "categories": {
+        "movement": {
+          "raw_labels": [
+            "Idle/ Movement"
+          ],
+          "x": 8,
+          "y": 84,
+          "cell_w": 24,
+          "cell_h": 26,
+          "gap": 4,
+          "cols": 8,
+          "rows": 3,
+          "count": 24
+        },
         "attack": {
           "raw_labels": [
             "Attack 1]",
             "Attack 2"
           ],
           "x": 8,
-          "y": 84,
+          "y": 204,
           "cell_w": 43,
           "cell_h": 35,
           "gap": 4,
@@ -46,7 +59,7 @@
             "Special Attack"
           ],
           "x": 8,
-          "y": 309,
+          "y": 429,
           "cell_w": 25,
           "cell_h": 29,
           "gap": 4,
@@ -59,69 +72,69 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 405,
+          "y": 525,
           "cell_w": 21,
-          "cell_h": 26,
+          "cell_h": 17,
           "gap": 4,
-          "cols": 8,
+          "cols": 2,
           "rows": 1,
-          "count": 8
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 465,
-          "cell_w": 24,
+          "y": 576,
+          "cell_w": 23,
           "cell_h": 31,
           "gap": 4,
-          "cols": 8,
-          "rows": 3,
-          "count": 23
+          "cols": 5,
+          "rows": 1,
+          "count": 5
         }
       },
       "dirs": {
-        "c": "attack",
+        "c": "movement",
         "d": {
           "S": [
             0,
-            5,
+            3,
             0
           ],
           "N": [
-            5,
-            5,
+            3,
+            3,
             0
           ],
           "W": [
-            10,
-            5,
+            6,
+            3,
             0
           ],
           "E": [
-            15,
-            4,
+            9,
+            3,
             0
           ],
           "SW": [
-            19,
-            5,
+            12,
+            3,
             0
           ],
           "SE": [
-            24,
-            5,
+            15,
+            3,
             0
           ],
           "NW": [
-            29,
-            5,
+            18,
+            3,
             0
           ],
           "NE": [
-            34,
-            4,
+            21,
+            3,
             0
           ]
         }

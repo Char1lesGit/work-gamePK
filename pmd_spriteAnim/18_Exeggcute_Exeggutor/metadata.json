@@ -156,8 +156,8 @@
       "name": "Exeggutor",
       "gender": "neutral",
       "sheet_size": [
-        324,
-        596
+        308,
+        580
       ],
       "total_frames": 57,
       "detected_texts": [
@@ -181,7 +181,7 @@
           "gap": 4,
           "cols": 8,
           "rows": 2,
-          "count": 11
+          "count": 15
         },
         "movement": {
           "raw_labels": [
@@ -229,24 +229,24 @@
           "x": 8,
           "y": 470,
           "cell_w": 31,
-          "cell_h": 35,
+          "cell_h": 24,
           "gap": 4,
-          "cols": 3,
+          "cols": 2,
           "rows": 1,
-          "count": 3
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 539,
+          "y": 528,
           "cell_w": 35,
-          "cell_h": 35,
+          "cell_h": 30,
           "gap": 4,
-          "cols": 8,
+          "cols": 5,
           "rows": 1,
-          "count": 8
+          "count": 5
         }
       },
       "dirs": {

@@ -11,7 +11,7 @@
       "gender": "neutral",
       "sheet_size": [
         300,
-        586
+        640
       ],
       "total_frames": 61,
       "detected_texts": [
@@ -34,18 +34,18 @@
           "x": 8,
           "y": 83,
           "cell_w": 29,
-          "cell_h": 25,
+          "cell_h": 28,
           "gap": 4,
-          "cols": 2,
-          "rows": 1,
-          "count": 2
+          "cols": 8,
+          "rows": 2,
+          "count": 10
         },
         "movement": {
           "raw_labels": [
             "Movement"
           ],
           "x": 8,
-          "y": 142,
+          "y": 177,
           "cell_w": 29,
           "cell_h": 28,
           "gap": 4,
@@ -58,7 +58,7 @@
             "Attack"
           ],
           "x": 8,
-          "y": 236,
+          "y": 271,
           "cell_w": 26,
           "cell_h": 31,
           "gap": 4,
@@ -71,7 +71,7 @@
             "Special Attack"
           ],
           "x": 8,
-          "y": 336,
+          "y": 371,
           "cell_w": 32,
           "cell_h": 31,
           "gap": 4,
@@ -84,26 +84,39 @@
             "Asleep"
           ],
           "x": 8,
-          "y": 436,
-          "cell_w": 27,
-          "cell_h": 28,
+          "y": 471,
+          "cell_w": 22,
+          "cell_h": 21,
           "gap": 4,
-          "cols": 6,
+          "cols": 2,
           "rows": 1,
-          "count": 6
+          "count": 2
         },
         "hurt": {
           "raw_labels": [
             "Hurt"
           ],
           "x": 8,
-          "y": 498,
+          "y": 526,
           "cell_w": 29,
           "cell_h": 31,
           "gap": 4,
-          "cols": 8,
-          "rows": 2,
-          "count": 13
+          "cols": 5,
+          "rows": 1,
+          "count": 5
+        },
+        "other": {
+          "raw_labels": [
+            "Other"
+          ],
+          "x": 8,
+          "y": 591,
+          "cell_w": 29,
+          "cell_h": 27,
+          "gap": 4,
+          "cols": 4,
+          "rows": 1,
+          "count": 4
         }
       },
       "dirs": {
@@ -252,12 +265,12 @@
           ],
           "W": [
             6,
-            4,
+            3,
             0
           ],
           "E": [
             10,
-            4,
+            3,
             0
           ],
           "SW": [
