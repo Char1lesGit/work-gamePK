@@ -4,13 +4,13 @@
   "total_pokemon_sheets": 190,
   "total_frames_embedded": 12846,
   "categories_summary": {
-    "idle": 1068,
-    "movement": 2784,
-    "attack": 3381,
-    "special_attack": 2916,
-    "sleep": 749,
-    "hurt": 1751,
-    "other": 197
+    "idle": 1654,
+    "movement": 3721,
+    "attack": 2855,
+    "special_attack": 2872,
+    "sleep": 379,
+    "hurt": 1164,
+    "other": 201
   },
   "families": [
     {
