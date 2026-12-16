@@ -2,15 +2,15 @@
   "version": 2,
   "total_families": 78,
   "total_pokemon_sheets": 190,
-  "total_frames_embedded": 12846,
+  "total_frames_embedded": 12901,
   "categories_summary": {
-    "idle": 1654,
-    "movement": 3721,
-    "attack": 2855,
-    "special_attack": 2872,
-    "sleep": 379,
-    "hurt": 1164,
-    "other": 201
+    "idle": 1656,
+    "movement": 3718,
+    "attack": 2868,
+    "special_attack": 2878,
+    "sleep": 380,
+    "hurt": 1180,
+    "other": 205
   },
   "families": [
     {
@@ -385,7 +385,7 @@
     },
     {
       "folder": "45_Nidoran_F_Nidorina_Nidoqueen",
-      "title": "Nidoran♀, Nidorina & Nidoqueen",
+      "title": "Nidoran\u2640, Nidorina & Nidoqueen",
       "pokemon_files": [
         "029_Nidoran_F.png",
         "030_Nidorina.png",
@@ -394,7 +394,7 @@
     },
     {
       "folder": "46_Nidoran_M_Nidorino_Nidoking",
-      "title": "Nidoran♂, Nidorino & Nidoking",
+      "title": "Nidoran\u2642, Nidorino & Nidoking",
       "pokemon_files": [
         "032_Nidoran_M.png",
         "033_Nidorino.png",
