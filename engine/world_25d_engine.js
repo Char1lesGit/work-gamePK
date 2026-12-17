@@ -1705,7 +1705,10 @@
       const initRot = isOuterBorder ? 0 : flatRot;
       popPivot.rotation.x = initRot;
 
-      mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      const useStripCutout = (key === "tree" || key === "forest_oak_tree" || key === "forest_arch_trees" || key.startsWith("bush") || !!(opts && opts.inNorthLake));
+      const propGeom = (useStripCutout && tex) ? this._buildStripCutoutGeometry(`prop_${key}`, tex, w, h, h >= 3.0 ? 8 : 6) : new THREE.PlaneGeometry(w, h);
+      mesh = new THREE.Mesh(propGeom, mat);
+      if (useStripCutout && tex) this._applyStripCutoutAsync(mesh, `prop_${key}`, tex, w, h, h >= 3.0 ? 8 : 6);
       mesh.position.set(0, h * 0.48, 0);
       mesh.rotation.x = tilt;
       mesh.castShadow = false;
@@ -1728,6 +1731,128 @@
       if (opts.radius && opts.radius > 0 && !opts.noCollide) targetObs.push({ x, z, r: opts.radius });
       if (ttLoaded) this._turntableProps.push({ key: ttKey, mesh, pivot: popPivot, tex: ttLoaded.tex, frames: ttLoaded.def.frames || 8, x, z });
       return popPivot;
+    },
+
+    // === GTA6-style Stacked Horizontal Strip Cutout Geometry (reduces transparent overdraw) ===
+    _buildStripCutoutGeometry(cacheKey, tex, w, h, numStrips) {
+      if (typeof THREE === "undefined" || !THREE.BufferGeometry || !THREE.Float32BufferAttribute) {
+        return new THREE.PlaneGeometry(w, h);
+      }
+      if (!this._stripGeomCache) this._stripGeomCache = Object.create(null);
+      const strips = numStrips || 8;
+      const fullKey = `${cacheKey}|${w.toFixed(3)}|${h.toFixed(3)}|${strips}`;
+      if (this._stripGeomCache[fullKey]) return this._stripGeomCache[fullKey];
+
+      if (tex && tex.repeat && (Math.abs(tex.repeat.x - 1) > 0.01 || Math.abs(tex.repeat.y - 1) > 0.01)) {
+        return new THREE.PlaneGeometry(w, h);
+      }
+      const img = tex && tex.image;
+      const iw = img && (img.naturalWidth || img.width) || 0;
+      const ih = img && (img.naturalHeight || img.height) || 0;
+      if (!img || iw < 4 || ih < 4 || typeof document === "undefined") {
+        return new THREE.PlaneGeometry(w, h);
+      }
+      let data = null;
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = iw; cv.height = ih;
+        const ctx = cv.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return new THREE.PlaneGeometry(w, h);
+        ctx.drawImage(img, 0, 0, iw, ih);
+        data = ctx.getImageData(0, 0, iw, ih).data;
+      } catch (e) {
+        return new THREE.PlaneGeometry(w, h);
+      }
+
+      const positions = [];
+      const normals = [];
+      const uvs = [];
+      const indices = [];
+      let vCount = 0;
+
+      for (let s = 0; s < strips; s++) {
+        const y0 = Math.floor((s * ih) / strips);
+        const y1 = Math.floor(((s + 1) * ih) / strips);
+        if (y1 <= y0) continue;
+        let xMin = iw, xMax = -1;
+        for (let py = y0; py < y1; py++) {
+          const rowOff = py * iw * 4;
+          for (let px = 0; px < iw; px++) {
+            if (data[rowOff + px * 4 + 3] > 24) {
+              if (px < xMin) xMin = px;
+              if (px > xMax) xMax = px;
+            }
+          }
+        }
+        if (xMax < xMin) continue;
+        // 1px safety pad to keep crisp pixel-art edges
+        xMin = Math.max(0, xMin - 1);
+        xMax = Math.min(iw - 1, xMax + 1);
+
+        const u0 = xMin / iw;
+        const u1 = (xMax + 1) / iw;
+        // Canvas Y=0 is top (UV v=1), Y=ih is bottom (UV v=0)
+        const vTop = 1.0 - (y0 / ih);
+        const vBot = 1.0 - (y1 / ih);
+
+        const lx0 = (u0 - 0.5) * w;
+        const lx1 = (u1 - 0.5) * w;
+        const lyTop = (vTop - 0.5) * h;
+        const lyBot = (vBot - 0.5) * h;
+
+        positions.push(
+          lx0, lyBot, 0,
+          lx1, lyBot, 0,
+          lx1, lyTop, 0,
+          lx0, lyTop, 0
+        );
+        normals.push(
+          0, 0, 1,
+          0, 0, 1,
+          0, 0, 1,
+          0, 0, 1
+        );
+        uvs.push(
+          u0, vBot,
+          u1, vBot,
+          u1, vTop,
+          u0, vTop
+        );
+        indices.push(
+          vCount, vCount + 1, vCount + 2,
+          vCount, vCount + 2, vCount + 3
+        );
+        vCount += 4;
+      }
+
+      if (vCount === 0) return new THREE.PlaneGeometry(w, h);
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geom.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+      geom.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geom.setIndex(indices);
+      geom.computeBoundingSphere();
+      this._stripGeomCache[fullKey] = geom;
+      return geom;
+    },
+
+    _applyStripCutoutAsync(mesh, cacheKey, tex, w, h, numStrips) {
+      if (!mesh || !tex) return;
+      const tryBuild = () => {
+        if (!mesh.geometry) return;
+        const img = tex.image;
+        const iw = img && (img.naturalWidth || img.width) || 0;
+        if (iw >= 4) {
+          const g = this._buildStripCutoutGeometry(cacheKey, tex, w, h, numStrips || 8);
+          if (g && g !== mesh.geometry) mesh.geometry = g;
+        }
+      };
+      const img = tex.image;
+      if (img && (img.complete || (img.naturalWidth || img.width) >= 4)) {
+        tryBuild();
+      } else if (img && typeof img.addEventListener === "function") {
+        img.addEventListener("load", tryBuild, { once: true });
+      }
     },
 
     // 3, 4 & 6. Pixel-Perfect Lake + Zero-Camera Foot-Anchored Reflections + Dirty Flags + Selective Lantern Glow
