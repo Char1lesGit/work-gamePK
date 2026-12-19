@@ -8592,6 +8592,8 @@
         }
       }
 
+      const _parrySfxMap = { water_vs_fire: "counter_steam", electric_vs_water: "counter_faraday", grass_vs_ground: "counter_root_anchor", ice_vs_dragon: "counter_frost_mirror", perfect_hex: "parry_perfect_alt", reverse_lightning_rod: "parry_lightning_rod", sword_clash: "parry_blade_clash", wave_v_split: "parry_v_cut" };
+      window.__pokeSfx?.play(_parrySfxMap[kind] || "parry_perfect_alt", { gain: 0.88 });
       const hexCol = "#" + p.cMain.toString(16).padStart(6, "0");
       this._eaSpawnFct(wx, wz, p.label, hexCol, true);
     },
@@ -9139,6 +9141,7 @@
         if (!o.beamObj || !o.beamObj._immuneFctShown) {
           if (o.beamObj) o.beamObj._immuneFctShown = true;
           this._eaSpawnFct(hitX, hitZ, "¡NO AFECTA! 0", "#8E97A8", false);
+          window.__pokeSfx?.play("hit_immune", { gain: 0.45 });
         }
         return { dmg: 0, rawMult: 0, outcome: "IMMUNE" };
       }
@@ -9171,10 +9174,13 @@
       if (o.beamObj) o.beamObj._typedFctShown = true;
       if (rawMult >= 2 && !_isBeamTick) {
         this._eaSpawnFct(hitX, hitZ, `▲ ¡SÚPER EFECTIVO! -${finalDmg}`, "#FF9A3C", true);
+        window.__pokeSfx?.play("hit_super", { gain: 0.92 });
       } else if (rawMult < 1 && !_isBeamTick) {
         this._eaSpawnFct(hitX, hitZ, `▼ NO MUY EFECTIVO -${finalDmg}`, "#A9B4C2", false);
+        window.__pokeSfx?.play("hit_not_very", { gain: 0.55 });
       } else {
         this._eaSpawnFct(hitX, hitZ, "-" + finalDmg, o.fctColor || (target === (d && d.ally) ? "#f87171" : "#ffffff"), !!o.fctBig);
+        if (!_isBeamTick) window.__pokeSfx?.play("hit_neutral", { gain: 0.72 });
       }
       return { dmg: finalDmg, rawMult, calMult, outcome: "HIT" };
     },
@@ -9906,6 +9912,14 @@
       const d = this._eastArenaDuel;
       if (!d || d.phase !== "active" || !this._eastArenaDuelRoot || d._handlingKO) return;
       d._handlingKO = true;
+      window.__pokeSfx?.stopLoop("beam_clash_loop", 80);
+      const _koFighter = (side === "enemy") ? d.enemy : d.ally;
+      const _koPokeId = _koFighter ? (_koFighter.pokeId || _koFighter.id || 0) : 0;
+      const _koIsBoss = !!(_koFighter && _koFighter.isBoss);
+      try {
+        if (_koPokeId > 0) window.CriesArena2d?.playKO(_koPokeId, { side, isBoss: _koIsBoss });
+      } catch (_) {}
+      window.__pokeSfx?.play("ko_faint", { gain: 0.72 });
       try {
         try { this._eaClearBeams(d); } catch (_) { if (Array.isArray(d.beams)) d.beams.length = 0; }
         try { this._eaClearProjectiles(d); } catch (_) { if (Array.isArray(d.projectiles)) d.projectiles.length = 0; }
@@ -10040,6 +10054,12 @@
       const ally = this._eaSpawnAllyFromSlot(customTeam[0], -4.2, 0);
       const enemy = this._eaSpawnEnemyFromDef(enemyRoster[0], 4.2, 0);
       this._eastArenaDuelRoot.visible = true;
+
+      // Preload dedicated Arena 2D KO cries for active ally team & enemy roster
+      try {
+        const _cryIds = customTeam.map(s => s.id).concat(enemyRoster.map(e => e.id));
+        window.CriesArena2d?.preload(_cryIds);
+      } catch (_) {}
 
       // Preload ALL 47 VFX sprite strips for instant zero-hitch rendering
       if (this._eaVfxDefs) {
@@ -10705,6 +10725,7 @@
 
     _eaSfxUnlock() {
       if (typeof window === "undefined") return;
+      try { window.__pokeSfx?.unlock(); window.__pokeSfx?.preload(); } catch (_) {}
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!this._eaAudio) this._eaAudio = { ctx: null, lastTick: 0, active: 0 };
@@ -11288,6 +11309,7 @@
       d.lightDip = 0.18;
       this.triggerPokemonAnim(attacker, "special_attack", opts.duration || 1.25, this._quantizeDir8(dirX, dirZ));
       this._eaSfxPlay("flamethrower_start");
+      window.__pokeSfx?.play("flamethrower", { gain: 0.80 });
     },
 
     _eaStartEnemyFlamethrower(enemy, dirX, dirZ, enraged) {
@@ -11392,11 +11414,14 @@
               b._clashed = true;
               if (ls) { ls.struggleRatio = 0.5; ls.struggleTime = 0; }
               this._eaSpawnFct(clashX, clashZ, "¡CHOQUE DE HACES!", "#38bdf8", true);
+              window.__pokeSfx?.startLoop("beam_clash_loop", { gain: 0.65, fadeInMs: 140 });
             }
             if (ls && ls.struggleRatio >= 0.95) {
               // BEAM BREAK! Clean win without cloud
               enemyBeam.age = enemyBeam.duration + 1;
               this._eaSpawnUniqueParryVfx("perfect_hex", enemy.x, enemy.z, enemy.x, enemy.z, camQuat);
+              window.__pokeSfx?.stopLoop("beam_clash_loop", 90);
+              window.__pokeSfx?.play("beam_break", { gain: 0.95 });
               this._eaSpawnFct(enemy.x, enemy.z, "BEAM BREAK!", "#fde047", true);
               this._eaApplyTypedDamage(d, enemy, 24, this._eaGetMoveType(allyBeam.moveId, allyBeam.elem), enemy.x, enemy.z, camQuat, { fctBig: true });
               if (enemy.hp <= 0) this._eaHandleFighterKO("enemy", camQuat);
@@ -11909,6 +11934,7 @@
         this._spawnEastArenaImpact(tx - 0.65, tz + 0.25, "r3_157_impactrueno_side", 2.3, 0.55, camQuat, { noCombo: true, tint: 0xffffff, additive: true, yOffset: 5.15, rot: 0, spin: 0 });
         this._spawnEastArenaImpact(tx + 0.65, tz + 0.25, "r3_207_impactrueno_side2", 2.2, 0.55, camQuat, { noCombo: true, tint: 0xffffff, additive: true, yOffset: 5.05, rot: 0.25, spin: 0 });
         this._eaSpawnFct(tx, tz, "⚡ RAYO!", "#fde047", true);
+        window.__pokeSfx?.play("thunderbolt", { gain: 0.88 });
 
         const strikes = [
           { t: 0.14, ox:  0.00, oz:  0.00 },
@@ -11933,6 +11959,7 @@
         this._spawnEastArenaImpact(tx, tz + 0.2, "r3_157_impactrueno_side", 2.1, 0.42, camQuat, { noCombo: true, tint: 0xffffff, additive: true, yOffset: 4.95, rot: 0, spin: 0 });
         this._spawnEaVfxGroundRing(tx, tz, "elecRays", 2.4, 0.68, true);
         this._eaSpawnFct(tx, tz, "⚡ IMPACTRUENO!", "#fef08a", false);
+        window.__pokeSfx?.play("thunder_shock", { gain: 0.72 });
         d.delayedFx.push({ t: 0.32, fn: () => {
           if (!this._eastArenaDuelRoot || !this._eastArenaDuel || !target || target._disposed) return;
           this._eaSpawnSingleSkyBolt(team, attacker, target, target.x, target.z, dmg, false, camQuat, false);
@@ -12085,6 +12112,7 @@
       parts.push({ mesh: crest, vfxTex: vt2 ? vt2.tex : null, vfxFrames: vt2 ? Math.max(1, vt2.frames) : 1, lat: 0, baseSz: 3.8, isCrest: true });
 
       this._eaSfxPlay("special");
+      window.__pokeSfx?.play("surf", { gain: 0.85 });
       this._eaSpawnGroundDecal(attacker.x + dirX * 0.9, attacker.z + dirZ * 0.9, "waterRipple", 2.4, 6.0);
       attacker.iFrames = Math.max(attacker.iFrames || 0, 0.95);
       d.waves.push({
@@ -12431,6 +12459,7 @@
       attacker.animElapsed = 0;
       attacker.iFrames = Math.max(attacker.iFrames || 0, isAir ? (totalAnim - 0.12) : 0.30);
       this._eaSfxPlay("dash");
+      window.__pokeSfx?.play(isExtreme ? "extreme_speed" : isAir ? "dragon_ascent" : isCrunch ? "crunch" : "giga_impact", { gain: 0.88 });
       this._spawnEastArenaGhost(attacker);
       if (isAir) {
         this._spawnEastArenaImpact(attacker.x, attacker.z, "smokePuff", 1.55, 0.28, camQuat, { noCombo: true, tint: 0xe2e8f0, additive: false });
