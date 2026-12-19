@@ -9919,7 +9919,6 @@
       try {
         if (_koPokeId > 0) window.CriesArena2d?.playKO(_koPokeId, { side, isBoss: _koIsBoss });
       } catch (_) {}
-      window.__pokeSfx?.play("ko_faint", { gain: 0.72 });
       try {
         try { this._eaClearBeams(d); } catch (_) { if (Array.isArray(d.beams)) d.beams.length = 0; }
         try { this._eaClearProjectiles(d); } catch (_) { if (Array.isArray(d.projectiles)) d.projectiles.length = 0; }
@@ -11137,6 +11136,8 @@
 
     _eaClearBeams(d) {
       this._eaDisposeBeamClashBall(d);
+      if (d) { d._beamClashThisFrame = false; d._beamClashLoopActive = false; }
+      window.__pokeSfx?.stopLoop("beam_clash_loop", 90);
       if (!d || !Array.isArray(d.beams) || !this._eastArenaDuelRoot) return;
       for (let i = 0; i < d.beams.length; i++) {
         const b = d.beams[i];
@@ -11414,6 +11415,7 @@
               b._clashed = true;
               if (ls) { ls.struggleRatio = 0.5; ls.struggleTime = 0; }
               this._eaSpawnFct(clashX, clashZ, "¡CHOQUE DE HACES!", "#38bdf8", true);
+              d._beamClashLoopActive = true;
               window.__pokeSfx?.startLoop("beam_clash_loop", { gain: 0.65, fadeInMs: 140 });
             }
             if (ls && ls.struggleRatio >= 0.95) {
@@ -13706,13 +13708,25 @@
       // Beams, Waves, Sky Bolts & Dash Strikes (v159)
       this._eaUpdateBeams(d, dt, ally, enemy, R, camQuat);
       this._eaUpdateBeamClashBall(d, dt, d._beamClashX || 0, d._beamClashZ || 0, d._beamClashRatio || 0.5, !!d._beamClashThisFrame, camQuat);
-      if (!d._beamClashThisFrame && this._eaLabState) this._eaLabState.struggleActive = false;
+      if (d._beamClashThisFrame) {
+        if (!d._beamClashLoopActive) {
+          d._beamClashLoopActive = true;
+          window.__pokeSfx?.startLoop("beam_clash_loop", { gain: 0.65, fadeInMs: 120 });
+        }
+      } else {
+        if (d._beamClashLoopActive) {
+          d._beamClashLoopActive = false;
+          window.__pokeSfx?.stopLoop("beam_clash_loop", 90);
+        }
+        if (this._eaLabState) this._eaLabState.struggleActive = false;
+      }
       if (this._eaLabState && this._eaLabState.burstCd > 0) this._eaLabState.burstCd = Math.max(0, this._eaLabState.burstCd - dt);
       this._eaUpdateWaves(d, dt, ally, enemy, R, camQuat);
       this._eaUpdateSkyBolts(d, dt, ally, enemy, camQuat);
       this._eaUpdateDashStrikes(d, dt, ally, enemy, R, camQuat);
       this._eaUpdateV163Mechanics(d, dt, ally, enemy, R, camQuat);
       if (d.phase !== "active") {
+        if (d._beamClashLoopActive) { d._beamClashLoopActive = false; window.__pokeSfx?.stopLoop("beam_clash_loop", 80); }
         this._syncEastArenaHud(state);
         return;
       }
