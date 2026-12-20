@@ -13237,7 +13237,7 @@
       if (!isAct || !catOrder) return null;
 
       // Use user-curated action frames when defined (e.g. #025 Pikachu attack)
-      const curated = (this._eaArenaCuratedFrames[keyG] || this._eaArenaCuratedFrames[String(pmdData.id)] || null);
+      const curated = (this._eaArenaCuratedFrames[keyG] || this._eaArenaCuratedFrames[String(pmdData.id)] || this._eaArenaCuratedFrames[`${pmdData.id}_male`] || null);
       const curatedList = curated && curated[animState];
       if (Array.isArray(curatedList) && curatedList.length > 0 && pmdData.categories && pmdData.categories[animState]) {
         const cat = pmdData.categories[animState];
@@ -13265,7 +13265,7 @@
       if (!info) return null;
 
       // Filter out confirmed bad cells for Arena 2D without touching overworld _pmdDirMap
-      const badEntry = (this._eaArenaBadCells[keyG] || this._eaArenaBadCells[String(pmdData.id)] || null);
+      const badEntry = (this._eaArenaBadCells[keyG] || this._eaArenaBadCells[String(pmdData.id)] || this._eaArenaBadCells[`${pmdData.id}_male`] || null);
       const badList = badEntry && badEntry[info.cat];
       if (Array.isArray(badList) && badList.length > 0 && badList.includes(info.fIdx)) {
         const cat = pmdData.categories && pmdData.categories[info.cat];
