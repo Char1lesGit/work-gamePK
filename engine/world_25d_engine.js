@@ -2947,22 +2947,24 @@
       this._livingClouds = [];
       for (let i = 0; i < 6; i++) {
         const cMat = new THREE.MeshBasicMaterial({
-          map: cloudTex, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide
+          map: cloudTex, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide
         });
         const cm = new THREE.Mesh(cloudGeo, cMat);
+        cm.renderOrder = -6;
         const cx = -24 + i * 9.6;
         const cz = -16 + (i % 3) * 11.5;
-        const cy = 9.2 + (i % 2) * 1.6;
+        const cy = 9.6 + (i % 2) * 1.6;
         cm.position.set(cx, cy, cz);
         cm.rotation.x = -Math.PI * 0.36;
         lg.add(cm);
 
         const sMat = new THREE.MeshBasicMaterial({
-          map: cloudShTex, transparent: true, opacity: 0.24, depthWrite: false
+          map: cloudShTex, transparent: true, opacity: 0.16, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2
         });
         const sm = new THREE.Mesh(cloudShGeo, sMat);
+        sm.renderOrder = -12;
         sm.rotation.x = -Math.PI * 0.5;
-        sm.position.set(cx + 1.8, 0.045, cz + 2.6);
+        sm.position.set(cx + 1.8, 0.018, cz + 2.6);
         lg.add(sm);
 
         this._livingClouds.push({
@@ -3239,6 +3241,14 @@
           if (cl.mesh.position.x > 28) cl.mesh.position.x = -28;
           cl.sh.position.x = cl.mesh.position.x + 1.8;
           cl.sh.position.z = cl.mesh.position.z + 2.6;
+          if (cl.sh.material) {
+            const px = (this.playerPos && this.playerPos.x) || 0;
+            const pz = (this.playerPos && this.playerPos.z) || 0;
+            const cx2 = cl.sh.position.x, cz2 = cl.sh.position.z;
+            const under = Math.abs(px - cx2) < 5.2 && Math.abs(pz - cz2) < 3.6;
+            const targetOp = under ? 0.06 : 0.16;
+            cl.sh.material.opacity += (targetOp - cl.sh.material.opacity) * Math.min(1, safeDt * 6.0);
+          }
         }
       }
 
@@ -8243,14 +8253,14 @@
       const descEl = typeof document !== "undefined" ? document.getElementById("hudZoneDesc") : null;
       if (active) {
         this._prevZoneName = nameEl ? nameEl.textContent : "Pueblo Paleta";
-        if (nameEl) nameEl.textContent = "Arena 2D (Este)";
-        if (descEl) descEl.textContent = "Arena 2D · Pulsa 'Lanzar Pokémon' para combatir contra Charizard";
+        if (nameEl) nameEl.textContent = "Arena (Este)";
+        if (descEl) descEl.textContent = "Arena · Pulsa 'Lanzar Pokémon' para combatir contra Charizard";
         if (this.playerPos) this.playerPos.set(-(this._getZoneCircleRadius("eastArena") - 2.8), 0, 0);
         this.playerDir = 3;
         this.setCameraFreeLook(false);
       } else {
         if (nameEl && this._prevZoneName) nameEl.textContent = this._prevZoneName;
-        if (descEl) descEl.textContent = "Santuario Pueblo Paleta · Tus Pokémon capturados pasean libres aquí · Camina al este a Arena 2D";
+        if (descEl) descEl.textContent = "Santuario Pueblo Paleta · Tus Pokémon capturados pasean libres aquí · Camina al este a Arena";
         if (this.playerPos) this.playerPos.set(this._getZoneCircleRadius("exterior") - 2.6, 0, 0);
         this.playerDir = 1;
         this.setCameraFreeLook(false);
@@ -8932,7 +8942,7 @@
       wrap.innerHTML = `
         <button type="button" id="eaLabToggle"><span class="dot"></span><span>Lab Parry</span></button>
         <section id="eaLabPanel" hidden>
-          <div class="ea-lab-hdr"><span>Lab · Arena 2D</span><button type="button" id="eaLabClose" style="background:none;border:0;color:#cbd5e1;font-size:14px;cursor:pointer;">✕</button></div>
+          <div class="ea-lab-hdr"><span>Lab · Arena</span><button type="button" id="eaLabClose" style="background:none;border:0;color:#cbd5e1;font-size:14px;cursor:pointer;">✕</button></div>
           <div class="ea-lab-row"><div><strong>Multi-touch iPad</strong><small>2D Parry · 3D Swipe · 4D Hold · 5D Burst</small></div><button type="button" class="ea-sw" id="eaLabMT" role="switch" aria-checked="true"><span></span></button></div>
           <div class="ea-lab-row"><div><strong>Beam Clash Ball</strong><small>Bola blanco-azul-roja (sin nube)</small></div><button type="button" class="ea-sw" id="eaLabBeam" role="switch" aria-checked="true"><span></span></button></div>
           <div><div class="ea-lab-lbl">Ventana de Parry</div><div class="ea-seg" id="eaLabWin">
@@ -9172,15 +9182,40 @@
       target.hp = Math.max(0, target.hp - finalDmg);
       const _isBeamTick = !!(o.beamObj && o.beamObj._typedFctShown);
       if (o.beamObj) o.beamObj._typedFctShown = true;
+      const _shkMult = (this._eaFxOpts && typeof this._eaFxOpts.screenShakeMult === "number") ? this._eaFxOpts.screenShakeMult : 1.0;
+      const _att = (d && target === d.ally) ? d.enemy : (d ? d.ally : null);
+      const _sdx = (_att ? (target.x - _att.x) : 1);
+      const _sdz = (_att ? (target.z - _att.z) : 0);
+      const _sdLen = Math.hypot(_sdx, _sdz) || 1;
+      if (d && !this._eaReducedMotion()) {
+        d.shakeDirX = _sdx / _sdLen;
+        d.shakeDirZ = _sdz / _sdLen;
+      }
       if (rawMult >= 2 && !_isBeamTick) {
         this._eaSpawnFct(hitX, hitZ, `▲ ¡SÚPER EFECTIVO! -${finalDmg}`, "#FF9A3C", true);
         window.__pokeSfx?.play("hit_super", { gain: 0.92 });
+        if (d) {
+          d.shake = Math.min(1.0, Math.max(d.shake || 0, 0.58 * _shkMult));
+          d.shakeKickY = Math.max(d.shakeKickY || 0, 0.34 * _shkMult);
+          d.zoomPunch = Math.max(d.zoomPunch || 0, 0.28);
+          this._eaTriggerCamFx("super", 1, 0, 1.05);
+        }
       } else if (rawMult < 1 && !_isBeamTick) {
         this._eaSpawnFct(hitX, hitZ, `▼ NO MUY EFECTIVO -${finalDmg}`, "#A9B4C2", false);
         window.__pokeSfx?.play("hit_not_very", { gain: 0.55 });
+        if (d) d.shake = Math.min(1.0, Math.max(d.shake || 0, 0.18 * _shkMult));
       } else {
         this._eaSpawnFct(hitX, hitZ, "-" + finalDmg, o.fctColor || (target === (d && d.ally) ? "#f87171" : "#ffffff"), !!o.fctBig);
-        if (!_isBeamTick) window.__pokeSfx?.play("hit_neutral", { gain: 0.72 });
+        if (!_isBeamTick) {
+          window.__pokeSfx?.play("hit_neutral", { gain: 0.72 });
+          if (d) {
+            const _baseDmgShake = o.fctBig ? 0.44 : Math.min(0.42, 0.22 + finalDmg * 0.004);
+            d.shake = Math.min(1.0, Math.max(d.shake || 0, _baseDmgShake * _shkMult));
+            if (o.fctBig) d.shakeKickY = Math.max(d.shakeKickY || 0, 0.24 * _shkMult);
+          }
+        } else if (d) {
+          d.shake = Math.min(1.0, Math.max(d.shake || 0, 0.14 * _shkMult));
+        }
       }
       return { dmg: finalDmg, rawMult, calMult, outcome: "HIT" };
     },
@@ -9955,8 +9990,11 @@
             d.enemy = this._eaSpawnEnemyFromDef(nextDef, 4.2, 0);
             if (d.enemy) d.enemy.iFrames = Math.max(d.enemy.iFrames || 0, 0.75);
             d.enemyGhostHp = d.enemy ? d.enemy.hp : 0;
-            d.hitstop = 0.08;
-            d.shake = 0.35;
+            d.hitstop = 0.085;
+            d.shake = Math.max(d.shake || 0, 0.72);
+            d.shakeKickY = Math.max(d.shakeKickY || 0, 0.78);
+            d.zoomPunch = Math.max(d.zoomPunch || 0, 0.85);
+            this._eaTriggerCamFx("ko", 1, 0.3, 1.25);
             d.toastTimer = 1.25;
             const c = this._eaHudCache;
             if (c && c.clashToast) {
@@ -10493,6 +10531,33 @@
       }
     },
 
+    _eaTriggerCamFx(kind, dirX = 1, dirZ = 0, strength = 1.0) {
+      const d = this._eastArenaDuel;
+      if (!d) return;
+      const len = Math.hypot(dirX, dirZ) || 1;
+      const nx = dirX / len, nz = dirZ / len;
+      const presets = {
+        bite:  { dur: 0.34, zoom: 0.95, dutch: 0.085, dropY: -1.4, pull: -0.9, orbit: 0.04, whip: 0.75, fov: -5.2 },
+        beam:  { dur: 0.55, zoom: 0.35, dutch: 0.045, dropY: 0.65, pull: 2.2,  orbit: 0.14, whip: 0.45, fov:  4.2 },
+        slam:  { dur: 0.56, zoom: 1.25, dutch: 0.12,  dropY: -3.4, pull: -1.6, orbit: 0.05, whip: 1.15, fov: -6.8 },
+        dash:  { dur: 0.32, zoom: 0.55, dutch: 0.065, dropY: -0.5, pull: 0.8,  orbit: 0.11, whip: 1.35, fov:  3.0 },
+        super: { dur: 0.44, zoom: 1.10, dutch: 0.125, dropY: -1.8, pull: -1.4, orbit: 0.18, whip: 0.95, fov: -6.0 },
+        parry: { dur: 0.38, zoom: 0.92, dutch: -0.10, dropY: -1.0, pull: -0.7, orbit: -0.20, whip: -0.85, fov: -4.8 },
+        ko:    { dur: 1.15, zoom: 1.35, dutch: 0.14,  dropY: -3.2, pull: -2.2, orbit: 0.42, whip: 0.65, fov: -7.5 }
+      };
+      const pr = presets[kind] || presets.dash;
+      const cur = d._camFx;
+      if (cur && cur.age < cur.dur && cur.kind === "ko" && kind !== "ko") return;
+      d._camFx = {
+        kind, age: 0, dur: pr.dur,
+        dirX: nx, dirZ: nz,
+        strength: Math.max(0.35, Math.min(1.5, strength)),
+        sign: (Math.random() < 0.5 ? 1 : -1),
+        zoom: pr.zoom, dutch: pr.dutch, dropY: pr.dropY,
+        pull: pr.pull, orbit: pr.orbit, whip: pr.whip, fov: pr.fov
+      };
+    },
+
     _spawnEastArenaImpact(x, z, vfxKey, scale, life, camQuat, opts = {}) {
       const d = this._eastArenaDuel;
       if (!d || !this._eastArenaDuelRoot || typeof THREE === "undefined") return;
@@ -10539,7 +10604,9 @@
         rot: initRot,
         spin: opts.spin != null ? opts.spin : (isRock ? (Math.random() < 0.5 ? -3.8 : 3.8) : (Math.random() - 0.5) * 2.2),
         elastic: opts.elastic !== false,
-        pillar: opts.pillar || null
+        pillar: opts.pillar || null,
+        baseOpacity: opts.opacity != null ? opts.opacity : 0.96,
+        noFadeUntil: opts.noFadeUntil != null ? opts.noFadeUntil : 0.65
       });
       if (!opts.noCombo && !vfxKey.startsWith("clash") && !vfxKey.endsWith("Exp") && !vfxKey.startsWith("elecFlash") && !vfxKey.startsWith("slashArc") && !vfxKey.startsWith("firePillar") && !vfxKey.startsWith("shadowPunch") && !vfxKey.startsWith("hydroCannon") && !vfxKey.startsWith("iceCube")) {
         const el = /fire|flame|ember|llamarada|lanzallamas|igneo|fuego|explosion/i.test(vfxKey) ? "fire"
@@ -10767,7 +10834,7 @@
       ventisca:       { proj: "iceShard", body: "", mistKey: "smokePuff", impact: "iceShard", decal: "blueOrbit", tint: 0x0284c7, noBeam: true, gustCount: 8 },
       doble_equipo:   { impact: "smokePuff", decal: "blueOrbit", tint: 0x38bdf8, spawnKey: "blueSparkle", dealsDamage: false },
       rapid_spin:     { proj: "r3_124_giro_rapido", impact: "r3_29_piedra", decal: "rockDebris", tint: 0xffffff, ringCount: 3, knockback: 12.8 },
-      carga_dragon:   { proj: "r3_146_carga_dragon", impact: "r3_24_impacto_suelo", decal: "rockDebris", tint: 0xffffff, airAttack: true, heavySlam: true, peakHeight: 4.5, peakScale: 2.0, riseTime: 0.22, hangTime: 0.14, slamTime: 0.11, recTime: 0.24, diveStretchY: 1.32, diveStretchX: 0.76, landSquashX: 1.38, landSquashY: 0.70, knockback: 10.6, shake: 0.68, shakeKickY: 0.58, zoomPunch: 0.90, lightDip: 0.24, hitstop: 0.100, ringKey: "fireRing", ringKey2: "clashRing" },
+      carga_dragon:   { proj: "r3_146_carga_dragon", impact: "r3_24_impacto_suelo", decal: "rockDebris", tint: 0xffffff, airAttack: true, heavySlam: true, peakHeight: 4.5, peakScale: 2.0, riseTime: 0.22, hangTime: 0.14, slamTime: 0.11, recTime: 0.24, diveStretchY: 1.32, diveStretchX: 0.76, landSquashX: 1.38, landSquashY: 0.70, knockback: 10.6, shake: 0.92, shakeKickY: 0.98, zoomPunch: 1.15, slamZoomShake: 0.85, lightDip: 0.24, hitstop: 0.100, ringKey: "fireRing", ringKey2: "clashRing" },
       ascenso_draco:  { proj: "r3_147_ascenso_draco", ascentKey: "r3_149_ascenso_shock", impact: "r3_24_impacto_suelo", decal: "decalBurn", tint: 0xffffff, airAttack: true, peakHeight: 4.4, peakScale: 1.44, riseTime: 0.26, hangTime: 0.24, slamTime: 0.14, knockback: 10.6, shake: 0.48, hitstop: 0.085 },
       triturar:       { proj: "r3_118_triturar_right", projLeft: "r3_118_triturar_left", projDL: "r3_118_triturar_dl", projDR: "r3_118_triturar_dr", impact: "r3_118_triturar_right", decal: "rockDebris", tint: 0xffffff, crunchBite: true, lockRotZero: true, biteDur: 0.36, f2SyncFrac: 0.44, shake: 0.30, hitstop: 0.048 },
       golpe_cuerpo:   { proj: "r3_12_golpe_cuerpo", impact: "r3_24_impacto_suelo", decal: "rockDebris", tint: 0xffffff, airAttack: true, peakHeight: 2.6, peakScale: 1.28, riseTime: 0.20, hangTime: 0.16, slamTime: 0.13, knockback: 7.4, shake: 0.38, hitstop: 0.065 },
@@ -12601,6 +12668,7 @@
       attacker.iFrames = Math.max(attacker.iFrames || 0, isAir ? (totalAnim - 0.12) : 0.30);
       this._eaSfxPlay("dash");
       window.__pokeSfx?.play(isExtreme ? "extreme_speed" : isAir ? "dragon_ascent" : isCrunch ? "crunch" : "giga_impact", { gain: 0.88 });
+      this._eaTriggerCamFx(isCrunch ? "dash" : (isAir ? "slam" : "dash"), dirX, dirZ, isExtreme ? 1.25 : 0.9);
       this._spawnEastArenaGhost(attacker);
       if (isAir) {
         this._spawnEastArenaImpact(attacker.x, attacker.z, "smokePuff", 1.55, 0.28, camQuat, { noCombo: true, tint: 0xe2e8f0, additive: false });
@@ -12787,13 +12855,18 @@
               this._eaSpawnGroundDecal(att.x, att.z, c.decal || "rockDebris", ds.heavySlam ? 2.55 : 2.15, ds.heavySlam ? 9.5 : 8.5);
               this._eaSfxPlay("hit");
 
-              // Camera punch — always fires on ground contact (whiff still feels heavy!)
-              const baseShake = c.shake || 0.42;
-              d.shake = Math.max(d.shake || 0, isInRange && !isDodged ? baseShake : baseShake * 0.72);
-              if (ds.heavySlam && !reduced) {
-                const kick = c.shakeKickY || 0.58;
-                d.shakeKickY = Math.max(d.shakeKickY || 0, isInRange && !isDodged ? kick : kick * 0.65);
-                d.zoomPunch = Math.max(d.zoomPunch || 0, (isInRange && !isDodged ? (c.zoomPunch || 0.90) : (c.zoomPunch || 0.90) * 0.55));
+              // Camera punch — always fires on ground contact; direct hit is much more aggressive!
+              const _cdCleanHit = isInRange && !isDodged;
+              const baseShake = Math.max(c.shake || 0.72, ds.heavySlam ? 0.92 : 0.64);
+              d.shake = Math.min(1.0, Math.max(d.shake || 0, _cdCleanHit ? 1.0 : baseShake * 0.80));
+              if (ds.heavySlam) {
+                const kick = Math.max(c.shakeKickY || 0.95, 0.95);
+                d.shakeKickY = Math.min(1.25, Math.max(d.shakeKickY || 0, _cdCleanHit ? kick * 1.22 : kick * 0.78));
+                d.zoomPunch = Math.min(1.35, Math.max(d.zoomPunch || 0, _cdCleanHit ? (c.zoomPunch || 1.15) * 1.18 : (c.zoomPunch || 0.90) * 0.72));
+                // Dedicated un-lerped vertical zoom-in/out slam shake (ground impact vs aggressive direct hit)
+                d.slamZoomShake = Math.max(d.slamZoomShake || 0, _cdCleanHit ? 1.30 : (c.slamZoomShake || 0.78));
+                d.slamZoomAge = 0;
+                this._eaTriggerCamFx("slam", ds.dirX, ds.dirZ, _cdCleanHit ? 1.50 : 0.92);
                 if (isInRange && !isDodged) {
                   d.lightDip = Math.max(d.lightDip || 0, c.lightDip || 0.24);
                   if (this._eaHudCache && this._eaHudCache.lightDip) this._eaHudCache.lightDip.style.opacity = d.lightDip.toFixed(2);
@@ -12859,7 +12932,7 @@
               if (ds.dirX < 0) bKey = (ds.dirZ > 0.45 && c.projDL) ? c.projDL : (c.projLeft || "r3_118_triturar_left");
               else bKey = (ds.dirZ > 0.45 && c.projDR) ? c.projDR : (c.proj || "r3_118_triturar_right");
               ds.biteKey = bKey;
-              this._spawnEastArenaImpact(tgt.x, tgt.z, bKey, 2.75, biteDur, camQuat, { noCombo: true, tint: 0xffffff, additive: false, yOffset: 0.25, rot: 0, spin: 0 });
+              this._spawnEastArenaImpact(tgt.x, tgt.z, bKey, 3.15, biteDur, camQuat, { noCombo: true, tint: 0xffffff, additive: false, opacity: 1.0, noFadeUntil: 0.86, renderOrder: 26, depthTest: false, yOffset: 0.30, rot: 0, spin: 0 });
             }
             const _biteDur = (ds.cfg && ds.cfg.biteDur) || 0.36;
             const _f2Offset = _biteDur * ((ds.cfg && ds.cfg.f2SyncFrac) || 0.44);
@@ -12869,6 +12942,7 @@
               this._eaSfxPlay("hit");
               d.shake = Math.max(d.shake || 0, (ds.cfg && ds.cfg.shake) || 0.30);
               d.hitstop = Math.max(d.hitstop || 0, (ds.cfg && ds.cfg.hitstop) || 0.075);
+              this._eaTriggerCamFx("bite", ds.dirX, ds.dirZ, 1.15);
               if (d.phase === "active" && Math.hypot(tgt.x - att.x, tgt.z - att.z) <= (att.r + tgt.r + 2.8)) {
                 if (tgt === ally && ally.iFrames > 0) {
                   this._eaSpawnFct(tgt.x, tgt.z, "ESQUIVA!", "#7dd3fc", false);
@@ -13396,13 +13470,20 @@
     },
 
     _eaReducedMotion() {
-      if (this._eaReducedMotionCached !== undefined) return this._eaReducedMotionCached;
       try {
-        this._eaReducedMotionCached = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        if (typeof window === "undefined" || !window.matchMedia) return false;
+        if (!this._eaRmMql) {
+          this._eaRmMql = window.matchMedia("(prefers-reduced-motion: reduce)");
+          const onChange = (ev) => { this._eaReducedMotionCached = !!(ev && ev.matches); };
+          if (typeof this._eaRmMql.addEventListener === "function") this._eaRmMql.addEventListener("change", onChange);
+          else if (typeof this._eaRmMql.addListener === "function") this._eaRmMql.addListener(onChange);
+        }
+        // Always read live value so toggling Reduce Motion on iPad takes effect immediately
+        this._eaReducedMotionCached = !!this._eaRmMql.matches;
+        return this._eaReducedMotionCached;
       } catch (_) {
-        this._eaReducedMotionCached = false;
+        return false;
       }
-      return this._eaReducedMotionCached;
     },
 
     _eaCalcHitstop(baseDmg, elem, opts) {
@@ -13834,15 +13915,20 @@
       if (enemy.squashTimer > 0) enemy.squashTimer = Math.max(0, enemy.squashTimer - dt);
       if (ally.hitstunTimer > 0) ally.hitstunTimer = Math.max(0, ally.hitstunTimer - dt);
       if (enemy.hitstunTimer > 0) enemy.hitstunTimer = Math.max(0, enemy.hitstunTimer - dt);
-      if (d.zoomPunch > 0) d.zoomPunch = Math.max(0, d.zoomPunch - dt * 5.2);
+      if (d.zoomPunch > 0) d.zoomPunch = Math.max(0, d.zoomPunch - dt * 2.25);
+      if (d.slamZoomShake > 0) {
+        d.slamZoomAge = (d.slamZoomAge || 0) + dt;
+        d.slamZoomShake = d.slamZoomShake * Math.exp(-3.4 * dt);
+        if (d.slamZoomShake < 0.015) { d.slamZoomShake = 0; d.slamZoomAge = 0; }
+      }
       if (d.impactFlashTimer > 0) {
         d.impactFlashTimer = Math.max(0, d.impactFlashTimer - dt);
         if (d.impactFlashTimer === 0 && !(d.mangaTimer > 0) && this._eaHudCache && this._eaHudCache.mangaInvert) {
           this._eaHudCache.mangaInvert.style.display = "none";
         }
       }
-      if (d.shake > 0) d.shake = Math.max(0, d.shake - dt * 3.4);
-      if (d.shakeKickY > 0) d.shakeKickY = d.shakeKickY * Math.exp(-16 * dt);
+      if (d.shake > 0) d.shake = Math.max(0, d.shake - dt * 1.45);
+      if (d.shakeKickY > 0) d.shakeKickY = d.shakeKickY * Math.exp(-5.8 * dt);
       if (d.shakeKickY < 0.005) d.shakeKickY = 0;
       if (Array.isArray(d.pendingRings) && d.pendingRings.length > 0) {
         for (let ri = d.pendingRings.length - 1; ri >= 0; ri--) {
@@ -14412,7 +14498,7 @@
                 : (0.85 + p * 0.35);
               imp.mesh.scale.set((imp.baseW || 2.0) * sc * _flipSign, (imp.baseH || 2.0) * sc, 1);
               imp.mesh.rotateZ((imp.rot || 0) + (imp.spin || 0) * imp.age);
-              if (imp.mesh.material && p > 0.65) imp.mesh.material.opacity = Math.max(0, (1 - p) / 0.35);
+              if (imp.mesh.material) { const _fu = imp.noFadeUntil != null ? imp.noFadeUntil : 0.65; const _bo = imp.baseOpacity != null ? imp.baseOpacity : 0.96; imp.mesh.material.opacity = p > _fu ? _bo * Math.max(0, (1 - p) / Math.max(0.05, 1 - _fu)) : _bo; }
             }
           }
         }
@@ -14801,6 +14887,12 @@
     },
 
     triggerPokemonAnim(entity, state = "attack", duration = 0.65, dir8 = null) {
+      // "hurt" es exclusivo de Arena 2D en el mundo (no se activa en sobre-mundo ni en otros modos)
+      if (state === "hurt") {
+        const d = this._eastArenaDuel;
+        const isArenaFighter = !!(d && (entity === d.ally || entity === d.enemy));
+        if (!isArenaFighter) return false;
+      }
       if (!entity) return false;
       const allowed = { movement: 1, idle: 1, sleep: 1, attack: 1, special_attack: 1, hurt: 1 };
       const st = allowed[state] ? state : "attack";
@@ -15319,7 +15411,7 @@
               other.pauseTimer = Math.max(other.pauseTimer || 0, 0.85);
               if (Math.random() < 0.40) {
                 this.triggerPokemonAnim(pk, Math.random() < 0.5 ? "attack" : "special_attack", 0.65, dirAB);
-                this.triggerPokemonAnim(other, "hurt", 0.48, dirBA);
+                other.happyJump = Math.max(other.happyJump || 0, 0.24);
                 this._showPokemonEmotion(pk, "spark", 1.2);
               } else {
                 this._showPokemonEmotion(pk, "heart", 1.3);
@@ -18687,25 +18779,73 @@
           const minCamH = tzBlend > 0.1 ? 2.4 : 4.5;
           // v171: Aerial top-down angle ~61.8° (was 39.1°) so sprites & VFX read cleanly from above
           const _eaDuel = this._eastArenaDuel;
-          const _eaZoom = (_eaUseDuelCam && _eaDuel && _eaDuel.zoomPunch > 0 && !this._eaReducedMotion()) ? Math.min(1, _eaDuel.zoomPunch) : 0;
-          const _eaDist = _eaUseDuelCam ? (10.6 - _eaZoom * 1.15) : ox;
-          const _eaOz = _eaUseDuelCam ? (10.6 - _eaZoom * 1.15) : oz;
-          const _eaH = _eaUseDuelCam ? (19.8 - _eaZoom * 2.15) : Math.max(minCamH, baseH);
-          const _eaTrauma = (_eaUseDuelCam && _eaDuel && _eaDuel.shake > 0 && !this._eaReducedMotion()) ? Math.min(1, _eaDuel.shake) : 0;
-          const _eaShk = _eaTrauma * _eaTrauma * 0.68;
-          let _eaSx = 0, _eaSz = 0;
+          const _eaRmMul = this._eaReducedMotion() ? 0.38 : 1.0;
+          // === v184 EXPERIMENTAL ARENA 2D CINEMATIC CAMERA FX ===
+          let _cfxZoom = 0, _cfxDrop = 0, _cfxPull = 0, _cfxOrbit = 0, _cfxWhipX = 0, _cfxWhipZ = 0, _cfxDutch = 0, _cfxFov = 0;
+          if (_eaUseDuelCam && _eaDuel && _eaDuel._camFx) {
+            const cfx = _eaDuel._camFx;
+            cfx.age += Math.min(0.05, dt || 0.016);
+            if (cfx.age >= cfx.dur) {
+              _eaDuel._camFx = null;
+            } else {
+              const u = cfx.age / cfx.dur;
+              const env = Math.sin(u * Math.PI) * Math.pow(1 - u * 0.65, 0.9) * cfx.strength * _eaRmMul;
+              const punch = Math.exp(-u * 6.5) * cfx.strength * _eaRmMul;
+              _cfxZoom = cfx.zoom * env;
+              _cfxDrop = cfx.dropY * env;
+              _cfxPull = cfx.pull * env;
+              _cfxOrbit = cfx.orbit * env * cfx.sign;
+              _cfxWhipX = cfx.dirX * cfx.whip * punch;
+              _cfxWhipZ = cfx.dirZ * cfx.whip * punch;
+              _cfxDutch = cfx.dutch * env * cfx.sign;
+              _cfxFov = cfx.fov * env;
+            }
+          }
+          const _eaZoom = (_eaUseDuelCam && _eaDuel && _eaDuel.zoomPunch > 0) ? Math.min(1, _eaDuel.zoomPunch) * _eaRmMul : 0;
+          const _eaTotalZoom = Math.min(1.65, _eaZoom + _cfxZoom * 0.85);
+          const _eaDist = _eaUseDuelCam ? Math.max(6.2, 10.6 - _eaTotalZoom * 1.65 + _cfxPull) : ox;
+          const _eaOz = _eaUseDuelCam ? Math.max(6.2, 10.6 - _eaTotalZoom * 1.65 + _cfxPull) : oz;
+          const _eaH = _eaUseDuelCam ? Math.max(10.5, 19.8 - _eaTotalZoom * 2.85 + _cfxDrop) : Math.max(minCamH, baseH);
+          this._eaCamShakeOff = null;
+          const _eaShkMultCam = (this._eaFxOpts && typeof this._eaFxOpts.screenShakeMult === "number") ? this._eaFxOpts.screenShakeMult : 1.0;
+          const _eaTrauma = (_eaUseDuelCam && _eaDuel && _eaDuel.shake > 0) ? Math.min(1, _eaDuel.shake) : 0;
+          const _eaShk = Math.min(2.4, Math.pow(_eaTrauma, 1.35) * 2.15 * _eaShkMultCam * _eaRmMul);
+          if (_eaShk > 0 || (_eaDuel && _eaDuel.shakeKickY > 0)) {
+            this._eaShkPhase = (this._eaShkPhase || 0) + Math.min(0.05, dt || 0.016);
+          } else {
+            this._eaShkPhase = 0;
+          }
+          const _eaPh = this._eaShkPhase || 0;
+          let _eaSx = 0, _eaSz = 0, _eaRoll = 0, _eaVertOsc = 0;
           if (_eaShk > 0) {
             const dx = (_eaDuel && _eaDuel.shakeDirX) || 1;
             const dz = (_eaDuel && _eaDuel.shakeDirZ) || 0;
-            const kick = Math.sin(now * 0.145) * _eaShk;
-            const perp = Math.cos(now * 0.233) * _eaShk * 0.24;
+            const kick = (Math.sin(_eaPh * 58.0) * 0.72 + Math.cos(_eaPh * 97.0) * 0.28) * _eaShk;
+            const perp = Math.sin(_eaPh * 73.0 + 1.1) * _eaShk * 0.42;
             _eaSx = dx * kick - dz * perp;
             _eaSz = dz * kick + dx * perp;
+            _eaVertOsc = (Math.sin(_eaPh * 64.0) * 0.70 + Math.cos(_eaPh * 109.0) * 0.30) * Math.pow(_eaTrauma, 1.35) * 0.95 * _eaShkMultCam * _eaRmMul;
+            _eaRoll = Math.sin(_eaPh * 52.0) * Math.pow(_eaTrauma, 1.35) * 0.032 * _eaShkMultCam * _eaRmMul;
           }
-          const _eaKickY = (_eaUseDuelCam && _eaDuel && _eaDuel.shakeKickY > 0 && !this._eaReducedMotion()) ? Math.min(1.0, _eaDuel.shakeKickY) : 0;
-          const _eaSy = -_eaKickY * 0.78;
-          wantPos = new THREE.Vector3(camTargetX + (_eaUseDuelCam ? 0 : _eaDist) + _eaSx, _eaH + pyOff + _eaSy, camTargetZ + _eaOz + _eaSz);
-          wantLook = new THREE.Vector3(camTargetX + _eaSx * 0.5, 0.6 + pyOff + _eaSy * 0.45, camTargetZ - 0.5 * Math.cos(yaw));
+          const _eaKickY = (_eaUseDuelCam && _eaDuel && _eaDuel.shakeKickY > 0) ? Math.min(1.25, _eaDuel.shakeKickY) * _eaRmMul : 0;
+          // Un-lerped radial zoom-in/out + vertical slam shake (especially visible on Carga Dragón!)
+          const _eaSlamAmp = (_eaUseDuelCam && _eaDuel && _eaDuel.slamZoomShake > 0) ? Math.min(1.35, _eaDuel.slamZoomShake) * _eaRmMul * _eaShkMultCam : 0;
+          const _eaSlamAge = (_eaDuel && _eaDuel.slamZoomAge) || 0;
+          const _eaSlamOsc = _eaSlamAmp > 0 ? Math.sin(_eaSlamAge * 36.0) * _eaSlamAmp : 0;
+          const _eaSlamZoomInOut = _eaSlamAmp > 0 ? (Math.sin(_eaSlamAge * 26.0) * 1.55 + 0.55) * _eaSlamAmp : 0;
+          const _eaSy = _eaVertOsc - _eaKickY * 1.85 * _eaShkMultCam + _eaSlamOsc * 1.45;
+          const _eaFovPunch = (-_eaSlamZoomInOut * 3.4 - _eaZoom * 2.6 + _cfxFov) * _eaShkMultCam;
+          const _eaOrbitX = _eaUseDuelCam ? Math.sin(_cfxOrbit) * _eaDist : 0;
+          this._eaCamShakeOff = {
+            x: _eaSx + _cfxWhipX,
+            y: _eaSy,
+            z: _eaSz + _cfxWhipZ,
+            zoomIn: (_eaZoom * 1.45 + _eaSlamZoomInOut * 1.35) * _eaShkMultCam,
+            roll: _eaRoll + _cfxDutch,
+            fov: _eaFovPunch
+          };
+          wantPos = new THREE.Vector3(camTargetX + (_eaUseDuelCam ? _eaOrbitX : _eaDist), _eaH + pyOff, camTargetZ + _eaOz);
+          wantLook = new THREE.Vector3(camTargetX, 0.6 + pyOff, camTargetZ - 0.5 * Math.cos(yaw));
           if (this.pixel3DMode) {
             const snap = 0.045;
             wantPos.x = Math.round(wantPos.x / snap) * snap;
@@ -18752,8 +18892,42 @@
         this._camCurPos.lerp(wantPos, k);
         if (inPalletFree && this._camCurPos.y < 2.6) this._camCurPos.y = 2.6;
         this._camCurLook.lerp(wantLook, k);
-        camera.position.copy(this._camCurPos);
-        camera.lookAt(this._camCurLook);
+        const _eaSo = this._eaCamShakeOff;
+        if (_eaUseDuelCam && _eaSo && (_eaSo.x !== 0 || _eaSo.y !== 0 || _eaSo.z !== 0 || _eaSo.zoomIn || _eaSo.roll || _eaSo.fov)) {
+          let _px = this._camCurPos.x + _eaSo.x;
+          let _py = this._camCurPos.y + _eaSo.y;
+          let _pz = this._camCurPos.z + _eaSo.z;
+          if (_eaSo.zoomIn) {
+            const _vx = this._camCurLook.x - this._camCurPos.x;
+            const _vy = this._camCurLook.y - this._camCurPos.y;
+            const _vz = this._camCurLook.z - this._camCurPos.z;
+            const _vl = Math.hypot(_vx, _vy, _vz) || 1;
+            const _push = Math.max(-2.8, Math.min(3.8, _eaSo.zoomIn));
+            _px += (_vx / _vl) * _push;
+            _py += (_vy / _vl) * _push;
+            _pz += (_vz / _vl) * _push;
+          }
+          camera.position.set(_px, _py, _pz);
+          camera.lookAt(this._camCurLook.x + _eaSo.x * 0.18, this._camCurLook.y + _eaSo.y * 0.22, this._camCurLook.z + _eaSo.z * 0.12);
+          if (_eaSo.roll) camera.rotation.z += _eaSo.roll;
+          if (typeof camera.fov === "number" && !(this._teleTrans && this._teleTrans.active) && !(this._zoneSnapShake && this._zoneSnapShake.active)) {
+            if (this._eaBaseFov == null) this._eaBaseFov = camera.fov || 44;
+            const _targetEaFov = Math.max(32, Math.min(58, this._eaBaseFov + (_eaSo.fov || 0)));
+            if (Math.abs(camera.fov - _targetEaFov) > 0.04) {
+              camera.fov = _targetEaFov;
+              if (typeof camera.updateProjectionMatrix === "function") camera.updateProjectionMatrix();
+            }
+          }
+        } else {
+          camera.position.copy(this._camCurPos);
+          camera.lookAt(this._camCurLook);
+          if (_eaUseDuelCam && typeof camera.fov === "number" && this._eaBaseFov != null && !(this._teleTrans && this._teleTrans.active) && !(this._zoneSnapShake && this._zoneSnapShake.active)) {
+            if (Math.abs(camera.fov - this._eaBaseFov) > 0.04) {
+              camera.fov = this._eaBaseFov;
+              if (typeof camera.updateProjectionMatrix === "function") camera.updateProjectionMatrix();
+            }
+          }
+        }
         this._activeCamRef = camera;
         if (((this._teleTrans && this._teleTrans.active) || this._camReturnTimer > 0) && typeof camera.fov === "number" && !(this._zoneSnapShake && this._zoneSnapShake.active)) {
           const targetFov = wantTransFov !== null ? wantTransFov : (this._teleTransBaseFov || 44);
