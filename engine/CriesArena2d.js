@@ -1,4 +1,4 @@
-/*! CriesArena2d v182 - Dedicated KO Cries for Arena 2D (iPad Pro M1 Safari WebKit / GitHub Pages / Gemini Canvas) */
+/*! CriesArena2d v183 - Dedicated KO Cries for Arena 2D (iPad Pro M1 Safari WebKit / GitHub Pages / Gemini Canvas) */
 (function (global) {
   'use strict';
   if (global.CriesArena2d && global.CriesArena2d.__isCriesArena2d) return;
@@ -290,7 +290,7 @@
 
   global.CriesArena2d = {
     __isCriesArena2d: true,
-    version: 'v182',
+    version: 'v183',
     baseUrls: CRIES_ARENA_BASE_URLS.slice(),
     presets: KO_CRY_PRESETS,
     play: play,

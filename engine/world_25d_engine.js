@@ -11291,10 +11291,12 @@
         seqLinear: !!opts.seqLinear,
         seqTaper: !!opts.seqTaper,
         growTime: opts.growTime || ((opts.seqBeam) ? 0.05 : (useTaper ? 0.18 : 0.08)),
-        tickCd: 0.04,
-        tickInterval: 0.10,
-        dmgPerTick: opts.dmgPerTick || 5,
-        turnRate: opts.turnRate || 0.82,
+        tickCd: Math.max(0.06, opts.chargeDelay || 0.08),
+        tickInterval: Math.max(0.16, opts.tickInterval || 0.18),
+        dmgPerTick: opts.dmgPerTick || 4,
+        maxTotalDmg: opts.maxTotalDmg || 0,
+        _totalDmgApplied: 0,
+        turnRate: opts.turnRate || 0.48,
         moveId: opts.moveId || "",
         elem: opts.elem || (opts.decalKey === "waterRipple" ? "water" : (opts.decalKey === "decalBurn" ? "fire" : "")),
         moveType: opts.moveType || this._eaGetMoveType(opts.moveId, opts.elem || (opts.decalKey === "waterRipple" ? "water" : (opts.decalKey === "decalBurn" ? "fire" : "normal"))),
@@ -11321,7 +11323,7 @@
         muzzleKey: "", tipKey: "r3_174_bola_fuego", tipScale: 3.1,
         cone: true, tapered: true, noMuzzle: true, halfWidth: 1.48,
         tint: 0xffffff, glowHex: 0xff4500, coreHex: 0xfff59d,
-        dmgPerTick: enraged ? 5 : 4, turnRate: enraged ? 0.78 : 0.62, duration: 1.38, decalKey: "decalBurn"
+        dmgPerTick: enraged ? 4 : 3, tickInterval: 0.18, maxTotalDmg: enraged ? 34 : 26, turnRate: enraged ? 0.56 : 0.44, duration: 1.38, decalKey: "decalBurn"
       });
     },
 
@@ -11718,12 +11720,15 @@
           this._spawnEastArenaImpact(bx, bz, _bKey, 1.05 + midT * 0.85, 0.28, camQuat, { noCombo: true, tint: _bTint, spin: (Math.random() < 0.5 ? -5.0 : 5.0), additive: b.decalKey !== "rockBurst" });
           // v162: Keep beam trails pure vibrant fire/water (no dark brown smear over beam cone)
         }
-        if (hitTarget && b.tickCd <= 0) {
+        if (hitTarget && b.age >= (b.chargeDelay || 0) && b.tickCd <= 0) {
           b.tickCd = b.tickInterval;
+          const _beamCap = b.maxTotalDmg > 0 ? b.maxTotalDmg : Math.round((target.maxHp || 120) * 0.45);
           if (target === ally && ally.iFrames > 0) {
             this._eaSpawnFct(ally.x, ally.z, "ESQUIVA!", "#7dd3fc", false);
-          } else {
-            this._eaApplyTypedDamage(d, target, b.dmgPerTick, b.moveType || this._eaGetMoveType(b.moveId, b.elem), target.x, target.z, camQuat, { beamObj: b, moveId: b.moveId, elem: b.elem, fctBig: false });
+          } else if ((b._totalDmgApplied || 0) < _beamCap) {
+            const _remCap = Math.max(1, _beamCap - (b._totalDmgApplied || 0));
+            const _res = this._eaApplyTypedDamage(d, target, Math.min(b.dmgPerTick, _remCap), b.moveType || this._eaGetMoveType(b.moveId, b.elem), target.x, target.z, camQuat, { beamObj: b, moveId: b.moveId, elem: b.elem, fctBig: false });
+            if (_res && _res.dmg > 0) b._totalDmgApplied = (b._totalDmgApplied || 0) + _res.dmg;
             target.flashTimer = 0.085;
             target.vx += b.dirX * 3.0;
             target.vz += b.dirZ * 3.0;
@@ -12810,9 +12815,11 @@
           endScale: cfg.endScale,
           noMuzzle: !!cfg.noMuzzle || cfg.muzzle === "",
           growTime: cfg.growTime || 0.18,
-          dmgPerTick: Math.max(5, Math.round(mv.dmg * 0.72)),
-          turnRate: cfg.turnRate || (mv.id === "hidrobomba" ? 1.05 : 0.92),
-          duration: cfg.duration || (mv.id === "hidrobomba" ? 1.38 : 1.28),
+          tickInterval: Math.max(0.18, cfg.tick ? cfg.tick * 1.8 : 0.18),
+          dmgPerTick: Math.max(3, Math.round(mv.dmg * 0.34)),
+          maxTotalDmg: Math.round(mv.dmg * 3.1),
+          turnRate: Math.min(0.56, cfg.turnRate ? cfg.turnRate * 0.55 : (mv.id === "hidrobomba" ? 0.52 : 0.46)),
+          duration: cfg.duration || (mv.id === "hidrobomba" ? 1.32 : 1.24),
           decalKey: cfg.decal || (mv.elem === "water" ? "waterRipple" : (mv.elem === "ice" ? "blueOrbit" : (mv.elem === "dragon" ? "darkMemento" : (mv.elem === "psychic" ? "shadowVortex" : "decalBurn"))))
         });
         ally.animElapsed = 0;
@@ -13189,6 +13196,99 @@
       }
     },
 
+    // v184: Arena 2D verified frame exclusions & curated actions (read-only overworld _pmdDirMap untouched)
+    _eaArenaBadCells: {
+      "2": { special_attack: [0] },
+      "3_male": { special_attack: [0, 3] },
+      "4": { attack: [0], special_attack: [5] },
+      "7": { attack: [0, 1, 2] },
+      "8": { special_attack: [4, 5, 6, 7] },
+      "48": { special_attack: [1, 2, 13], hurt: [2] },
+      "63": { attack: [2], special_attack: [0] },
+      "81": { attack: [0] },
+      "93": { attack: [2] },
+      "94": { special_attack: [0, 1, 2] },
+      "124": { hurt: [1] },
+      "143": { attack: [5, 16] }
+    },
+    _eaArenaCuratedFrames: {
+      "25_male": { attack: [0, 1, 2, 3, 4, 5] }
+    },
+
+    _eaApplyArenaActionFrame(ent, rawIdx, isAct) {
+      const pmdData = ent.pmdData;
+      const tex = ent.tex;
+      const animState = ent.animState;
+      const g = (pmdData && pmdData.gender) || "neutral";
+      const keyG = (g !== "neutral") ? `${pmdData.id}_${g}` : String(pmdData.id);
+      const owEntry = this._getPmdDirEntry(pmdData);
+
+      // Protect overworld 8-dir lock: if _pmdDirMap stores 8-dir frames in "attack" (e.g. #048 Venonat), skip "attack" in Arena 2D
+      let catOrder;
+      if (animState === "special_attack") {
+        catOrder = (owEntry && owEntry.c === "attack") ? ["special_attack", "idle"] : ["special_attack", "attack", "idle"];
+      } else if (animState === "attack") {
+        catOrder = (owEntry && owEntry.c === "attack") ? ["special_attack", "idle"] : ["attack", "movement", "idle"];
+      } else if (animState === "hurt") {
+        catOrder = ["hurt", "idle"];
+      } else {
+        catOrder = null;
+      }
+      if (!isAct || !catOrder) return null;
+
+      // Use user-curated action frames when defined (e.g. #025 Pikachu attack)
+      const curated = (this._eaArenaCuratedFrames[keyG] || this._eaArenaCuratedFrames[String(pmdData.id)] || null);
+      const curatedList = curated && curated[animState];
+      if (Array.isArray(curatedList) && curatedList.length > 0 && pmdData.categories && pmdData.categories[animState]) {
+        const cat = pmdData.categories[animState];
+        if (cat.count > 0 && cat.cols > 0) {
+          const valid = curatedList.filter(i => i >= 0 && i < cat.count);
+          if (valid.length > 0) {
+            const fIdx = valid[((rawIdx % valid.length) + valid.length) % valid.length];
+            const r = Math.floor(fIdx / cat.cols);
+            const c = fIdx % cat.cols;
+            const W = pmdData.sheetW || 1;
+            const H = pmdData.sheetH || 1;
+            const fx = cat.x + c * (cat.cell_w + (cat.gap || 0));
+            const fy = cat.y + r * (cat.cell_h + (cat.gap || 0));
+            tex.repeat.set(cat.cell_w / W, cat.cell_h / H);
+            tex.offset.set(fx / W, 1.0 - (fy + cat.cell_h) / H);
+            const aspect = (cat.cell_w || 1) / Math.max(1, cat.cell_h || 1);
+            const norm = 1.0 / Math.max(1.0, Math.sqrt(aspect));
+            const flipX = (ent.dir8 === "E" || ent.dir8 === "SE" || ent.dir8 === "NE");
+            return { cat: animState, fIdx, count: cat.count, flipX, sx: aspect * norm, sy: norm };
+          }
+        }
+      }
+
+      const info = this._applyPmdFrame(tex, pmdData, catOrder, rawIdx, ent.dir8);
+      if (!info) return null;
+
+      // Filter out confirmed bad cells for Arena 2D without touching overworld _pmdDirMap
+      const badEntry = (this._eaArenaBadCells[keyG] || this._eaArenaBadCells[String(pmdData.id)] || null);
+      const badList = badEntry && badEntry[info.cat];
+      if (Array.isArray(badList) && badList.length > 0 && badList.includes(info.fIdx)) {
+        const cat = pmdData.categories && pmdData.categories[info.cat];
+        if (cat && cat.count > badList.length && cat.cols > 0) {
+          let safeIdx = info.fIdx;
+          for (let step = 1; step < cat.count; step++) {
+            const cand = (info.fIdx + step) % cat.count;
+            if (!badList.includes(cand)) { safeIdx = cand; break; }
+          }
+          const r = Math.floor(safeIdx / cat.cols);
+          const c = safeIdx % cat.cols;
+          const W = pmdData.sheetW || 1;
+          const H = pmdData.sheetH || 1;
+          const fx = cat.x + c * (cat.cell_w + (cat.gap || 0));
+          const fy = cat.y + r * (cat.cell_h + (cat.gap || 0));
+          tex.repeat.set(cat.cell_w / W, cat.cell_h / H);
+          tex.offset.set(fx / W, 1.0 - (fy + cat.cell_h) / H);
+          info.fIdx = safeIdx;
+        }
+      }
+      return info;
+    },
+
     _updateEastArenaPmdSprite(ent, now, dt, isMoving, camQuat) {
       if (!ent || !ent.mesh || !ent.group) return;
       ent.animElapsed = (ent.animElapsed || 0) + dt;
@@ -13200,11 +13300,10 @@
         const isAct = ent.animState === "attack" || ent.animState === "special_attack" || ent.animState === "hurt";
         const fps = isAct ? 10 : (isMoving ? 8 : 5);
         const rawIdx = Math.floor((isAct ? ent.animElapsed : now * 0.001) * fps);
-        const catOrder = ent.animState === "special_attack" ? ["special_attack", "attack", "idle"] :
-                         ent.animState === "attack" ? ["attack", "movement", "idle"] :
-                         ent.animState === "hurt" ? ["hurt", "idle"] :
-                         isMoving ? ["movement", "movement_2", "idle"] : ["idle", "movement", "other"];
-        const info = this._applyPmdFrame(ent.tex, ent.pmdData, catOrder, rawIdx, ent.dir8);
+        const catOrder = isMoving ? ["movement", "movement_2", "idle"] : ["idle", "movement", "other"];
+        const info = isAct
+          ? this._eaApplyArenaActionFrame(ent, rawIdx, true)
+          : this._applyPmdFrame(ent.tex, ent.pmdData, catOrder, rawIdx, ent.dir8);
         if (info) {
           const realKey = info.cat + "_" + ent.dir8 + "_" + info.fIdx;
           if (realKey !== ent.lastPmdKey) ent.lastPmdKey = realKey;
@@ -13492,7 +13591,6 @@
       } else if (mLen > 0.05) {
         const nx = moveX / mLen, nz = moveZ / mLen;
         ally.dashDirX = nx; ally.dashDirZ = nz;
-        ally.dir8 = this._quantizeDir8(nx, nz);
         ally.x += nx * 6.5 * dt;
         ally.z += nz * 6.5 * dt;
         isAllyMoving = true;
@@ -13503,6 +13601,10 @@
       const ex = ally.x - enemy.x, ez = ally.z - enemy.z;
       const dist = Math.hypot(ex, ez) || 0.001;
       const dirX = ex / dist, dirZ = ez / dist;
+      // v184: Player ally sprite ALWAYS faces the enemy in Arena 2D (even while strafing with joystick)
+      if (!d.beams || !d.beams.some(b => b.attacker === ally)) {
+        ally.dir8 = this._quantizeDir8(-dirX, -dirZ);
+      }
       if (enemy.telegraphTimer <= 0) enemy.dir8 = this._quantizeDir8(dirX, dirZ);
       enemy.strafeTimer -= dt;
       if (enemy.strafeTimer <= 0) {
