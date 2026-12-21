@@ -8418,6 +8418,13 @@
     // SISTEMA DE TABLA DE TIPOS (18 TIPOS GEN VI-IX) Y PARRY COUNTER — ARENA 2D
     // Desacoplado de `elem` (que permanece intacto solo para VFX/paletas)
     // =========================================================================
+    // Exclusiones verificadas de sprites Arena 2D (sprite-slicing-qa; _pmdDirMap intacto)
+    _eaBadCellExclusions: {"2":{"special_attack":[0]},"3_m":{"special_attack":[0,3]},"4":{"attack":[0],"special_attack":[5]},"7":{"attack":[0,1,2]},"8":{"special_attack":[4,5,6,7]},"48":{"attack":[1,2,3,5,6,7,9,10,11,13,14,15,16,17,18],"special_attack":[1,2,13],"hurt":[2]},"63":{"attack":[2],"special_attack":[0]},"81":{"attack":[0]},"93":{"attack":[2]},"94":{"special_attack":[0,1,2]},"124":{"hurt":[1]},"143":{"attack":[5,16]}},
+    _eaIsCellExcluded(dexKey, cat, idx) {
+      const e = this._eaBadCellExclusions && this._eaBadCellExclusions[String(dexKey)];
+      const arr = e && e[cat];
+      return Array.isArray(arr) && arr.indexOf(idx) !== -1;
+    },
     _eaTypeChart: {
       normal:   { rock: 0.5, steel: 0.5, ghost: 0 },
       fire:     { grass: 2, ice: 2, bug: 2, steel: 2, fire: 0.5, water: 0.5, rock: 0.5, dragon: 0.5 },
@@ -9139,6 +9146,16 @@
       };
     },
 
+    _eaIsHeavyShakeMove(moveId) {
+      return moveId === "carga_dragon" ||
+        moveId === "giga_impacto" ||
+        moveId === "golpe_cuerpo" ||
+        moveId === "ascenso_draco" ||
+        moveId === "taladradora" ||
+        moveId === "terremoto" ||
+        moveId === "cuerpo_pesado";
+    },
+
     _eaApplyTypedDamage(d, target, rawDmg, moveType, hitX, hitZ, camQuat, opts) {
       if (!target || rawDmg <= 0) return { dmg: 0, rawMult: 1, outcome: "SKIP" };
       const o = opts || {};
@@ -9191,30 +9208,28 @@
         d.shakeDirX = _sdx / _sdLen;
         d.shakeDirZ = _sdz / _sdLen;
       }
+      const _allowHeavyShake = !o.skipBaseShake && this._eaIsHeavyShakeMove(o.moveId);
       if (rawMult >= 2 && !_isBeamTick) {
         this._eaSpawnFct(hitX, hitZ, `▲ ¡SÚPER EFECTIVO! -${finalDmg}`, "#FF9A3C", true);
         window.__pokeSfx?.play("hit_super", { gain: 0.92 });
-        if (d) {
+        if (d && _allowHeavyShake) {
           d.shake = Math.min(1.0, Math.max(d.shake || 0, 0.58 * _shkMult));
           d.shakeKickY = Math.max(d.shakeKickY || 0, 0.34 * _shkMult);
           d.zoomPunch = Math.max(d.zoomPunch || 0, 0.28);
-          this._eaTriggerCamFx("super", 1, 0, 1.05);
         }
       } else if (rawMult < 1 && !_isBeamTick) {
         this._eaSpawnFct(hitX, hitZ, `▼ NO MUY EFECTIVO -${finalDmg}`, "#A9B4C2", false);
         window.__pokeSfx?.play("hit_not_very", { gain: 0.55 });
-        if (d) d.shake = Math.min(1.0, Math.max(d.shake || 0, 0.18 * _shkMult));
+        if (d && _allowHeavyShake) d.shake = Math.min(1.0, Math.max(d.shake || 0, 0.22 * _shkMult));
       } else {
         this._eaSpawnFct(hitX, hitZ, "-" + finalDmg, o.fctColor || (target === (d && d.ally) ? "#f87171" : "#ffffff"), !!o.fctBig);
         if (!_isBeamTick) {
           window.__pokeSfx?.play("hit_neutral", { gain: 0.72 });
-          if (d) {
-            const _baseDmgShake = o.fctBig ? 0.44 : Math.min(0.42, 0.22 + finalDmg * 0.004);
+          if (d && _allowHeavyShake) {
+            const _baseDmgShake = o.fctBig ? 0.48 : Math.min(0.44, 0.26 + finalDmg * 0.004);
             d.shake = Math.min(1.0, Math.max(d.shake || 0, _baseDmgShake * _shkMult));
-            if (o.fctBig) d.shakeKickY = Math.max(d.shakeKickY || 0, 0.24 * _shkMult);
+            if (o.fctBig) d.shakeKickY = Math.max(d.shakeKickY || 0, 0.26 * _shkMult);
           }
-        } else if (d) {
-          d.shake = Math.min(1.0, Math.max(d.shake || 0, 0.14 * _shkMult));
         }
       }
       return { dmg: finalDmg, rawMult, calMult, outcome: "HIT" };
@@ -10539,7 +10554,10 @@
       const presets = {
         bite:  { dur: 0.34, zoom: 0.95, dutch: 0.085, dropY: -1.4, pull: -0.9, orbit: 0.04, whip: 0.75, fov: -5.2 },
         beam:  { dur: 0.55, zoom: 0.35, dutch: 0.045, dropY: 0.65, pull: 2.2,  orbit: 0.14, whip: 0.45, fov:  4.2 },
-        slam:  { dur: 0.56, zoom: 1.25, dutch: 0.12,  dropY: -3.4, pull: -1.6, orbit: 0.05, whip: 1.15, fov: -6.8 },
+        slam:      { dur: 0.52, zoom: 0.92, dutch: 0.038, dropY: -1.6, pull: -1.1, orbit: 0.04, whip: 0.82, fov: -3.2 },
+        giga_jolt: { dur: 0.36, zoom: 0.42, dutch: 0.022, dropY: -0.35, pull: -0.5, orbit: 0.03, whip: 1.05, fov: -2.4 },
+        drill_buzz:{ dur: 0.32, zoom: 0.18, dutch: 0.015, dropY: -0.20, pull: 0.0,  orbit: 0.02, whip: 0.55, fov: -1.2 },
+        quake:     { dur: 0.62, zoom: 0.12, dutch: 0.018, dropY: -0.30, pull: 0.0,  orbit: 0.02, whip: 0.42, fov: -1.0 },
         dash:  { dur: 0.32, zoom: 0.55, dutch: 0.065, dropY: -0.5, pull: 0.8,  orbit: 0.11, whip: 1.35, fov:  3.0 },
         super: { dur: 0.44, zoom: 1.10, dutch: 0.125, dropY: -1.8, pull: -1.4, orbit: 0.18, whip: 0.95, fov: -6.0 },
         parry: { dur: 0.38, zoom: 0.92, dutch: -0.10, dropY: -1.0, pull: -0.7, orbit: -0.20, whip: -0.85, fov: -4.8 },
@@ -10825,7 +10843,7 @@
       terremoto:      { impact: "r3_23_terremoto", decal: "r3_24_impacto_suelo", crumbleKey: "r3_26_impacto_tierra" },
       tierra_viva:    { proj: "r3_244_tierra_viva1", impact: "r3_72_tierra_viva2", decal: "r3_28_impacto_arena", tint: 0xffffff },
       bola_sombra:    { proj: "r3_188_bola_sombra3", projCore: "r3_32_bola_sombra_core", impact: "r3_188_bola_sombra3", decal: "darkMemento", tint: 0xffffff, coreScale: 1.18, rot: 0, spin: 0, hitstop: 0.050, shake: 0.30 },
-      velocidad_extrema: { proj: "clashRing", impact: "clashCore", decal: "rockDebris", tint: 0x38bdf8, shake: 0.34, hitstop: 0.045 },
+      velocidad_extrema: { proj: "clashRing", impact: "clashCore", decal: "rockDebris", tint: 0x38bdf8, shake: 0, hitstop: 0.038 },
       placaje:        { proj: "hitSpark", impact: "hitSpark", decal: "rockDebris", tint: 0xe2e8f0 },
       proteccion:     { impact: "blueOrbit" },
       rayo_solar:     { body: "r3_solar_beam_seq", muzzle: "r3_173_rayo_solar1", impact: "r3_181_rayo_solar2", decal: "decalBurn", halfW: 1.22, tick: 0.10, tint: 0xffffff, glowHex: 0x4ade80, coreHex: 0xfef08a, yOffset: 2.45, diagonal: true, chargeDelay: 0.30, seqBeam: true, seqLinear: true, seqTaper: false, growTime: 0.05, duration: 1.38, tipScale: 3.1 },
@@ -10834,13 +10852,13 @@
       ventisca:       { proj: "iceShard", body: "", mistKey: "smokePuff", impact: "iceShard", decal: "blueOrbit", tint: 0x0284c7, noBeam: true, gustCount: 8 },
       doble_equipo:   { impact: "smokePuff", decal: "blueOrbit", tint: 0x38bdf8, spawnKey: "blueSparkle", dealsDamage: false },
       rapid_spin:     { proj: "r3_124_giro_rapido", impact: "r3_29_piedra", decal: "rockDebris", tint: 0xffffff, ringCount: 3, knockback: 12.8 },
-      carga_dragon:   { proj: "r3_146_carga_dragon", impact: "r3_24_impacto_suelo", decal: "rockDebris", tint: 0xffffff, airAttack: true, heavySlam: true, peakHeight: 4.5, peakScale: 2.0, riseTime: 0.22, hangTime: 0.14, slamTime: 0.11, recTime: 0.24, diveStretchY: 1.32, diveStretchX: 0.76, landSquashX: 1.38, landSquashY: 0.70, knockback: 10.6, shake: 0.92, shakeKickY: 0.98, zoomPunch: 1.15, slamZoomShake: 0.85, lightDip: 0.24, hitstop: 0.100, ringKey: "fireRing", ringKey2: "clashRing" },
-      ascenso_draco:  { proj: "r3_147_ascenso_draco", ascentKey: "r3_149_ascenso_shock", impact: "r3_24_impacto_suelo", decal: "decalBurn", tint: 0xffffff, airAttack: true, peakHeight: 4.4, peakScale: 1.44, riseTime: 0.26, hangTime: 0.24, slamTime: 0.14, knockback: 10.6, shake: 0.48, hitstop: 0.085 },
+      carga_dragon:   { proj: "r3_146_carga_dragon", impact: "r3_24_impacto_suelo", decal: "rockDebris", tint: 0xffffff, airAttack: true, heavySlam: true, peakHeight: 4.5, peakScale: 2.0, riseTime: 0.22, hangTime: 0.14, slamTime: 0.11, recTime: 0.24, diveStretchY: 1.32, diveStretchX: 0.76, landSquashX: 1.38, landSquashY: 0.70, knockback: 10.6, shake: 0.72, shakeCap: 0.82, shakeKickY: 0.68, zoomPunch: 0.85, slamZoomShake: 0.55, lightDip: 0.24, hitstop: 0.088, ringKey: "fireRing", ringKey2: "clashRing" },
+      ascenso_draco:  { proj: "r3_147_ascenso_draco", ascentKey: "r3_149_ascenso_shock", impact: "r3_24_impacto_suelo", decal: "decalBurn", tint: 0xffffff, airAttack: true, peakHeight: 4.4, peakScale: 1.44, riseTime: 0.26, hangTime: 0.24, slamTime: 0.14, knockback: 10.6, shake: 0.56, shakeCap: 0.62, shakeKickY: 0.48, slamZoomShake: 0.38, hitstop: 0.085 },
       triturar:       { proj: "r3_118_triturar_right", projLeft: "r3_118_triturar_left", projDL: "r3_118_triturar_dl", projDR: "r3_118_triturar_dr", impact: "r3_118_triturar_right", decal: "rockDebris", tint: 0xffffff, crunchBite: true, lockRotZero: true, biteDur: 0.36, f2SyncFrac: 0.44, shake: 0.30, hitstop: 0.048 },
-      golpe_cuerpo:   { proj: "r3_12_golpe_cuerpo", impact: "r3_24_impacto_suelo", decal: "rockDebris", tint: 0xffffff, airAttack: true, peakHeight: 2.6, peakScale: 1.28, riseTime: 0.20, hangTime: 0.16, slamTime: 0.13, knockback: 7.4, shake: 0.38, hitstop: 0.065 },
-      cuerpo_pesado:  { proj: "r3_14_cuerpo_pesado", impact: "r3_26_impacto_tierra", decal: "rockDebris", tint: 0xffffff, airAttack: true, peakHeight: 3.2, peakScale: 1.36, riseTime: 0.23, hangTime: 0.20, slamTime: 0.12, knockback: 9.2, shake: 0.45, hitstop: 0.075 },
-      giga_impacto:   { proj: "r3_17_giga_impacto", impact: "r3_255_explosion", decal: "r3_24_impacto_suelo", tint: 0xffffff },
-      taladradora:    { proj: "r3_120_taladradora", impact: "r3_28_impacto_arena", decal: "rockDebris", tint: 0xffffff },
+      golpe_cuerpo:   { proj: "r3_12_golpe_cuerpo", impact: "r3_24_impacto_suelo", decal: "rockDebris", tint: 0xffffff, airAttack: true, peakHeight: 2.6, peakScale: 1.28, riseTime: 0.20, hangTime: 0.16, slamTime: 0.13, knockback: 7.4, shake: 0.36, shakeWhiff: 0.24, shakeKickY: 0.22, slamZoomShake: 0.00, hitstop: 0.056 },
+      cuerpo_pesado:  { proj: "r3_14_cuerpo_pesado", impact: "r3_26_impacto_tierra", decal: "rockDebris", tint: 0xffffff, airAttack: true, peakHeight: 3.2, peakScale: 1.36, riseTime: 0.23, hangTime: 0.20, slamTime: 0.12, knockback: 9.2, shake: 0.56, shakeWhiff: 0.36, shakeKickY: 0.44, slamZoomShake: 0.42, hitstop: 0.072 },
+      giga_impacto:   { proj: "r3_17_giga_impacto", impact: "r3_255_explosion", decal: "r3_24_impacto_suelo", tint: 0xffffff, shake: 0.56, shakeKickY: 0.14, slamZoomShake: 0.22, hitstop: 0.075 },
+      taladradora:    { proj: "r3_120_taladradora", impact: "r3_28_impacto_arena", decal: "rockDebris", tint: 0xffffff, shake: 0.48, shakeKickY: 0.10, slamZoomShake: 0.00, hitstop: 0.058 },
       psiquico:       { proj: "r3_172_psiquico2", impact: "r3_133_psiquico1", decal: "shadowVortex", tint: 0xffffff },
       psicorrayo:     { body: "r3_39_psicorrayo", muzzle: "", noMuzzle: true, impact: "r3_133_psiquico1", decal: "shadowVortex", halfW: 1.15, tick: 0.10, tint: 0xffffff, glowHex: 0xc026d3, coreHex: 0xfdf4ff, seqBeam: true, seqLinear: true, seqTaper: false, growTime: 0.04, duration: 1.18, tipScale: 2.65 },
       anillo_igneo:   { proj: "r3_175_anillo_igneo1", impact: "r3_211_anillo_igneo2", decal: "r3_75_anillo_suelo", tint: 0xffffff },
@@ -11864,7 +11882,6 @@
             target.flashTimer = 0.085;
             target.vx += b.dirX * 3.0;
             target.vz += b.dirZ * 3.0;
-            d.shake = Math.max(d.shake || 0, 0.14);
             this._eaSfxPlay("flamethrower_tick");
             this._eaSpawnGroundDecal(target.x, target.z, b.decalKey || "decalBurn", 1.1, 7.5);
             if (b.decalKey === "waterRipple" || target.hp <= 0) {
@@ -12204,7 +12221,6 @@
               if (_sbRes.dmg > 0) this.triggerPokemonAnim(target, "hurt", sb.isHeavy ? 0.22 : 0.32);
               target.animElapsed = 0;
               if (sb.team === "ally" && !sb.isHeavy && _sbRes.dmg > 0) ally.energy = Math.min(ally.maxEnergy, ally.energy + 8);
-              d.shake = Math.max(d.shake || 0, sb.isHeavy ? 0.30 : 0.38);
               if (!sb.isBaragePart) d.hitstop = Math.max(d.hitstop || 0, sb.isHeavy ? 0.045 : 0.065);
               if (target.hp <= 0) {
                 this._eaHandleFighterKO(target === enemy ? "enemy" : "ally", camQuat);
@@ -12400,7 +12416,15 @@
             this._spawnEastArenaImpact(m.tx, m.tz, _cdCfg.impact || "r3_255_explosion", 2.35, 0.46, camQuat, { noCombo: true, tint: 0xffffff, additive: true });
             this._spawnEastArenaImpact(m.tx, m.tz, _cdCfg.debrisKey || "r3_189_cometa_draco3", 1.75, 0.36, camQuat, { noCombo: true, tint: _cdCfg.tint || 0xffffff });
             this._eaSpawnGroundDecal(m.tx, m.tz, _cdCfg.decal || "decalBurn", 1.55, 6.0);
-            d.shake = Math.max(d.shake || 0, 0.28);
+            const _mRem = (d._pendingMeteors && d._pendingMeteors.length) || 0;
+            const _mNow = (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000;
+            if (_mRem <= 1) {
+              d.shake = Math.min(0.46, Math.max(d.shake || 0, 0.36));
+              d._lastMeteorShakeT = _mNow;
+            } else if ((_mNow - (d._lastMeteorShakeT || 0)) >= 0.16) {
+              d.shake = Math.min(0.40, Math.max(d.shake || 0, 0.24));
+              d._lastMeteorShakeT = _mNow;
+            }
             // Area-of-effect hit check: only hits target if actually within landing radius
             if (d.phase === "active" && m.dmg > 0) {
               const tgt = m.team === "enemy" ? ally : enemy;
@@ -12412,7 +12436,7 @@
                   if (tgt === ally && ally.iFrames > 0) {
                     this._eaSpawnFct(tgt.x, tgt.z, "ESQUIVA!", "#7dd3fc", false);
                   } else {
-                    this._eaApplyTypedDamage(d, tgt, m.dmg, this._eaGetMoveType(m.moveId, m.elem || "dragon"), tgt.x, tgt.z, camQuat, { elem: m.elem });
+                    this._eaApplyTypedDamage(d, tgt, m.dmg, this._eaGetMoveType(m.moveId, m.elem || "dragon"), tgt.x, tgt.z, camQuat, { moveId: m.moveId || "cometa_draco", elem: m.elem });
                     tgt.flashTimer = 0.10;
                     this._eaSfxPlay("hit");
                     const kdx = tgt.x - m.tx, kdz = tgt.z - m.tz;
@@ -12554,7 +12578,6 @@
               this._eaSfxPlay("hit");
               this.triggerPokemonAnim(target, "hurt", 0.28);
               target.animElapsed = 0;
-              d.shake = Math.max(d.shake || 0, 0.34);
               d.hitstop = Math.max(d.hitstop || 0, 0.04);
               if (target.hp <= 0) this._eaHandleFighterKO(target === enemy ? "enemy" : "ally", camQuat);
             }
@@ -12656,6 +12679,9 @@
       const isAir = !!cfg.airAttack;
       const isCrunch = !!cfg.crunchBite;
       const isGiga = moveId === "giga_impacto";
+      const isDrill = moveId === "taladradora";
+      const mvDef = (moveId && typeof this._eaGetMoveDef === "function") ? this._eaGetMoveDef(moveId) : null;
+      const moveElem = cfg.elem || (mvDef && mvDef.elem) || "normal";
       let tx = target.x - attacker.x, tz = target.z - attacker.z;
       const dist = Math.hypot(tx, tz) || 1;
       tx /= dist; tz /= dist;
@@ -12668,14 +12694,14 @@
       attacker.iFrames = Math.max(attacker.iFrames || 0, isAir ? (totalAnim - 0.12) : 0.30);
       this._eaSfxPlay("dash");
       window.__pokeSfx?.play(isExtreme ? "extreme_speed" : isAir ? "dragon_ascent" : isCrunch ? "crunch" : "giga_impact", { gain: 0.88 });
-      this._eaTriggerCamFx(isCrunch ? "dash" : (isAir ? "slam" : "dash"), dirX, dirZ, isExtreme ? 1.25 : 0.9);
+      // CamFX dispara únicamente al impactar (evita doble tirón de dropY/dutch/FOV al despegar)
       this._spawnEastArenaGhost(attacker);
       if (isAir) {
         this._spawnEastArenaImpact(attacker.x, attacker.z, "smokePuff", 1.55, 0.28, camQuat, { noCombo: true, tint: 0xe2e8f0, additive: false });
       }
       d.dashStrikes.push({
-        team, attacker, target, dmg, isExtreme, moveId, cfg,
-        isAir, isCrunch, isGiga,
+        team, attacker, target, dmg, isExtreme, moveId, elem: moveElem, cfg,
+        isAir, isCrunch, isGiga, isDrill,
         sx: attacker.x, sz: attacker.z, hx: hitX, hz: hitZ,
         dirX: tx, dirZ: tz, age: 0, ghostCd: 0,
         riseTime: cfg.riseTime || 0.24,
@@ -12690,8 +12716,8 @@
         biteSpawned: false,
         biteKey: "",
         zigHitsDone: 0,
-        lungeTime: isExtreme ? 0.08 : (isGiga ? 0.16 : (isCrunch ? 0.13 : 0.14)),
-        returnTime: isExtreme ? 0.36 : (isGiga ? 0.28 : (isCrunch ? 0.32 : 0.18)),
+        lungeTime: isExtreme ? 0.07 : (isGiga ? 0.16 : (isDrill ? 0.14 : (isCrunch ? 0.13 : 0.14))),
+        returnTime: isExtreme ? 0.42 : (isGiga ? 0.28 : (isDrill ? 0.24 : (isCrunch ? 0.32 : 0.18))),
         hitDone: false
       });
     },
@@ -12786,8 +12812,8 @@
               att.airScaleY = 1.0 + (dSY - 1.0) * (0.35 + 0.65 * sp);
               if (ds.ghostCd > 0.026) ds.ghostCd = 0.026;
             }
-            att.x = ds.hx + (tgt.x - ds.hx) * (easeIn * 0.68);
-            att.z = ds.hz + (tgt.z - ds.hz) * (easeIn * 0.68);
+            att.x = ds.hx + (tgt.x - ds.hx) * (easeIn * 0.88);
+            att.z = ds.hz + (tgt.z - ds.hz) * (easeIn * 0.88);
             this._clampInEastArena(att, R);
             if (ds.telegraphMesh) {
               const ts = Math.max(0.85, 1.65 - easeIn * 0.80);
@@ -12838,7 +12864,7 @@
                 this._spawnEastArenaImpact(tgt.x, tgt.z, c.proj, ds.heavySlam ? 2.65 : 2.35, 0.36, camQuat, { noCombo: true, tint: c.tint || 0xffffff, additive: true });
               }
               // Layer 2 (0 ms): Staggered ground shockwave ring 1 + delayed ring 2 (+70ms unscaled, zero setTimeout)
-              if (ds.heavySlam) {
+              if (ds.heavySlam || ds.moveId === "golpe_cuerpo" || ds.moveId === "cuerpo_pesado" || ds.moveId === "ascenso_draco") {
                 this._spawnEaVfxGroundRing(att.x, att.z, c.ringKey || "fireRing", 4.15, 0.28, true);
                 if (!reduced) {
                   if (!Array.isArray(d.pendingRings)) d.pendingRings = [];
@@ -12855,24 +12881,32 @@
               this._eaSpawnGroundDecal(att.x, att.z, c.decal || "rockDebris", ds.heavySlam ? 2.55 : 2.15, ds.heavySlam ? 9.5 : 8.5);
               this._eaSfxPlay("hit");
 
-              // Camera punch — always fires on ground contact; direct hit is much more aggressive!
+              // Camera punch — differentiated per-move hierarchy (no hidden floor to 1.0)
               const _cdCleanHit = isInRange && !isDodged;
-              const baseShake = Math.max(c.shake || 0.72, ds.heavySlam ? 0.92 : 0.64);
-              d.shake = Math.min(1.0, Math.max(d.shake || 0, _cdCleanHit ? 1.0 : baseShake * 0.80));
-              if (ds.heavySlam) {
-                const kick = Math.max(c.shakeKickY || 0.95, 0.95);
-                d.shakeKickY = Math.min(1.25, Math.max(d.shakeKickY || 0, _cdCleanHit ? kick * 1.22 : kick * 0.78));
-                d.zoomPunch = Math.min(1.35, Math.max(d.zoomPunch || 0, _cdCleanHit ? (c.zoomPunch || 1.15) * 1.18 : (c.zoomPunch || 0.90) * 0.72));
-                // Dedicated un-lerped vertical zoom-in/out slam shake (ground impact vs aggressive direct hit)
-                d.slamZoomShake = Math.max(d.slamZoomShake || 0, _cdCleanHit ? 1.30 : (c.slamZoomShake || 0.78));
+              const _hitShake = c.shake != null ? c.shake : (ds.heavySlam ? 0.72 : 0.44);
+              const _whiffShake = c.shakeWhiff != null ? c.shakeWhiff : (_hitShake * 0.72);
+              const _capShake = c.shakeCap != null ? c.shakeCap : 0.82;
+              d.shake = Math.min(_capShake, Math.max(d.shake || 0, _cdCleanHit ? _hitShake : _whiffShake));
+              if (c.shakeKickY > 0) {
+                d.shakeKickY = Math.min(1.0, Math.max(d.shakeKickY || 0, _cdCleanHit ? c.shakeKickY : c.shakeKickY * 0.65));
+              }
+              if ((c.slamZoomShake || 0) > 0) {
+                d.slamZoomShake = Math.max(d.slamZoomShake || 0, _cdCleanHit ? c.slamZoomShake : c.slamZoomShake * 0.65);
                 d.slamZoomAge = 0;
-                this._eaTriggerCamFx("slam", ds.dirX, ds.dirZ, _cdCleanHit ? 1.50 : 0.92);
-                if (isInRange && !isDodged) {
+              }
+              if (ds.heavySlam) {
+                d.zoomPunch = Math.min(1.0, Math.max(d.zoomPunch || 0, _cdCleanHit ? (c.zoomPunch || 0.85) : (c.zoomPunch || 0.65) * 0.65));
+                this._eaTriggerCamFx("slam", ds.dirX, ds.dirZ, _cdCleanHit ? 1.05 : 0.75);
+                if (_cdCleanHit) {
                   d.lightDip = Math.max(d.lightDip || 0, c.lightDip || 0.24);
                   if (this._eaHudCache && this._eaHudCache.lightDip) this._eaHudCache.lightDip.style.opacity = d.lightDip.toFixed(2);
                 }
                 d.shakeDirX = isInRange ? dirX : 0;
                 d.shakeDirZ = isInRange ? dirZ : 1;
+              } else if (ds.moveId === "ascenso_draco") {
+                this._eaTriggerCamFx("slam", ds.dirX, ds.dirZ, _cdCleanHit ? 0.88 : 0.60);
+              } else if (ds.moveId === "cuerpo_pesado") {
+                this._eaTriggerCamFx("slam", 0, 1, _cdCleanHit ? 0.78 : 0.52);
               }
               // Mini-hitstop on whiff/dodge, full heavy hitstop on clean hit via _eaApplyJuiceImpact
               const whiffHs = ds.heavySlam ? 0.045 : (c.hitstop || 0.052);
@@ -12880,7 +12914,7 @@
                 d.hitstop = Math.max(d.hitstop || 0, reduced ? whiffHs * 0.45 : whiffHs);
                 if (isDodged) this._eaSpawnFct(tgt.x, tgt.z, "ESQUIVA!", "#7dd3fc", false);
               } else {
-                const _ds1Res = this._eaApplyTypedDamage(d, tgt, ds.dmg, this._eaGetMoveType(ds.moveId, ds.elem || "normal"), tgt.x, tgt.z, camQuat, { elem: ds.elem });
+                const _ds1Res = this._eaApplyTypedDamage(d, tgt, ds.dmg, this._eaGetMoveType(ds.moveId, ds.elem || "normal"), tgt.x, tgt.z, camQuat, { moveId: ds.moveId, elem: ds.elem, fctBig: true, skipBaseShake: (ds.moveId === "golpe_cuerpo" || ds.moveId === "cuerpo_pesado" || ds.moveId === "carga_dragon" || ds.moveId === "ascenso_draco") });
                 const kb = c.knockback || 8.6;
                 const hitHs = c.hitstop || 0.052;
                 if (_ds1Res.dmg > 0) {
@@ -12940,14 +12974,13 @@
               ds.hitDone = true;
               this._eaSpawnGroundDecal(tgt.x, tgt.z, "rockDebris", 1.35, 7.0);
               this._eaSfxPlay("hit");
-              d.shake = Math.max(d.shake || 0, (ds.cfg && ds.cfg.shake) || 0.30);
               d.hitstop = Math.max(d.hitstop || 0, (ds.cfg && ds.cfg.hitstop) || 0.075);
-              this._eaTriggerCamFx("bite", ds.dirX, ds.dirZ, 1.15);
+              // v192: sin movimiento de cámara en Triturar
               if (d.phase === "active" && Math.hypot(tgt.x - att.x, tgt.z - att.z) <= (att.r + tgt.r + 2.8)) {
                 if (tgt === ally && ally.iFrames > 0) {
                   this._eaSpawnFct(tgt.x, tgt.z, "ESQUIVA!", "#7dd3fc", false);
                 } else {
-                  const _ds2Res = this._eaApplyTypedDamage(d, tgt, ds.dmg, this._eaGetMoveType(ds.moveId, ds.elem || "normal"), tgt.x, tgt.z, camQuat, { elem: ds.elem });
+                  const _ds2Res = this._eaApplyTypedDamage(d, tgt, ds.dmg, this._eaGetMoveType(ds.moveId, ds.elem || "normal"), tgt.x, tgt.z, camQuat, { moveId: ds.moveId, elem: ds.elem });
                   tgt.flashTimer = _ds2Res.dmg > 0 ? 0.13 : 0;
                   if (_ds2Res.dmg > 0) { tgt.vx += ds.dirX * 5.2; tgt.vz += ds.dirZ * 5.2; this.triggerPokemonAnim(tgt, "hurt", 0.28); }
                   tgt.animElapsed = 0;
@@ -12972,32 +13005,38 @@
           att.z = ds.sz + (ds.hz - ds.sz) * ease;
           this._clampInEastArena(att, R);
         } else if (ds.isExtreme) {
-          // Velocidad Extrema: 4 ultra-fast zig-zag passes straight through enemy hitting nonstop!
+          // Velocidad Extrema: 4 ultra-fast zig-zag passes straight through enemy con hitstop + slow-motion en CADA golpe (sin shake)
           const rp = Math.min(1, (ds.age - ds.lungeTime) / ds.returnTime);
           const _passes = 4;
           const _px = -ds.dirZ, _pz = ds.dirX;
           const _zigIdx = Math.min(_passes, Math.floor(rp * _passes) + 1);
           const _zigSide = Math.sin(rp * Math.PI * _passes);
-          att.x = tgt.x + _px * (_zigSide * 2.1) + ds.dirX * Math.cos(rp * Math.PI * _passes) * 0.75;
-          att.z = tgt.z + _pz * (_zigSide * 2.1) + ds.dirZ * Math.cos(rp * Math.PI * _passes) * 0.75;
+          const _reduced = this._eaReducedMotion();
+          att.x = tgt.x + _px * (_zigSide * 1.65) + ds.dirX * Math.cos(rp * Math.PI * _passes) * 0.60;
+          att.z = tgt.z + _pz * (_zigSide * 1.65) + ds.dirZ * Math.cos(rp * Math.PI * _passes) * 0.60;
           this._clampInEastArena(att, R);
           if ((ds.zigHitsDone || 0) < _zigIdx && d.phase === "active") {
             ds.zigHitsDone = _zigIdx;
-            const _hitDmg = Math.max(4, Math.round(ds.dmg / _passes));
-            this._spawnEastArenaImpact(tgt.x, tgt.z, _zigIdx === _passes ? "clashCore" : "clashRing", _zigIdx === _passes ? 2.5 : 1.9, 0.24, camQuat, { noCombo: true, tint: 0x38bdf8, additive: true, spin: _zigIdx % 2 === 0 ? -6.5 : 6.5 });
-            this._spawnEastArenaImpact(tgt.x + (Math.random() - 0.5) * 0.6, tgt.z + (Math.random() - 0.5) * 0.6, "elecSpark", 1.35, 0.22, camQuat, { noCombo: true, tint: 0xe0f2fe, additive: true });
+            const _isLast = _zigIdx === _passes;
+            const _hitDmg = Math.max(6, Math.round(ds.dmg / _passes));
+            this._spawnEastArenaImpact(tgt.x, tgt.z, _isLast ? "clashCore" : "clashRing", _isLast ? 2.65 : 2.0, 0.24, camQuat, { noCombo: true, tint: 0x38bdf8, additive: true, spin: _zigIdx % 2 === 0 ? -6.5 : 6.5 });
+            this._spawnEastArenaImpact(tgt.x + (Math.random() - 0.5) * 0.5, tgt.z + (Math.random() - 0.5) * 0.5, "elecSpark", 1.35, 0.22, camQuat, { noCombo: true, tint: 0xe0f2fe, additive: true });
             this._eaSfxPlay("hit");
             if (tgt === ally && ally.iFrames > 0) {
               if (_zigIdx === 1) this._eaSpawnFct(tgt.x, tgt.z, "ESQUIVA!", "#7dd3fc", false);
             } else {
-              this._eaApplyTypedDamage(d, tgt, _hitDmg, this._eaGetMoveType(ds.moveId, ds.elem || "normal"), tgt.x, tgt.z, camQuat, { elem: ds.elem });
-              tgt.flashTimer = 0.08;
-              tgt.vx += ds.dirX * (_zigIdx === _passes ? 7.5 : 2.2);
-              tgt.vz += ds.dirZ * (_zigIdx === _passes ? 7.5 : 2.2);
-              this.triggerPokemonAnim(tgt, "hurt", 0.20);
+              this._eaApplyTypedDamage(d, tgt, _hitDmg, this._eaGetMoveType(ds.moveId, ds.elem || "normal"), tgt.x, tgt.z, camQuat, { moveId: ds.moveId, elem: ds.elem, fctBig: _isLast });
+              tgt.flashTimer = _isLast ? 0.12 : 0.08;
+              tgt.vx += ds.dirX * (_isLast ? 7.8 : 2.4);
+              tgt.vz += ds.dirZ * (_isLast ? 7.8 : 2.4);
+              this.triggerPokemonAnim(tgt, "hurt", 0.22);
               tgt.animElapsed = 0;
-              d.shake = Math.max(d.shake || 0, _zigIdx === _passes ? 0.36 : 0.16);
-              if (_zigIdx === _passes) d.hitstop = Math.max(d.hitstop || 0, (ds.cfg && ds.cfg.hitstop) || 0.05);
+              // Hitstop + breve cámara lenta en CADA uno de los 4 golpes (cero camera shake)
+              const _hs = _isLast ? 0.058 : 0.038;
+              d.hitstop = Math.max(d.hitstop || 0, _reduced ? _hs * 0.45 : _hs);
+              d.slowMoTimer = Math.max(d.slowMoTimer || 0, _reduced ? (_isLast ? 0.07 : 0.05) : (_isLast ? 0.16 : 0.11));
+              d.slowMoScale = _isLast ? 0.28 : 0.34;
+              if (ds.team === "ally" && _isLast) ally.energy = Math.min(ally.maxEnergy, ally.energy + 8);
               if (tgt.hp <= 0) this._eaHandleFighterKO(tgt === enemy ? "enemy" : "ally", camQuat);
             }
           }
@@ -13010,6 +13049,10 @@
               this._spawnEastArenaImpact(tgt.x, tgt.z, "r3_17_giga_impacto", 3.2, 0.42, camQuat, { noCombo: true, tint: 0xffffff, additive: false });
               this._spawnEastArenaImpact(tgt.x, tgt.z, "r3_255_explosion", 2.9, 0.46, camQuat, { noCombo: true, tint: 0xffffff, additive: true });
               this._eaSpawnGroundDecal(tgt.x, tgt.z, "r3_24_impacto_suelo", 2.1, 7.5);
+            } else if (ds.isDrill) {
+              this._spawnEastArenaImpact(tgt.x, tgt.z, "r3_120_taladradora", 2.95, 0.44, camQuat, { noCombo: true, tint: 0xffffff, additive: false });
+              this._spawnEastArenaImpact(tgt.x, tgt.z, "r3_28_impacto_arena", 2.8, 0.48, camQuat, { noCombo: true, tint: 0xffffff, additive: false });
+              this._eaSpawnGroundDecal(tgt.x, tgt.z, "rockDebris", 1.85, 7.5);
             } else {
               this._spawnEastArenaImpact(tgt.x, tgt.z, "hitSpark", 1.9, 0.32, camQuat, { noCombo: true, tint: 0xfef08a, additive: true, spin: 3.0 });
               this._eaSpawnGroundDecal(tgt.x, tgt.z, "rockDebris", 1.15, 7.0);
@@ -13019,25 +13062,36 @@
               if (tgt === ally && ally.iFrames > 0) {
                 this._eaSpawnFct(tgt.x, tgt.z, "ESQUIVA!", "#7dd3fc", false);
               } else {
-                tgt.hp = Math.max(0, tgt.hp - ds.dmg);
-                tgt.flashTimer = ds.isGiga ? 0.16 : 0.11;
+                const _ds3Res = this._eaApplyTypedDamage(d, tgt, ds.dmg, this._eaGetMoveType(ds.moveId, ds.elem || "normal"), tgt.x, tgt.z, camQuat, { moveId: ds.moveId, elem: ds.elem, fctBig: ds.isGiga || ds.isDrill, skipBaseShake: ds.isGiga || ds.isDrill });
+                const _isSE3 = (_ds3Res && _ds3Res.rawMult >= 2);
+                tgt.flashTimer = ds.isGiga ? 0.16 : (ds.isDrill ? 0.13 : 0.11);
                 if (ds.isGiga) {
-                  // Giga Impacto: BOTH attacker and target recoil strongly backward!
+                  // Giga Impacto: horizontal shock jolt + mutual recoil
                   tgt.vx += ds.dirX * 11.4;
                   tgt.vz += ds.dirZ * 11.4;
                   att.vx -= ds.dirX * 9.2;
                   att.vz -= ds.dirZ * 9.2;
-                  d.shake = Math.max(d.shake || 0, 0.50);
-                  d.hitstop = Math.max(d.hitstop || 0, 0.085);
+                  d.shake = Math.max(d.shake || 0, _isSE3 ? 0.62 : 0.56);
+                  d.shakeKickY = Math.max(d.shakeKickY || 0, 0.14);
+                  d.slamZoomShake = Math.max(d.slamZoomShake || 0, 0.22);
+                  d.slamZoomAge = 0;
+                  d.hitstop = Math.max(d.hitstop || 0, 0.075);
+                  this._eaTriggerCamFx("giga_jolt", ds.dirX, ds.dirZ, _isSE3 ? 1.12 : 1.0);
+                } else if (ds.isDrill) {
+                  // Taladradora: crisp horizontal drill_buzz (15-24 Hz), zero slamZoom
+                  tgt.vx += ds.dirX * 8.6;
+                  tgt.vz += ds.dirZ * 8.6;
+                  d.shake = Math.max(d.shake || 0, _isSE3 ? 0.54 : 0.48);
+                  d.shakeKickY = Math.max(d.shakeKickY || 0, 0.10);
+                  d.hitstop = Math.max(d.hitstop || 0, 0.058);
+                  this._eaTriggerCamFx("drill_buzz", ds.dirX, ds.dirZ, _isSE3 ? 1.08 : 0.96);
                 } else {
                   tgt.vx += ds.dirX * 4.2;
                   tgt.vz += ds.dirZ * 4.2;
-                  d.shake = Math.max(d.shake || 0, 0.20);
                 }
-                this._eaSpawnFct(tgt.x, tgt.z, "-" + ds.dmg, ds.isGiga ? "#fde047" : "#ffffff", ds.isGiga);
-                this.triggerPokemonAnim(tgt, "hurt", ds.isGiga ? 0.38 : 0.25);
+                if (_ds3Res.dmg > 0) this.triggerPokemonAnim(tgt, "hurt", ds.isGiga ? 0.38 : (ds.isDrill ? 0.30 : 0.25));
                 tgt.animElapsed = 0;
-                if (ds.team === "ally" && !ds.isGiga) ally.energy = Math.min(ally.maxEnergy, ally.energy + 8);
+                if (ds.team === "ally" && !ds.isGiga && _ds3Res.dmg > 0) ally.energy = Math.min(ally.maxEnergy, ally.energy + 8);
                 if (tgt.hp <= 0) this._eaHandleFighterKO(tgt === enemy ? "enemy" : "ally", camQuat);
               }
             }
@@ -13060,7 +13114,7 @@
 
     _eastArenaAllyAction(action) {
       const d = this._eastArenaDuel;
-      if (!d || d.phase !== "active" || d.hitstop > 0) return;
+      if (!d || d.phase !== "active") return;
       const ally = d.ally, enemy = d.enemy;
       if (!ally || !enemy || ally.hp <= 0 || enemy.hp <= 0) return;
       let tx = enemy.x - ally.x, tz = enemy.z - ally.z;
@@ -13091,14 +13145,6 @@
       if (ally.moveCds[slotIdx] > 0) return;
 
       const mv = this._eaGetMoveDef(ally.moves[slotIdx]);
-      if (mv.id === "velocidad_extrema" && tl > 5.2) {
-        this._eaSpawnFct(ally.x, ally.z, "¡ACÉRCATE!", "#7dd3fc", false);
-        return;
-      }
-      if (mv.id === "giga_impacto" && tl > 6.2) {
-        this._eaSpawnFct(ally.x, ally.z, "¡ACÉRCATE!", "#fde047", false);
-        return;
-      }
       if (ally.energy < mv.cost) return;
       ally.moveCds[slotIdx] = mv.cd;
       ally.energy -= mv.cost;
@@ -13211,7 +13257,6 @@
             this._eaSpawnGroundDecal(_ex, _ez, "decalBurn", 2.2, 7.5);
             this._spawnEaV152Combo(_ex, _ez, "fire", camQuat);
             this._eaSfxPlay("hit");
-            _d.shake = Math.max(_d.shake || 0, 0.44);
             _d.hitstop = Math.max(_d.hitstop || 0, 0.075);
             if (_d.phase === "active" && enemy && !enemy._disposed && enemy.hp > 0 && Math.hypot(enemy.x - _ex, enemy.z - _ez) <= 3.15) {
               this._eaApplyTypedDamage(d, enemy, mv.dmg, this._eaGetMoveType(mv.id, mv.elem), enemy.x, enemy.z, camQuat, { moveId: mv.id, elem: mv.elem, fctBig: true });
@@ -13262,7 +13307,6 @@
             if (!enemy || enemy._disposed) return;
             enemy.airLift = 1.78;
             if (this._eastArenaDuel) {
-              this._eastArenaDuel.shake = Math.max(this._eastArenaDuel.shake || 0, 0.46);
               this._eastArenaDuel.hitstop = Math.max(this._eastArenaDuel.hitstop || 0, 0.065);
             }
           }});
@@ -13272,12 +13316,15 @@
         } else {
           // Terremoto: keep original rock ring around the attacker (ally)
           this._eaSpawnRockRing(ally.x, ally.z, 6, 2.35, camQuat);
+          if (mv.id === "terremoto") {
+            this._eaTriggerCamFx("quake", tx, tz, 1.0);
+          }
         }
         // Tierra Viva: animation goes ONLY on the enemy, NOT on the attacker (Pikachu)!
         if (mv.id !== "tierra_viva") {
           this._spawnEaV152Combo(ally.x, ally.z, mv.elem || "rock", camQuat);
         }
-        d.shake = Math.max(d.shake || 0, 0.36);
+        if (mv.id === "terremoto") d.shake = Math.max(d.shake || 0, 0.42);
         if (Math.hypot(enemy.x - ally.x, enemy.z - ally.z) <= 6.2) {
           this._eaApplyTypedDamage(d, enemy, mv.dmg, this._eaGetMoveType(mv.id, mv.elem), enemy.x, enemy.z, camQuat, { moveId: mv.id, elem: mv.elem, fctBig: true });
           enemy.flashTimer = 0.1;
@@ -13382,7 +13429,6 @@
             const dl = Math.hypot(dx, dz) || 1;
             this._spawnEastArenaProj("ally", "special", ox, oz, dx / dl, dz / dl, 13.5 + mi * 0.8, Math.round(mv.dmg / count) + 3, 0.72, 2.0, cfg.tint || 0x6366f1, cfg.coreHex || 0xfde047, projKey, { elem: mv.elem, impactKey: impKey, decalKey: cfg.decal || "decalBurn" });
           }
-          d.shake = Math.max(d.shake || 0, 0.34);
         }
       } else if (mv.kind === "barrage") {
         // v165: A Bocajarro — dash close and unleash 6 rapid punches!
@@ -13399,7 +13445,6 @@
           const hz = enemy.z + (Math.random() - 0.5) * 1.25;
           this._spawnEastArenaImpact(hx, hz, hi % 2 === 0 ? "hitSpark" : "clashCore", 1.85, 0.28, camQuat, { noCombo: true, tint: hi % 2 === 0 ? 0xf43f5e : 0xfef08a, additive: true, spin: (hi % 2 === 0 ? 6 : -6) });
         }
-        d.shake = Math.max(d.shake || 0, 0.38);
         if (Math.hypot(enemy.x - ally.x, enemy.z - ally.z) <= 3.6) {
           this._eaApplyTypedDamage(d, enemy, mv.dmg, this._eaGetMoveType(mv.id, mv.elem), enemy.x, enemy.z, camQuat, { moveId: mv.id, elem: mv.elem, fctBig: true });
           enemy.flashTimer = 0.14;
@@ -13547,7 +13592,7 @@
 
       // Dragon Ball FighterZ: quick zoom punch + 1-2 frame B/W high-contrast impact frame on mega hits
       if (!reduced) {
-        if (hs >= 0.055 || isHeavy) {
+        if (isHeavy && hs >= 0.068 && d.slamZoomShake > 0) {
           d.zoomPunch = Math.max(d.zoomPunch || 0, hs >= 0.075 ? 1.0 : 0.58);
         }
         if (hs >= 0.075 && this._eaHudCache && this._eaHudCache.mangaInvert) {
@@ -13930,6 +13975,8 @@
       if (d.shake > 0) d.shake = Math.max(0, d.shake - dt * 1.45);
       if (d.shakeKickY > 0) d.shakeKickY = d.shakeKickY * Math.exp(-5.8 * dt);
       if (d.shakeKickY < 0.005) d.shakeKickY = 0;
+      if (d.slowMoTimer > 0) d.slowMoTimer = Math.max(0, d.slowMoTimer - dt);
+      const _eaSimDt = dt * ((d.slowMoTimer > 0) ? (d.slowMoScale || 0.34) : 1.0);
       if (Array.isArray(d.pendingRings) && d.pendingRings.length > 0) {
         for (let ri = d.pendingRings.length - 1; ri >= 0; ri--) {
           const pr = d.pendingRings[ri];
@@ -14142,7 +14189,7 @@
               const _isH = mvId === "trueno";
               this._eaStartSkyBolt("enemy", enemy, ally, mvId === "trueno" ? 22 : (mvId === "rayo" ? 18 : 11), _isH, camQuat);
               enemy.attackCd = _isH ? 1.55 : 1.15;
-            } else if (mvId === "placaje" || mvId === "velocidad_extrema" || mvId === "giga_impacto" || mvId === "triturar" || mvId === "golpe_cuerpo" || mvId === "carga_dragon" || mvId === "cuerpo_pesado" || mvId === "ascenso_draco") {
+            } else if (mvId === "placaje" || mvId === "velocidad_extrema" || mvId === "giga_impacto" || mvId === "taladradora" || mvId === "triturar" || mvId === "golpe_cuerpo" || mvId === "carga_dragon" || mvId === "cuerpo_pesado" || mvId === "ascenso_draco") {
               this._eaStartDashStrike("enemy", enemy, ally, mvId === "velocidad_extrema" ? 17 : 12, mvId === "velocidad_extrema", camQuat, mvId);
               enemy.attackCd = 1.35;
             } else if (mvId === "tierra_viva") {
@@ -14161,7 +14208,10 @@
             } else if (mvId === "terremoto") {
               this._eaSpawnRockRing(enemy.x, enemy.z, 6, 2.35, camQuat);
               this._spawnEaV152Combo(enemy.x, enemy.z, "rock", camQuat);
-              d.shake = Math.max(d.shake || 0, 0.34);
+              d.shake = Math.max(d.shake || 0, 0.62);
+              d.slamZoomShake = Math.max(d.slamZoomShake || 0, 0.72);
+              d.slamZoomAge = 0;
+              this._eaTriggerCamFx("slam", ally.x - enemy.x, ally.z - enemy.z, 1.05);
               if (Math.hypot(ally.x - enemy.x, ally.z - enemy.z) <= 5.8 && d.phase === "active") {
                 if (ally.iFrames > 0) this._eaSpawnFct(ally.x, ally.z, "ESQUIVA!", "#7dd3fc", false);
                 else {
@@ -14247,10 +14297,10 @@
         if (this._eaLabState) this._eaLabState.struggleActive = false;
       }
       if (this._eaLabState && this._eaLabState.burstCd > 0) this._eaLabState.burstCd = Math.max(0, this._eaLabState.burstCd - dt);
-      this._eaUpdateWaves(d, dt, ally, enemy, R, camQuat);
-      this._eaUpdateSkyBolts(d, dt, ally, enemy, camQuat);
-      this._eaUpdateDashStrikes(d, dt, ally, enemy, R, camQuat);
-      this._eaUpdateV163Mechanics(d, dt, ally, enemy, R, camQuat);
+      this._eaUpdateWaves(d, _eaSimDt, ally, enemy, R, camQuat);
+      this._eaUpdateSkyBolts(d, _eaSimDt, ally, enemy, camQuat);
+      this._eaUpdateDashStrikes(d, _eaSimDt, ally, enemy, R, camQuat);
+      this._eaUpdateV163Mechanics(d, _eaSimDt, ally, enemy, R, camQuat);
       if (d.phase !== "active") {
         if (d._beamClashLoopActive) { d._beamClashLoopActive = false; window.__pokeSfx?.stopLoop("beam_clash_loop", 80); }
         this._syncEastArenaHud(state);
@@ -14402,9 +14452,7 @@
                 this._eaApplyJuiceImpact(d, target, attacker, pr.kind === "special" ? Math.max(0.05, hsSec) : (target === ally ? 0.025 : hsSec * 0.65), (pr.vx / kl) * kb, (pr.vz / kl) * kb, pr.kind === "special" ? 0.22 : 0.12);
                 this.triggerPokemonAnim(target, "hurt", 0.25);
                 target.animElapsed = 0;
-                if (pr.kind === "special") { d.shake = Math.max(d.shake || 0, 0.56); }
-                else if (target === ally) { d.shake = Math.max(d.shake || 0, 0.34); }
-                else { d.shake = Math.max(d.shake || 0, 0.22); }
+                // Cámara reservada exclusivamente a ataques pesados de carga/impacto
                 if (target.hp <= 0) {
                   this._eaHandleFighterKO(target === enemy ? "enemy" : "ally", camQuat);
                   break;
@@ -18663,6 +18711,7 @@
         }
         let wantPos, wantLook;
         let wantTransFov = null;
+        let _eaUseDuelCam = false;
         if (this._teleTrans && this._teleTrans.active) {
           const tt = this._teleTrans;
           const e = tt.elapsed;
@@ -18755,7 +18804,7 @@
           const oz = Math.cos(yaw) * baseDist;
           let camTargetX = this.playerPos.x;
           let camTargetZ = this.playerPos.z;
-          let _eaUseDuelCam = false;
+          _eaUseDuelCam = false;
           if (this.eastArenaActive && this._eastArenaDuel && this._eastArenaDuel.phase !== "idle" && this._eastArenaDuel.ally && this._eastArenaDuel.enemy) {
             _eaUseDuelCam = true;
             const _a = this._eastArenaDuel.ally, _e = this._eastArenaDuel.enemy;
@@ -18820,12 +18869,16 @@
           if (_eaShk > 0) {
             const dx = (_eaDuel && _eaDuel.shakeDirX) || 1;
             const dz = (_eaDuel && _eaDuel.shakeDirZ) || 0;
-            const kick = (Math.sin(_eaPh * 58.0) * 0.72 + Math.cos(_eaPh * 97.0) * 0.28) * _eaShk;
-            const perp = Math.sin(_eaPh * 73.0 + 1.1) * _eaShk * 0.42;
+            const _cfxKindNow = (_eaDuel && _eaDuel._camFx && _eaDuel._camFx.kind) || "";
+            const _fBase = _cfxKindNow === "drill_buzz" ? 118.0 : (_cfxKindNow === "quake" ? 16.0 : 58.0);
+            const _fHarm = _cfxKindNow === "drill_buzz" ? 150.0 : (_cfxKindNow === "quake" ? 20.0 : 97.0);
+            const kick = (Math.sin(_eaPh * _fBase) * 0.72 + Math.cos(_eaPh * _fHarm) * 0.28) * _eaShk;
+            const perp = Math.sin(_eaPh * (_fBase * 1.26) + 1.1) * _eaShk * (_cfxKindNow === "quake" ? 0.65 : 0.42);
             _eaSx = dx * kick - dz * perp;
             _eaSz = dz * kick + dx * perp;
-            _eaVertOsc = (Math.sin(_eaPh * 64.0) * 0.70 + Math.cos(_eaPh * 109.0) * 0.30) * Math.pow(_eaTrauma, 1.35) * 0.95 * _eaShkMultCam * _eaRmMul;
-            _eaRoll = Math.sin(_eaPh * 52.0) * Math.pow(_eaTrauma, 1.35) * 0.032 * _eaShkMultCam * _eaRmMul;
+            const _vMul = (_cfxKindNow === "drill_buzz" || _cfxKindNow === "quake") ? 0.25 : 0.72;
+            _eaVertOsc = (Math.sin(_eaPh * 64.0) * 0.70 + Math.cos(_eaPh * 109.0) * 0.30) * Math.pow(_eaTrauma, 1.35) * _vMul * _eaShkMultCam * _eaRmMul;
+            _eaRoll = Math.sin(_eaPh * 52.0) * Math.pow(_eaTrauma, 1.35) * 0.018 * _eaShkMultCam * _eaRmMul;
           }
           const _eaKickY = (_eaUseDuelCam && _eaDuel && _eaDuel.shakeKickY > 0) ? Math.min(1.25, _eaDuel.shakeKickY) * _eaRmMul : 0;
           // Un-lerped radial zoom-in/out + vertical slam shake (especially visible on Carga Dragón!)
@@ -18834,14 +18887,16 @@
           const _eaSlamOsc = _eaSlamAmp > 0 ? Math.sin(_eaSlamAge * 36.0) * _eaSlamAmp : 0;
           const _eaSlamZoomInOut = _eaSlamAmp > 0 ? (Math.sin(_eaSlamAge * 26.0) * 1.55 + 0.55) * _eaSlamAmp : 0;
           const _eaSy = _eaVertOsc - _eaKickY * 1.85 * _eaShkMultCam + _eaSlamOsc * 1.45;
-          const _eaFovPunch = (-_eaSlamZoomInOut * 3.4 - _eaZoom * 2.6 + _cfxFov) * _eaShkMultCam;
+          const _eaFovPunchRaw = (-_eaSlamZoomInOut * 1.8 - _eaZoom * 1.4 + _cfxFov) * _eaShkMultCam;
+          const _eaFovPunch = Math.max(-5.0, Math.min(5.0, _eaFovPunchRaw));
+          const _eaRollTotal = Math.max(-0.045, Math.min(0.045, _eaRoll + _cfxDutch));
           const _eaOrbitX = _eaUseDuelCam ? Math.sin(_cfxOrbit) * _eaDist : 0;
           this._eaCamShakeOff = {
             x: _eaSx + _cfxWhipX,
             y: _eaSy,
             z: _eaSz + _cfxWhipZ,
-            zoomIn: (_eaZoom * 1.45 + _eaSlamZoomInOut * 1.35) * _eaShkMultCam,
-            roll: _eaRoll + _cfxDutch,
+            zoomIn: Math.max(-1.6, Math.min(2.0, (_eaZoom * 1.15 + _eaSlamZoomInOut * 0.95) * _eaShkMultCam)),
+            roll: _eaRollTotal,
             fov: _eaFovPunch
           };
           wantPos = new THREE.Vector3(camTargetX + (_eaUseDuelCam ? _eaOrbitX : _eaDist), _eaH + pyOff, camTargetZ + _eaOz);
@@ -18902,7 +18957,7 @@
             const _vy = this._camCurLook.y - this._camCurPos.y;
             const _vz = this._camCurLook.z - this._camCurPos.z;
             const _vl = Math.hypot(_vx, _vy, _vz) || 1;
-            const _push = Math.max(-2.8, Math.min(3.8, _eaSo.zoomIn));
+            const _push = Math.max(-1.6, Math.min(2.0, _eaSo.zoomIn));
             _px += (_vx / _vl) * _push;
             _py += (_vy / _vl) * _push;
             _pz += (_vz / _vl) * _push;
