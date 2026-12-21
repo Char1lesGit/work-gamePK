@@ -1,0 +1,222 @@
+{
+  "schema": "arena2d_combat_exclusions_v1",
+  "overworld_8dir_modified": false,
+  "overworld_8dir_special_lock": {
+    "48": {
+      "category": "attack",
+      "excluded_indices": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ]
+    }
+  },
+  "missing_pngs": [
+    "006_Charizard.png",
+    "038_Ninetales.png",
+    "131_Lapras.png"
+  ],
+  "pokemon_with_exclusions": 19,
+  "total_excluded_cells": 39,
+  "exclusions": {
+    "3_male": {
+      "special_attack": {
+        "excluded_indices": [
+          0,
+          3
+        ],
+        "reason": "Celdas 0 y 3 recortadas/borde superior plano (confirmado usuario)."
+      }
+    },
+    "4": {
+      "attack": {
+        "excluded_indices": [
+          0
+        ],
+        "reason": "Celda 0 tiene retrato + texto \"Asleep\" incrustado (confirmado usuario)."
+      },
+      "special_attack": {
+        "excluded_indices": [
+          5
+        ],
+        "reason": "Celda 5 con pose/color erróneo (confirmado usuario)."
+      }
+    },
+    "7": {
+      "attack": {
+        "excluded_indices": [
+          0,
+          1,
+          2
+        ],
+        "reason": "Celdas 0, 1 y 2 son tiras planas recortadas ih=7px (confirmado usuario)."
+      }
+    },
+    "8": {
+      "special_attack": {
+        "excluded_indices": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "reason": "Celdas 4, 5, 6 y 7 son tiras planas recortadas ih=10px (confirmado usuario)."
+      }
+    },
+    "48": {
+      "special_attack": {
+        "excluded_indices": [
+          1,
+          2,
+          13
+        ],
+        "reason": "Celdas 1 y 2 recortadas borde superior; celda 13 tiene texto \"ep\" de Sleep (confirmado usuario)."
+      },
+      "hurt": {
+        "excluded_indices": [
+          2
+        ],
+        "reason": "Celda 2 con borde superior plano/recortado (confirmado usuario)."
+      }
+    },
+    "63": {
+      "attack": {
+        "excluded_indices": [
+          2
+        ],
+        "reason": "Celda 2 con borde superior plano/recortado (confirmado usuario)."
+      },
+      "special_attack": {
+        "excluded_indices": [
+          0
+        ],
+        "reason": "Celda 0 con borde superior plano/recortado (confirmado usuario)."
+      }
+    },
+    "94": {
+      "special_attack": {
+        "excluded_indices": [
+          0,
+          1,
+          2
+        ],
+        "reason": "Celdas 0, 1 y 2 son poses de idle/burla mezcladas (confirmado usuario)."
+      }
+    },
+    "2": {
+      "special_attack": {
+        "excluded_indices": [
+          0
+        ],
+        "reason": "Texto literal \"Move/Attack\" incrustado (81x29 px) en celda 0 (subagente Texto A)."
+      }
+    },
+    "81": {
+      "attack": {
+        "excluded_indices": [
+          0
+        ],
+        "reason": "Texto literal \"IdleMove\" incrustado (62x12 px, infla cell_w=66) en celda 0 (subagente Texto B)."
+      }
+    },
+    "93": {
+      "attack": {
+        "excluded_indices": [
+          2
+        ],
+        "reason": "Texto superior \"hit\" (8x11 px, 4 filas vacías antes del cuerpo) en celda 2 (subagentes Texto B / Top-Edge B)."
+      }
+    },
+    "124": {
+      "hurt": {
+        "excluded_indices": [
+          1
+        ],
+        "reason": "Fragmento separado en borde superior (39 px, 6 filas vacías antes de cabeza) en celda 1 (subagente Top-Edge B)."
+      }
+    },
+    "143": {
+      "attack": {
+        "excluded_indices": [
+          5,
+          16
+        ],
+        "reason": "Celda 5 tiene texto superior \"hit\"; celda 16 tiene texto superior \"ep\" de Sleep (subagentes Texto B / Top-Edge B)."
+      }
+    },
+    "13": {
+      "special_attack": {
+        "excluded_indices": [
+          2
+        ],
+        "reason": "Outlier tamaño: vis=60px (36% mediana), h=8px (revisar recorte)."
+      }
+    },
+    "37": {
+      "special_attack": {
+        "excluded_indices": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reason": "Outliers altura: h=11px (52% mediana; revisar si es agachado o recorte)."
+      }
+    },
+    "39": {
+      "special_attack": {
+        "excluded_indices": [
+          0,
+          1
+        ],
+        "reason": "Outliers altura: h=8-9px (42-47% mediana; revisar recorte)."
+      }
+    },
+    "41": {
+      "special_attack": {
+        "excluded_indices": [
+          2
+        ],
+        "reason": "Outlier altura: h=10px (45% mediana; revisar recorte)."
+      }
+    },
+    "47": {
+      "attack": {
+        "excluded_indices": [
+          3,
+          4
+        ],
+        "reason": "Outliers altura: h=9px (42% mediana; revisar recorte)."
+      }
+    },
+    "50": {
+      "special_attack": {
+        "excluded_indices": [
+          6
+        ],
+        "reason": "Outlier altura: h=8px (50% mediana; revisar recorte)."
+      }
+    },
+    "52": {
+      "special_attack": {
+        "excluded_indices": [
+          0,
+          1
+        ],
+        "reason": "Outliers tamaño: vis=65-76px (28-33% mediana), h=8px (revisar recorte)."
+      }
+    }
+  }
+}
