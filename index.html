@@ -5691,7 +5691,7 @@
       },
       getServiceWorkerTemplate() {
         return [
-          'const CACHE = "pg1-studio-v192";',
+          'const CACHE = "pg1-studio-v197";',
           'self.addEventListener("install", (e) => { self.skipWaiting(); });',
           'self.addEventListener("activate", (e) => { e.waitUntil(self.clients.claim()); });',
           'self.addEventListener("fetch", (e) => {',
@@ -13844,7 +13844,7 @@
       }
     };
 
-    window.__PG1_ASSET_VER__ = "v192";
+    window.__PG1_ASSET_VER__ = "v197";
     window._preloadWorldAssets = function(onProgress) {
       if (window.__pg1WorldAssetsPromise) return window.__pg1WorldAssetsPromise;
       const base = window.__PG1_DATA_BASE__ || "./";

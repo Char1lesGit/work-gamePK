@@ -1,24 +1,24 @@
-const CACHE = "pg1-studio-v192";
+const CACHE = "pg1-studio-v197";
 const PRECACHE = [
   "./",
   "./index.html",
-  "./engine/sfx_engine.js?v=v190",
-  "./engine/CriesArena2d.js?v=v190",
-  "./engine/world_25d_engine.js?v=v190",
-  "./engine/pg1_idle_patch.js?v=v190",
-  "./engine/building_perspectives.js?v=v190",
-  "./engine/collision_pipeline.js?v=v190",
-  "./engine/essentials_renderer.js?v=v190",
-  "./engine/pmdcollab_loader.js?v=v190",
-  "./engine/multi_sprite_gba.js?v=v190",
-  "./engine/nano_banana_anim.js?v=v190",
-  "./data/farm_assets_25d.js?v=v190",
-  "./data/farm_shadows_25d.js?v=v190",
-  "./data/forest_asuris_assets.js?v=v190",
-  "./data/pk_world_props_data.js?v=v190",
-  "./data/gen1_overworld_sprites.js?v=v190",
-  "./data/essentials_anims.js?v=v190",
-  "./data/essentials_sprites.js?v=v190"
+  "./engine/sfx_engine.js?v=v197",
+  "./engine/CriesArena2d.js?v=v197",
+  "./engine/world_25d_engine.js?v=v197",
+  "./engine/pg1_idle_patch.js?v=v197",
+  "./engine/building_perspectives.js?v=v197",
+  "./engine/collision_pipeline.js?v=v197",
+  "./engine/essentials_renderer.js?v=v197",
+  "./engine/pmdcollab_loader.js?v=v197",
+  "./engine/multi_sprite_gba.js?v=v197",
+  "./engine/nano_banana_anim.js?v=v197",
+  "./data/farm_assets_25d.js?v=v197",
+  "./data/farm_shadows_25d.js?v=v197",
+  "./data/forest_asuris_assets.js?v=v197",
+  "./data/pk_world_props_data.js?v=v197",
+  "./data/gen1_overworld_sprites.js?v=v197",
+  "./data/essentials_anims.js?v=v197",
+  "./data/essentials_sprites.js?v=v197"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).catch(() => {}));
