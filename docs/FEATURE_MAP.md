@@ -6,7 +6,11 @@ Mapa rápido para localizar cualquier módulo, función, elemento DOM o prueba a
 | Archivo | Responsabilidad |
 |---|---|
 | `index.html` | UI principal, Mundo 3D (Three.js), Combate, Inspectores, Micrófono/Anotación y Dev Glass |
-| `js/essentials_renderer.js` | `renderEssentialsLayerPass` + `drawGen1EssentialsCanvasFrame` (motor unificado Batalla + Inspector 2) |
+| `engine/essentials_renderer.js` | `renderEssentialsLayerPass` + `drawGen1EssentialsCanvasFrame` (motor unificado Batalla + Inspector 2) |
+| `engine/world_25d_engine.js` | Motor 3D/2.5D principal y zona este Arena 2D (combate en tiempo real) |
+| `engine/sfx_engine.js` | Motor de efectos de sonido (`assets/sfx/`, 40/43 MP3) |
+| `engine/CriesArena2d.js` | Gritos KO dedicados para Arena 2D (`CriesArena2d/`, 151 MP3) |
+| `engine/Cloud_Save_Supabase.js` | Guardado en la nube opcional (Supabase) |
 | `data/essentials_anims.js` | `GEN1_ESSENTIALS_ANIMS` (107 animaciones) y `ESSENTIALS_DATA` |
 | `data/essentials_sprites.js` | `ESSENTIALS_BA_SPRITES` (atlas base64 de partículas y efectos) |
 | `sw.js` | Service Worker para caché offline PWA |
