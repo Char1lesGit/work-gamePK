@@ -154,6 +154,27 @@
   </div>
 
   <!-- Stage 3: Simple Loading Bar Overlay for Inspectors 1, 2, 3 -->
+  <!-- Overlay de carga especial para Editor de Mapa (lazy-load) -->
+  <div id="editorLoadingOverlay" class="hidden fixed inset-0 z-[120] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-6">
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900/95 border border-emerald-400/40 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-xl">🛠️</div>
+        <div>
+          <div class="text-sm font-extrabold text-white">Editor Studio 2.5D</div>
+          <div id="editorLoadStatus" class="text-[11px] text-emerald-300 font-semibold">Inicializando herramientas...</div>
+        </div>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden border border-slate-700">
+        <div id="editorLoadBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300 transition-all duration-200" style="width:10%"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+        <div id="edToolStep1" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700">📐 Catálogo de props</div>
+        <div id="edToolStep2" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700">🗺️ Capas y colisiones</div>
+        <div id="edToolStep3" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700">✨ Luces y escala</div>
+        <div id="edToolStep4" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700">💾 Exportación JSON</div>
+      </div>
+    </div>
+  </div>
   <div id="inspectorLoadingOverlay" class="hidden fixed inset-0 z-[115] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-xs bg-slate-900 border-2 border-violet-400/70 rounded-2xl p-5 shadow-2xl space-y-3 text-center">
       <div id="inspLoadingTitle" class="text-sm font-extrabold text-white">Cargando Inspector...</div>
@@ -223,6 +244,10 @@
             <button id="btnOpenVoiceAnnot" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" title="Micrófono activo con transcript y anotación encima" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 text-xs font-bold cursor-pointer">
               🎙️ Mic · Notas
             </button>
+            <button id="btnToggleMapEditor" type="button" onclick="window.PG1_OPEN_MAP_EDITOR_LAZY && PG1_OPEN_MAP_EDITOR_LAZY();" class="col-span-2 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/50 text-xs font-bold cursor-pointer">
+              🛠️ Editor de Mapa (Cargar herramientas)
+            </button>
+            <div id="pg1CloudBtnSlot" class="col-span-2"></div>
           </div>
         </div>
 
@@ -303,43 +328,93 @@
                 <span id="hdrMicDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
               </button>
               <button id="btnToggleHudControls" type="button" aria-expanded="false" aria-controls="hudTopRightControls" onclick="const p=document.getElementById('hudTopRightControls'); if(!p)return; const open=p.classList.toggle('hidden')===false; this.setAttribute('aria-expanded', String(open)); this.textContent = open ? '✕ Ocultar' : '⚙️ Ajustes 2.5D';" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 backdrop-blur-md border border-cyan-400/35 text-[10px] font-bold text-cyan-200 shadow-lg cursor-pointer transition-colors">⚙️ Ajustes 2.5D</button>
-              <button id="btnToggleMapEditor" type="button" onclick="if(window.PG1_TOGGLE_MAP_EDITOR) PG1_TOGGLE_MAP_EDITOR();" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-900/80 backdrop-blur-md border border-emerald-400/40 text-[10px] font-bold text-emerald-200 shadow-lg cursor-pointer transition-colors">🛠️ Editor</button>
               <button id="btnTogglePokeEditor" type="button" onclick="if(window.PG1_TOGGLE_POKE_EDITOR) PG1_TOGGLE_POKE_EDITOR();" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-amber-900/80 backdrop-blur-md border border-amber-400/40 text-[10px] font-bold text-amber-200 shadow-lg cursor-pointer transition-colors">🐾 Pokémon</button>
             </div>
-            <div id="hudTopRightControls" class="hidden flex flex-col items-end gap-1.5">
-            <div class="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950/80 backdrop-blur-md border border-amber-400/25 text-[10px] text-amber-200 shadow-lg">
-              <span title="Sol Artificial fuera de cámara">☀️</span>
-              <input id="sunAzimuthSlider" type="range" min="0" max="360" value="38" class="w-16 sm:w-20 accent-amber-400 cursor-pointer" oninput="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setSunAzimuth(this.value)" />
-              <span id="sunAzimuthVal" class="font-mono w-7 text-right">38°</span>
-              <button id="sunAutoBtn" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setSunAutoOrbit(!PG1_WORLD_25D.sunAutoOrbit)" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-200 border border-amber-400/30 font-semibold text-[10px]">Auto</button>
+            <div id="hudTopRightControls" class="hidden pointer-events-auto w-[296px] sm:w-[330px] max-h-[68vh] overflow-y-auto flex flex-col gap-2 p-2.5 rounded-2xl bg-slate-950/90 backdrop-blur-md border border-cyan-400/35 text-[10px] text-slate-100 shadow-2xl" style="-webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-amber-300 font-bold">☀️ Sol 360°</span>
+                <div class="flex items-center gap-1.5">
+                  <input id="sunAzimuthSlider" type="range" min="0" max="360" value="38" class="w-24 accent-amber-400 cursor-pointer" oninput="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setSunAzimuth(this.value)" />
+                  <span id="sunAzimuthVal" class="font-mono w-7 text-right text-amber-200">38°</span>
+                  <button id="sunAutoBtn" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setSunAutoOrbit(!PG1_WORLD_25D.sunAutoOrbit)" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-200 border border-amber-400/30 font-semibold text-[10px]">Auto</button>
+                </div>
+              </div>
+              <div class="border-t border-white/10 pt-2 flex flex-wrap items-center gap-1">
+                <button id="btnCamFreeLook" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setCameraFreeLook(true)" class="px-2 py-1 rounded bg-slate-800 hover:bg-cyan-700 text-cyan-200 border border-cyan-400/30 font-semibold">🔭 Mirar</button>
+                <button id="btnCamLock" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setCameraFreeLook(false)" class="px-2 py-1 rounded bg-cyan-600 text-white border border-cyan-300/40 font-semibold">📌 Fijar</button>
+                <button id="btnPixel3D" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setPixel3DMode(!PG1_WORLD_25D.pixel3DMode)" class="px-1.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-600 font-semibold">🎨 360p</button>
+                <button id="btnDioramaMode" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setDioramaMode(!PG1_WORLD_25D.dioramaMode)" class="px-1.5 py-1 rounded bg-amber-600 text-white border border-amber-300/40 font-semibold">📸 Maqueta</button>
+                <button id="btnBattleAA" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setBattleAntiAlias(!PG1_WORLD_25D.battleAntiAliasMode)" class="px-1.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-600 font-semibold">✨ AA</button>
+              </div>
+              <div class="border-t border-white/10 pt-2 flex flex-wrap items-center gap-1">
+                <span class="text-sky-300 font-bold mr-0.5">Clima:</span>
+                <button id="btnWeatherClear" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('clear')" class="px-1.5 py-1 rounded bg-cyan-600 text-white border border-cyan-300/60 font-semibold cursor-pointer">☀️ Desp.</button>
+                <button id="btnWeatherMist" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('mist')" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold cursor-pointer">🌫️ Rocío</button>
+                <button id="btnWeatherRain" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('rain')" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold cursor-pointer">🌧️ Lluvia</button>
+                <button id="btnWeatherStorm" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('storm')" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold cursor-pointer">⛈️ Torm.</button>
+                <button id="btnWeatherSnow" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('snow')" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold cursor-pointer">❄️ Nieve</button>
+              </div>
+              <div class="border-t border-white/10 pt-2 flex flex-wrap items-center gap-1">
+                <span class="text-emerald-300 font-bold mr-0.5">Lab HD-2D:</span>
+                <button id="btnFxGobos" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('gobos')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer">🌿 Gobos</button>
+                <button id="btnFxBleed" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('colorBleed')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer">🎨 GI</button>
+                <button id="btnFxAO" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('contactAO')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer">🌑 AO</button>
+                <button id="btnFxReflect" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('lakeReflect')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer">🪞 Lago</button>
+                <button id="btnFxPBR" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('pbrRelief')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer">🪨 PBR</button>
+                <button id="btnFxMossSnow" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('weatherLayers')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer">❄️ Capas</button>
+                <button id="btnFxAtmos" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('atmosphere')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer">☀️ Atmósf.</button>
+              </div>
+              <div class="border-t border-white/10 pt-2 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-fuchsia-300 font-bold">🎛️ Imagen</span>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.applyGfxPreset('hd2d')" class="px-1.5 py-0.5 rounded bg-sky-700 hover:bg-sky-600 text-white font-semibold cursor-pointer">HD-2D</button>
+                    <button type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.applyGfxPreset('retro')" class="px-1.5 py-0.5 rounded bg-amber-700 hover:bg-amber-600 text-white font-semibold cursor-pointer">Retro</button>
+                    <button type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.applyGfxPreset('gameboy')" class="px-1.5 py-0.5 rounded bg-lime-800 hover:bg-lime-700 text-white font-semibold cursor-pointer">GB</button>
+                    <button type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.applyGfxPreset('reset')" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold cursor-pointer">Reset</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <label class="flex flex-col gap-0.5 text-slate-300 font-semibold">Mundo:
+                    <select id="selWorldRes" onchange="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWorldResolution(this.value)" class="bg-slate-800 text-slate-100 border border-slate-600 rounded px-1.5 py-1 text-[10px]">
+                      <option value="180">180p (Ultra retro)</option>
+                      <option value="240">240p (Retro)</option>
+                      <option value="360">360p (Clásico)</option>
+                      <option value="540" selected>540p (Eco)</option>
+                      <option value="720">720p (Medio)</option>
+                      <option value="native">Retina (Máx.)</option>
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-0.5 text-slate-300 font-semibold">Filtro:
+                    <select id="selWorldFilter" onchange="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWorldFilter(this.value)" class="bg-slate-800 text-slate-100 border border-slate-600 rounded px-1.5 py-1 text-[10px]">
+                      <option value="none">Ninguno</option>
+                      <option value="vivid" selected>HD-2D Vívido</option>
+                      <option value="warm">Cálido (Atardecer)</option>
+                      <option value="cool">Frío (Niebla/Noche)</option>
+                      <option value="gameboy">Game Boy Retro</option>
+                      <option value="sepia">Sepia Diorama</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <label class="flex flex-col gap-0.5 text-slate-300 font-semibold">Filtro sprite:
+                    <select id="selPlayerFilter" onchange="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setPlayerTexFilter(this.value)" class="bg-slate-800 text-slate-100 border border-slate-600 rounded px-1.5 py-1 text-[10px]">
+                      <option value="nearest" selected>Nítido (Pixel)</option>
+                      <option value="linear">Suave (Linear)</option>
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-0.5 text-slate-300 font-semibold">Tamaño:
+                    <select id="selPlayerScale" onchange="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setPlayerScaleMult(parseFloat(this.value))" class="bg-slate-800 text-slate-100 border border-slate-600 rounded px-1.5 py-1 text-[10px]" title="Tamaño visual de Lucas/Dawn">
+                      <option value="0.85">0.85× (Pequeño)</option>
+                      <option value="1" selected>1× (Igual NPC)</option>
+                      <option value="1.15">1.15× (Medio)</option>
+                      <option value="1.3">1.3× (Grande)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
             </div>
-            <div class="pointer-events-auto flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/25 text-[10px] shadow-lg">
-              <button id="btnCamFreeLook" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setCameraFreeLook(true)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-700 text-cyan-200 border border-cyan-400/30 font-semibold transition-colors" title="Arrastra sobre el mapa para girar la cámara 360°">🔭 Mirar</button>
-              <button id="btnCamLock" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setCameraFreeLook(false)" class="px-2 py-0.5 rounded bg-cyan-600 text-white border border-cyan-300/40 font-semibold transition-colors" title="Fijar cámara en ángulo clásico">📌 Fijar</button>
-              <button id="btnPixel3D" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setPixel3DMode(!PG1_WORLD_25D.pixel3DMode)" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-semibold transition-colors" title="Renderizado 3D→2.5D a 360p con contorno">🎨 360p</button>
-              <button id="btnDioramaMode" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setDioramaMode(!PG1_WORLD_25D.dioramaMode)" class="px-1.5 py-0.5 rounded bg-amber-600 text-white border border-amber-300/40 font-semibold transition-colors" title="Efecto maqueta Tilt-Shift y tono cálido">📸 Maqueta</button>
-              <button id="btnBattleAA" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setBattleAntiAlias(!PG1_WORLD_25D.battleAntiAliasMode)" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-semibold transition-colors" title="Shader Pixel-Art Anti-Aliasing solo en batalla">✨ AA</button>
-            </div>
-            <div class="pointer-events-auto flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-950/85 backdrop-blur-md border border-sky-400/25 text-[10px] shadow-lg">
-              <span class="text-slate-400 font-semibold mr-0.5">Clima:</span>
-              <button id="btnWeatherClear" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('clear')" class="px-1.5 py-0.5 rounded bg-cyan-600 text-white border border-cyan-300/60 font-semibold transition-colors cursor-pointer" title="Despejado (se seca en ~75s)">☀️ Despejado</button>
-              <button id="btnWeatherMist" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('mist')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Rocío / Niebla ligera">🌫️ Rocío</button>
-              <button id="btnWeatherRain" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('rain')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Lluvia en 2 DrawCalls + charcos">🌧️ Lluvia</button>
-              <button id="btnWeatherStorm" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('storm')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Tormenta (360 trazos + charcos al 100% en 22s + relámpagos)">⛈️ Tormenta</button>
-              <button id="btnWeatherSnow" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.setWeather('snow')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-semibold transition-colors cursor-pointer" title="Nieve blanca (360 copos blancos + acumulación en suelo)">❄️ Nieve</button>
-            </div>
-            <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-1 px-2 py-1 rounded-xl bg-slate-950/85 backdrop-blur-md border border-emerald-400/25 text-[10px] shadow-lg max-w-[330px]">
-              <span class="text-emerald-300 font-bold mr-0.5">Lab HD-2D:</span>
-              <button id="btnFxGobos" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('gobos')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer" title="Gobos de hojas en bosque y sombras de nubes">🌿 Gobos</button>
-              <button id="btnFxBleed" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('colorBleed')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer" title="Color Bleeding / Fake GI de suelo">🎨 GI</button>
-              <button id="btnFxAO" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('contactAO')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer" title="Sombras de contacto bajo rocas y árboles">🌑 AO</button>
-              <button id="btnFxReflect" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('lakeReflect')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer" title="Reflejo planar + Fresnel en Lago Norte">🪞 Lago</button>
-              <button id="btnFxPBR" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('pbrRelief')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer" title="Normal Maps procedurales en superficies 3D">🪨 PBR</button>
-              <button id="btnFxMossSnow" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('weatherLayers')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer" title="Musgo y acumulación de nieve">❄️ Capas</button>
-              <button id="btnFxAtmos" type="button" onclick="if(window.PG1_WORLD_25D) PG1_WORLD_25D.toggleFxLab('atmosphere')" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white border border-emerald-300/60 font-semibold cursor-pointer" title="God Rays, niebla baja y polvo en el aire">☀️ Atmósf.</button>
-            </div>
-            </div>
-                        <div id="pokeEditorPanel" class="hidden pointer-events-auto w-[285px] sm:w-[325px] max-h-[70vh] overflow-y-auto flex flex-col [&>*]:shrink-0 gap-1.5 p-2 rounded-xl bg-slate-950/92 backdrop-blur-md border border-amber-400/45 text-[10px] text-slate-100 shadow-2xl">
+                        <div id="pokeEditorPanel" class="hidden pointer-events-auto w-[285px] sm:w-[325px] max-h-[70vh] overflow-y-auto flex flex-col [&>*]:shrink-0 gap-1.5 p-2 rounded-xl bg-slate-950/90 backdrop-blur-md border border-amber-400/45 text-[10px] text-slate-100 shadow-2xl">
               <div class="flex items-center justify-between gap-1 border-b border-white/10 pb-1">
                 <span class="font-bold text-amber-300">🐾 Selector de Pokémon</span>
                 <div class="flex items-center gap-1"><button id="btnPokeDirArrows" type="button" onclick="if(window.PG1_WORLD_25D && PG1_WORLD_25D.toggleDirArrows){const on=PG1_WORLD_25D.toggleDirArrows(); this.classList.toggle('bg-sky-600',on); this.classList.toggle('text-white',on);}" class="px-1.5 py-0.5 rounded bg-slate-800 border border-sky-400/40 text-sky-200 font-bold text-[9px] cursor-pointer" title="Mostrar flecha y dirección 8D sobre cada Pokémon">🧭 Dir</button><span id="pokeEditorStatusBadge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-mono text-[9px]">0 puestos</span></div>
@@ -371,7 +446,7 @@
               </div>
               <div class="text-[9px] text-slate-400 leading-tight">Toca el suelo para colocar el Pokémon seleccionado o usa los controles para cambiar su tamaño.</div>
             </div>
-            <div id="mapEditorPanel" class="hidden pointer-events-auto w-[275px] sm:w-[310px] max-h-[68vh] overflow-y-auto flex flex-col gap-1.5 p-2 rounded-xl bg-slate-950/92 backdrop-blur-md border border-emerald-400/45 text-[10px] text-slate-100 shadow-2xl">
+            <div id="mapEditorPanel" class="hidden pointer-events-auto w-[275px] sm:w-[310px] max-h-[68vh] overflow-y-auto flex flex-col gap-1.5 p-2 rounded-xl bg-slate-950/90 backdrop-blur-md border border-emerald-400/45 text-[10px] text-slate-100 shadow-2xl">
               <div class="flex items-center justify-between gap-1 border-b border-white/10 pb-1">
                 <span class="font-bold text-emerald-300">🛠️ Editor de Mapa</span>
                 <span id="mapEditorStatusBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-mono text-[9px]">exterior · 0</span>
@@ -527,7 +602,7 @@
           </div>
 
           <!-- Move-Learner Overlay -->
-          <div id="learnMoveOverlay" class="hidden absolute inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
+          <div id="learnMoveOverlay" class="hidden absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
             <div class="w-full max-w-md bg-slate-900 border-2 border-sky-400 rounded-3xl p-4 space-y-3 shadow-2xl">
               <h3 id="learnMoveTitle" class="text-sm font-bold text-white">¡Quiere aprender un nuevo movimiento!</h3>
               <p class="text-xs text-slate-300">Elige un movimiento existente para reemplazar, o conserva los actuales:</p>
@@ -649,7 +724,7 @@
   </div>
 
   <!-- Inspector / Testeo de Piezas de Gen 1 Modal -->
-  <div id="inspectorModal" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+  <div id="inspectorModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-6xl bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-2.5 sm:p-3.5 shadow-2xl space-y-2 max-h-[94vh] overflow-y-auto" style="-webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;">
       <!-- Cabecera compacta horizontal: Inspector 1/2/3 + Selector + Cerrar arriba a la derecha -->
       <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-800 pb-2">
@@ -1736,9 +1811,9 @@
       </div>
     </div>
   </div>
-  <script src="./data/essentials_sprites.js?v=v200"></script>
-  <script src="./data/essentials_anims.js?v=v200"></script>
-  <script src="./engine/essentials_renderer.js?v=v200"></script>
+  <script src="./data/essentials_sprites.js?v=v219"></script>
+  <script src="./data/essentials_anims.js?v=v219"></script>
+  <script src="./engine/essentials_renderer.js?v=v219"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -2130,10 +2205,10 @@
         if (typeof document === "undefined") return POKE_ACTION_POSES;
         if (typeof onProgress === "function") onProgress(25);
         const base = window.__PG1_DATA_BASE__ || "./";
-        const ver = window.__PG1_ASSET_VER__ || "v200";
+        const ver = window.__PG1_ASSET_VER__ || "v219";
         const urls = [
-          `${base}poke_rigs_data.js?v=${ver}`,
           `./data/poke_rigs_data.js?v=${ver}`,
+          `${base}poke_rigs_data.js?v=${ver}`,
           `./poke_rigs_data.js?v=${ver}`,
           `https://char1lesgit.github.io/work-gamePK/data/poke_rigs_data.js?v=${ver}`
         ];
@@ -3786,7 +3861,7 @@
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(68, canvas.clientWidth / canvas.clientHeight, 0.1, 200);
       renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
-      renderer.setPixelRatio(1);
+      renderer.setPixelRatio(ecoMode ? 1 : Math.min(window.devicePixelRatio || 1, 2));
       resizeThree();
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.95));
@@ -3809,7 +3884,7 @@
         if (wasDragging && window.PG1_WORLD_25D) {
           const moveDist = Math.hypot((e.clientX || 0) - edTapDownX, (e.clientY || 0) - edTapDownY);
           if (moveDist < 12) {
-            if (PG1_WORLD_25D._mapEditor && PG1_WORLD_25D._mapEditor.active) {
+            if (PG1_WORLD_25D._mapEditor && PG1_WORLD_25D._mapEditor.active && Date.now() > (window.__pg1MapEditorGuardUntil || 0)) {
               PG1_WORLD_25D.placeEditorObjectScreen(e.clientX, e.clientY, camera, canvas);
               if (window.PG1_REFRESH_MAP_EDITOR_UI) PG1_REFRESH_MAP_EDITOR_UI();
             } else if (PG1_WORLD_25D._pokeEditor && PG1_WORLD_25D._pokeEditor.active) {
@@ -3861,11 +3936,10 @@
       const canvas = document.getElementById("viewport3d");
       const p = canvas.parentElement;
       const w = p.clientWidth || 640, h = p.clientHeight || 460;
-      const maxBaseH = ecoMode ? 540 : 720;
-      const scale = Math.min(1, maxBaseH / Math.max(1, h));
+      const scale = ecoMode ? Math.min(1, 540 / Math.max(1, h)) : 1;
       const rw = Math.max(320, Math.round(w * scale));
       const rh = Math.max(240, Math.round(h * scale));
-      renderer.setPixelRatio(1);
+      renderer.setPixelRatio(ecoMode ? 1 : Math.min(window.devicePixelRatio || 1, 2));
       camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(rw, rh, false);
     }
 
@@ -5691,7 +5765,7 @@
       },
       getServiceWorkerTemplate() {
         return [
-          'const CACHE = "pg1-studio-v200";',
+          'const CACHE = "pg1-studio-v219";',
           'self.addEventListener("install", (e) => { self.skipWaiting(); });',
           'self.addEventListener("activate", (e) => { e.waitUntil(self.clients.claim()); });',
           'self.addEventListener("fetch", (e) => {',
@@ -6693,8 +6767,9 @@
 
     function animate(now) {
       try {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
       lastTime = now;
+      if (document.hidden) return;
 
       if (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled) {
         PG1_WORLD_25D.update(now, dt, {
@@ -6773,8 +6848,11 @@
             const el = now - rig.fxStart;
             const dur = Math.max(80, rig.fxUntil - rig.fxStart);
             const fIdx = (rig.isInsp2 && insp2State.frame >= 0) ? Math.min(frames.length - 1, Math.max(0, insp2State.frame - 1)) : Math.min(frames.length - 1, Math.floor((el / dur) * frames.length));
-            const src = `data:image/png;base64,${frames[fIdx]}`;
-            if (rig.fxImg.src !== src) rig.fxImg.src = src;
+            const fxCacheKey = `${rig.fxKey}:${fIdx}`;
+            if (rig._lastFxCacheKey !== fxCacheKey) {
+              rig._lastFxCacheKey = fxCacheKey;
+              rig.fxImg.src = `data:image/png;base64,${frames[fIdx]}`;
+            }
             rig.fxImg.classList.remove("hidden");
             const meta = GEN1_EFFECTS_META[rig.fxKey] || {};
             const tNorm = Math.min(1, el / dur);
@@ -6813,9 +6891,11 @@
               rig.fxCtx.fillStyle = p.color;
               rig.fxCtx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
               rig.fxCtx.restore();
+              rig._fxCanvasDirty = true;
             }
-          } else {
+          } else if (rig._fxCanvasDirty) {
             rig.fxCtx.clearRect(0, 0, 160, 160);
+            rig._fxCanvasDirty = false;
           }
         }
 
@@ -6958,10 +7038,14 @@
         document.getElementById("hudCompass").textContent = `${deg}° ${dirs[Math.round(deg / 45) % 8]}`;
       }
 
-      const inspOpen = !document.getElementById("inspectorModal").classList.contains("hidden");
-      const rotOpen = !document.getElementById("modal360View").classList.contains("hidden");
-      const insp2Open = !document.getElementById("modalInspector2").classList.contains("hidden");
-      const insp3Open = !document.getElementById("modalInspector3").classList.contains("hidden");
+      const _mInsp = window._pg1MInsp || (window._pg1MInsp = document.getElementById("inspectorModal"));
+      const _mRot = window._pg1MRot || (window._pg1MRot = document.getElementById("modal360View"));
+      const _mInsp2 = window._pg1MInsp2 || (window._pg1MInsp2 = document.getElementById("modalInspector2"));
+      const _mInsp3 = window._pg1MInsp3 || (window._pg1MInsp3 = document.getElementById("modalInspector3"));
+      const inspOpen = _mInsp && !_mInsp.classList.contains("hidden");
+      const rotOpen = _mRot && !_mRot.classList.contains("hidden");
+      const insp2Open = _mInsp2 && !_mInsp2.classList.contains("hidden");
+      const insp3Open = _mInsp3 && !_mInsp3.classList.contains("hidden");
       if (window._pg1Stats) window._pg1Stats.begin();
       if (!inspOpen && !rotOpen && !insp2Open && !insp3Open && (!activeBattle || (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled)) && !document.hidden) {
         if (!ecoMode || (now - last3DRenderAt) >= 32) {
@@ -8154,12 +8238,12 @@
 
       document.getElementById("btnEcoMode").addEventListener("click", (e) => {
         ecoMode = !ecoMode;
-        if (renderer) renderer.setPixelRatio(1);
+        if (renderer) renderer.setPixelRatio(ecoMode ? 1 : Math.min(window.devicePixelRatio || 1, 2));
         resizeThree();
         e.target.textContent = ecoMode ? "🔋 Eco 30 FPS" : "⚡ 60 FPS";
         e.target.classList.toggle("text-amber-300", ecoMode);
         e.target.classList.toggle("text-emerald-300", !ecoMode);
-        showToast(ecoMode ? "Modo Eco activado (30 FPS / 540p para ahorrar batería en iPad)" : "Modo Fluido activado (60 FPS / 720p base)");
+        showToast(ecoMode ? "Modo Eco activado (30 FPS / 540p para ahorrar batería en iPad)" : "Modo Fluido activado (60 FPS / Retina hasta 2×)");
       });
 
       document.getElementById("btnMuteAudio").addEventListener("click", (e) => {
@@ -12543,7 +12627,7 @@
     </div>
 
     <!-- Annotation Toolbar -->
-    <div class="fixed top-3 left-1/2 -translate-x-1/2 z-[97] max-w-[95vw] bg-slate-950/92 border-2 border-amber-400/70 rounded-2xl px-3 py-2 shadow-2xl backdrop-blur-md flex flex-wrap items-center justify-center gap-1.5">
+    <div class="fixed top-3 left-1/2 -translate-x-1/2 z-[97] max-w-[95vw] bg-slate-950/90 border-2 border-amber-400/70 rounded-2xl px-3 py-2 shadow-2xl backdrop-blur-md flex flex-wrap items-center justify-center gap-1.5">
       <button id="btnAnnotToolDraw" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer">✏️ Lápiz</button>
       <button id="btnAnnotToolText" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">🔤 Texto</button>
       <span class="text-slate-600">|</span>
@@ -12848,7 +12932,7 @@
     </div>
   </div>
 
-  <script src="./engine/pmdcollab_loader.js?v=v200"></script>
+  <script src="./engine/pmdcollab_loader.js?v=v219"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -13206,7 +13290,7 @@
     })();
 
   </script>
-  <script src="./engine/multi_sprite_gba.js?v=v200"></script>
+  <script src="./engine/multi_sprite_gba.js?v=v219"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -13399,7 +13483,7 @@
     })();
 
   </script>
-  <script src="./engine/nano_banana_anim.js?v=v200"></script>
+  <script src="./engine/nano_banana_anim.js?v=v219"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -13630,9 +13714,9 @@
       const btn = document.getElementById("btnToggleMapEditor");
       if (btn) {
         btn.className = st.active
-          ? "pointer-events-auto px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white border border-emerald-300 text-[10px] font-bold shadow-lg cursor-pointer transition-colors"
-          : "pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-900/80 backdrop-blur-md border border-emerald-400/40 text-[10px] font-bold text-emerald-200 shadow-lg cursor-pointer transition-colors";
-        btn.textContent = st.active ? "🛠️ Editor ON" : "🛠️ Editor";
+          ? "col-span-2 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 text-white border border-emerald-300 text-xs font-bold cursor-pointer"
+          : "col-span-2 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/50 text-xs font-bold cursor-pointer";
+        btn.textContent = st.active ? "🛠️ Editor de Mapa: ACTIVO (Ocultar)" : "🛠️ Editor de Mapa (Cargar herramientas)";
       }
       const grid = document.getElementById("mapEditorCatalogGrid");
       if (grid && grid.children.length === 0 && PG1_WORLD_25D.getMapEditorCatalog) {
@@ -13790,17 +13874,6 @@
       window.PG1_REFRESH_POKE_EDITOR_UI();
     };
 
-    window.PG1_TOGGLE_MAP_EDITOR = function () {
-      if (!window.PG1_WORLD_25D) return;
-      const panel = document.getElementById("mapEditorPanel");
-      const next = !(PG1_WORLD_25D._mapEditor && PG1_WORLD_25D._mapEditor.active);
-      if (next && PG1_WORLD_25D._pokeEditor && PG1_WORLD_25D._pokeEditor.active) {
-        PG1_WORLD_25D.setPokeEditorActive(false);
-        const pp = document.getElementById("pokeEditorPanel");
-        if (pp) pp.classList.add("hidden");
-        if (window.PG1_REFRESH_POKE_EDITOR_UI) window.PG1_REFRESH_POKE_EDITOR_UI();
-      }
-
     window.PG1_SET_POKE_SCALE = function (s) {
       if (!window.PG1_WORLD_25D || !PG1_WORLD_25D.setPokeEditorScale) return;
       PG1_WORLD_25D.setPokeEditorScale(s);
@@ -13820,6 +13893,60 @@
       window.PG1_REFRESH_POKE_EDITOR_UI();
     };
 
+    window.__pg1MapEditorUiReady = false;
+    window.__pg1MapEditorLoading = false;
+    window.__pg1MapEditorGuardUntil = 0;
+
+    window.PG1_OPEN_MAP_EDITOR_LAZY = function () {
+      const opt = document.getElementById("optionsMenuModal");
+      if (opt) opt.classList.add("hidden");
+      if (window.__pg1MapEditorLoading) return;
+      if (window.__pg1MapEditorUiReady) {
+        window.__pg1MapEditorGuardUntil = Date.now() + 300;
+        window.PG1_TOGGLE_MAP_EDITOR();
+        return;
+      }
+      window.__pg1MapEditorLoading = true;
+      const ov = document.getElementById("editorLoadingOverlay");
+      const bar = document.getElementById("editorLoadBar");
+      const stEl = document.getElementById("editorLoadStatus");
+      const stepDone = (id) => {
+        const el = document.getElementById(id);
+        if (el) el.className = "px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-semibold";
+      };
+      if (ov) ov.classList.remove("hidden");
+      const steps = [
+        { p: 25, msg: "Cargando catálogo de props...", id: "edToolStep1", ms: 140 },
+        { p: 52, msg: "Preparando capas y colisiones...", id: "edToolStep2", ms: 280 },
+        { p: 78, msg: "Configurando luces y escala...", id: "edToolStep3", ms: 420 },
+        { p: 100, msg: "Listo: herramientas activas", id: "edToolStep4", ms: 560 }
+      ];
+      steps.forEach((st) => {
+        setTimeout(() => {
+          if (bar) bar.style.width = st.p + "%";
+          if (stEl) stEl.textContent = st.msg;
+          stepDone(st.id);
+        }, st.ms);
+      });
+      setTimeout(() => {
+        window.__pg1MapEditorUiReady = true;
+        window.__pg1MapEditorLoading = false;
+        window.__pg1MapEditorGuardUntil = Date.now() + 350;
+        if (ov) ov.classList.add("hidden");
+        window.PG1_TOGGLE_MAP_EDITOR();
+      }, 680);
+    };
+
+    window.PG1_TOGGLE_MAP_EDITOR = function () {
+      if (!window.PG1_WORLD_25D) return;
+      const panel = document.getElementById("mapEditorPanel");
+      const next = !(PG1_WORLD_25D._mapEditor && PG1_WORLD_25D._mapEditor.active);
+      if (next && PG1_WORLD_25D._pokeEditor && PG1_WORLD_25D._pokeEditor.active) {
+        PG1_WORLD_25D.setPokeEditorActive(false);
+        const pp = document.getElementById("pokeEditorPanel");
+        if (pp) pp.classList.add("hidden");
+        if (window.PG1_REFRESH_POKE_EDITOR_UI) window.PG1_REFRESH_POKE_EDITOR_UI();
+      }
       PG1_WORLD_25D.setMapEditorActive(next);
       if (panel) panel.classList.toggle("hidden", !next);
       window.PG1_REFRESH_MAP_EDITOR_UI();
@@ -13865,11 +13992,11 @@
       }
     };
 
-    window.__PG1_ASSET_VER__ = "v200";
+    window.__PG1_ASSET_VER__ = "v219";
     window._preloadWorldAssets = function(onProgress) {
       if (window.__pg1WorldAssetsPromise) return window.__pg1WorldAssetsPromise;
       const base = window.__PG1_DATA_BASE__ || "./";
-      const ver = window.__PG1_ASSET_VER__ || "v200";
+      const ver = window.__PG1_ASSET_VER__ || "v219";
       const files = [
         { file: "farm_assets_25d.js", label: "Texturas de Pueblo Paleta..." },
         { file: "farm_shadows_25d.js", label: "Sombras HD-2D..." },
@@ -13880,8 +14007,8 @@
       let done = 0;
       const loadOne = (item) => new Promise((resolve) => {
         const tryUrls = [
-          `${base}${item.file}?v=${ver}`,
           `./data/${item.file}?v=${ver}`,
+          `${base}${item.file}?v=${ver}`,
           `./${item.file}?v=${ver}`,
           `https://char1lesgit.github.io/work-gamePK/data/${item.file}?v=${ver}`
         ];
@@ -13904,12 +14031,14 @@
       return window.__pg1WorldAssetsPromise;
     };
   </script>
-  <script src="./engine/collision_pipeline.js?v=v200"></script>
-  <script src="./engine/building_perspectives.js?v=v200"></script>
-  <script src="./engine/pg1_idle_patch.js?v=v200"></script>
-  <script src="./engine/sfx_engine.js?v=v200"></script>
-  <script src="./engine/CriesArena2d.js?v=v200"></script>
-  <script src="./engine/world_25d_engine.js?v=v200"></script>
+  <script src="./engine/collision_pipeline.js?v=v219"></script>
+  <script src="./engine/building_perspectives.js?v=v219"></script>
+  <script src="./engine/pg1_idle_patch.js?v=v219"></script>
+  <script src="./engine/dawn_8dir_patch.js?v=v219"></script>
+  <script src="./engine/lucas_8dir_patch.js?v=v219"></script>
+  <script src="./engine/sfx_engine.js?v=v219"></script>
+  <script src="./engine/CriesArena2d.js?v=v219"></script>
+  <script src="./engine/world_25d_engine.js?v=v219"></script>
 
   <!-- Debug Menu Modal (Constantes en vivo + Telemetría + Teletransporte) -->
   <div id="debugMenuModal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
@@ -14037,7 +14166,7 @@
       });
     })();
   </script>
-  <script src="./engine/Cloud_Save_Supabase.js?v=v200"></script>
+  <script src="./engine/Cloud_Save_Supabase.js?v=v219"></script>
   <script>
     if (window.PG1CloudSave) {
       PG1CloudSave.init({
