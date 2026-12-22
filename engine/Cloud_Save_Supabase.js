@@ -34,8 +34,10 @@
       if (
         !this._config.url ||
         this._config.url.includes("[SUPABASE_URL]") ||
+        this._config.url.includes("google.com/search") ||
         !this._config.anonKey ||
-        this._config.anonKey.includes("[SUPABASE_ANON_KEY]")
+        this._config.anonKey.includes("[SUPABASE_ANON_KEY]") ||
+        this._config.anonKey.includes("PEGA_AQUI_")
       ) {
         this._updateStatusBadge("Nube: sin configurar");
         return false;
@@ -287,7 +289,7 @@
       btn.type = "button";
       btn.textContent = "Cuenta";
       btn.style.cssText =
-        "position:fixed;top:56px;right:14px;z-index:9999;padding:8px 14px;border-radius:999px;" +
+        "position:fixed;top:56px;right:14px;z-index:90;padding:8px 14px;border-radius:999px;" +
         "border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.88);color:#e0f2fe;" +
         "font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);";
       btn.onclick = () => this.openModal();
@@ -342,11 +344,12 @@
         msg.textContent = t || "";
       };
 
+      const escHtml = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
       if (this.user) {
         body.innerHTML = `
-          <p style="margin:0 0 10px;font-size:13px;color:#cbd5e1">Conectado como <b>${this.user.email || "Google"}</b></p>
+          <p style="margin:0 0 10px;font-size:13px;color:#cbd5e1">Conectado como <b>${escHtml(this.user.email || "Google")}</b></p>
           <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px">Nombre de Entrenador</label>
-          <input id="pg1TrainerInput" type="text" value="${(this.trainerName || "").replace(/"/g, "&quot;")}"
+          <input id="pg1TrainerInput" type="text" value="${escHtml(this.trainerName || "")}"
             style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px">
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button id="pg1SaveNowBtn" style="flex:1;padding:10px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:600;cursor:pointer">Guardar ahora</button>

@@ -6352,7 +6352,7 @@
         const targetW = Math.max(320, Math.round(targetH * (w / h)));
 
         if (!this._pixelRT || this._pixelRT.width !== targetW || this._pixelRT.height !== targetH) {
-          if (this._pixelRT) this._pixelRT.dispose();
+          if (this._pixelRT) { if (this._pixelRT.depthTexture) this._pixelRT.depthTexture.dispose(); this._pixelRT.dispose(); }
           const dtTex = new THREE.DepthTexture(targetW, targetH);
           this._pixelRT = new THREE.WebGLRenderTarget(targetW, targetH, {
             minFilter: THREE.NearestFilter,
@@ -8254,7 +8254,7 @@
       if (active) {
         this._prevZoneName = nameEl ? nameEl.textContent : "Pueblo Paleta";
         if (nameEl) nameEl.textContent = "Arena (Este)";
-        if (descEl) descEl.textContent = "Arena · Pulsa 'Lanzar Pokémon' para combatir contra Charizard";
+        if (descEl) descEl.textContent = "Arena · Pulsa 'Lanzar Pokémon' o 'Equipo 6v6' para el desafío 6v6";
         if (this.playerPos) this.playerPos.set(-(this._getZoneCircleRadius("eastArena") - 2.8), 0, 0);
         this.playerDir = 3;
         this.setCameraFreeLook(false);
@@ -8270,10 +8270,21 @@
       if (this.companion && this.companion.pos) {
         this.companion.pos.set(this.playerPos.x + (active ? -0.9 : 0.9), 0, this.playerPos.z + 1.0);
       }
+      if (typeof document !== "undefined") {
+        const _owHideIds = ["btnOpenBag", "streetMovePad", "hudTopRightPanel", "hudTopLeftPanel", "pg1CloudBtn"];
+        for (let _hi = 0; _hi < _owHideIds.length; _hi++) {
+          const _el = document.getElementById(_owHideIds[_hi]);
+          if (_el) {
+            _el.style.visibility = active ? "hidden" : "";
+            _el.style.pointerEvents = active ? "none" : "";
+          }
+        }
+      }
+      if (!active && this._eaClearMultiTouch) this._eaClearMultiTouch();
       this._ensureEastArenaHud();
       this._eaEnsureLabUi();
       const _lrOn = document.getElementById('eaLabRoot');
-      if (_lrOn) _lrOn.classList.add('visible');
+      if (_lrOn) _lrOn.classList.toggle('visible', !!active);
       this._syncEastArenaHud(state);
     },
 
@@ -8609,7 +8620,7 @@
         }
       }
 
-      const _parrySfxMap = { water_vs_fire: "counter_steam", electric_vs_water: "counter_faraday", grass_vs_ground: "counter_root_anchor", ice_vs_dragon: "counter_frost_mirror", perfect_hex: "parry_perfect_alt", reverse_lightning_rod: "parry_lightning_rod", sword_clash: "parry_blade_clash", wave_v_split: "parry_v_cut" };
+      const _parrySfxMap = { water_vs_fire: "counter_steam", electric_vs_water: "counter_faraday", grass_vs_ground: "counter_root_anchor", ice_vs_dragon: "counter_frost_mirror", perfect_hex: "parry_perfect_alt", reverse_lightning_rod: "parry_lightning_rod", sword_clash: "parry_blade_clash", wave_v_split: "parry_perfect_alt" };
       window.__pokeSfx?.play(_parrySfxMap[kind] || "parry_perfect_alt", { gain: 0.88 });
       const hexCol = "#" + p.cMain.toString(16).padStart(6, "0");
       this._eaSpawnFct(wx, wz, p.label, hexCol, true);
@@ -8844,7 +8855,7 @@
       const ls = this._eaLabState;
       if (!d || d.phase !== "active" || !d.ally || !d.enemy || !ls) return;
       if ((ls.burstCd || 0) > 0) {
-        this._eaSpawnFct(d.ally.x, d.ally.z, `BURST ${ls.burstCd.toFixed(1)}s`, "#94a3b8", false);
+        this._eaSpawnFct(d.ally.x, d.ally.z, `ESTALLIDO ${ls.burstCd.toFixed(1)}s`, "#94a3b8", false);
         return;
       }
       ls.burstCd = 12.0;
@@ -8918,10 +8929,10 @@
       const style = document.createElement("style");
       style.id = "eaLabStyles";
       style.textContent = `
-        #eaLabRoot{position:fixed;top:max(106px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:none;}
+        #eaLabRoot{position:fixed;top:max(106px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:955;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:none;}
         #eaLabRoot.visible{display:flex;}
         #eaLabToggle,#eaLabPanel{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:rgba(14,18,28,0.82);border:1px solid rgba(255,255,255,0.18);color:#f3f6fb;box-shadow:0 8px 22px rgba(0,0,0,0.34);}
-        #eaLabToggle{min-height:36px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;}
+        #eaLabToggle{min-height:44px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;}
         #eaLabToggle .dot{width:8px;height:8px;border-radius:50%;background:#38bdf8;}
         #eaLabPanel{width:min(264px,calc(100vw - 24px));max-height:calc(100dvh - 225px);overflow-y:auto;border-radius:14px;padding:9px;display:grid;gap:6px;}
         #eaLabPanel[hidden]{display:none;}
@@ -8938,7 +8949,7 @@
         .ea-seg button[aria-checked="true"]{background:rgba(56,189,248,0.28);color:#fff;box-shadow:inset 0 0 0 1px rgba(56,189,248,0.65);}
         .ea-lab-lbl{font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:2px;}
         .ea-lab-cta{border:0;border-radius:10px;min-height:38px;background:linear-gradient(135deg,#38bdf8,#ef4444);color:#fff;font-size:12px;font-weight:800;cursor:pointer;}
-        .ea-lab-burst{border:1px solid rgba(253,224,71,0.55);border-radius:10px;min-height:32px;background:rgba(250,204,21,0.18);color:#fef08a;font-size:11px;font-weight:700;cursor:pointer;}
+        .ea-lab-burst{border:1px solid rgba(253,224,71,0.55);border-radius:10px;min-height:44px;background:rgba(250,204,21,0.18);color:#fef08a;font-size:11px;font-weight:700;cursor:pointer;}
         #eaLabStatus{font-size:10px;color:#cbd5e1;text-align:center;line-height:1.25;}
         .ea-lab-warn{font-size:9px;color:#fbbf24;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:7px;padding:5px 6px;line-height:1.25;}
       `;
@@ -9018,15 +9029,16 @@
       if (this._eaMultiTouchAttached) return;
       this._eaMultiTouchAttached = true;
       const arenaPtrs = new Map();
-      const isUiEl = (t) => !!(t && t.closest && t.closest("#eaLabRoot, #eaActions, #eaSwitchBar, #eaIdleBtns, #eaBanner, button, .joystick, #joystick, #controls, #mobileControls, #touchControls"));
+      const isUiEl = (t) => !!(t && t.closest && t.closest("#eaLabRoot, #eaTeamMenu, #eaActions, #eaSwitchBar, #eaIdleBtns, #eaBanner, button, .joystick, #joystick, #controls, #mobileControls, #touchControls"));
 
       const clearAll = () => arenaPtrs.clear();
+      this._eaClearMultiTouch = clearAll;
       window.addEventListener("touchcancel", clearAll, { passive: true });
       window.addEventListener("blur", clearAll, { passive: true });
       document.addEventListener("visibilitychange", () => { if (document.hidden) clearAll(); });
 
       window.addEventListener("pointerdown", (e) => {
-        if (!this.eastArenaActive || !this._eaLabState || !this._eaLabState.multiTouchEnabled) return;
+        if (!this.eastArenaActive || !this._eastArenaDuel || this._eastArenaDuel.phase !== "active" || !this._eaLabState || !this._eaLabState.multiTouchEnabled) return;
         if (isUiEl(e.target)) return;
         arenaPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), sx: e.clientX, sy: e.clientY });
         const cnt = arenaPtrs.size;
@@ -9042,7 +9054,7 @@
       }, { passive: true });
 
       window.addEventListener("pointermove", (e) => {
-        if (!arenaPtrs.has(e.pointerId) || !this.eastArenaActive) return;
+        if (!arenaPtrs.has(e.pointerId) || !this.eastArenaActive || !this._eastArenaDuel || this._eastArenaDuel.phase !== "active") return;
         const p = arenaPtrs.get(e.pointerId);
         p.x = e.clientX; p.y = e.clientY;
         const dx = p.x - p.sx, dy = p.y - p.sy;
@@ -9499,24 +9511,27 @@
           if (imp && imp.mesh) { this._disposeEaObj(imp.mesh, true); root.remove(imp.mesh); }
         }
         d.impacts.length = 0;
-        if (Array.isArray(d.waves)) {
-          for (let i = d.waves.length - 1; i >= 0; i--) {
-            const w = d.waves[i];
-            if (w && w.parts) w.parts.forEach(p => { if (p.mesh) { this._disposeEaObj(p.mesh, !!p.vfxTex); if (this._eastArenaDuelRoot) this._eastArenaDuelRoot.remove(p.mesh); } });
-          }
-          d.waves.length = 0;
+      }
+      if (Array.isArray(d.waves)) {
+        for (let i = d.waves.length - 1; i >= 0; i--) {
+          const w = d.waves[i];
+          if (w && w.parts) w.parts.forEach(p => { if (p.mesh) { this._disposeEaObj(p.mesh, !!p.vfxTex); if (this._eastArenaDuelRoot) this._eastArenaDuelRoot.remove(p.mesh); } });
         }
-        if (Array.isArray(d.skyBolts)) {
-          for (let i = d.skyBolts.length - 1; i >= 0; i--) {
-            const sb = d.skyBolts[i];
-            if (sb && sb.mesh) { this._disposeEaObj(sb.mesh, !!sb.vfxTex); if (this._eastArenaDuelRoot) this._eastArenaDuelRoot.remove(sb.mesh); }
-            if (sb && sb.core) { this._disposeEaObj(sb.core, !!sb.coreTex); if (this._eastArenaDuelRoot) this._eastArenaDuelRoot.remove(sb.core); }
-          }
-          d.skyBolts.length = 0;
+        d.waves.length = 0;
+      }
+      if (Array.isArray(d.skyBolts)) {
+        for (let i = d.skyBolts.length - 1; i >= 0; i--) {
+          const sb = d.skyBolts[i];
+          if (sb && sb.mesh) { this._disposeEaObj(sb.mesh, !!sb.vfxTex); if (this._eastArenaDuelRoot) this._eastArenaDuelRoot.remove(sb.mesh); }
+          if (sb && sb.core) { this._disposeEaObj(sb.core, !!sb.coreTex); if (this._eastArenaDuelRoot) this._eastArenaDuelRoot.remove(sb.core); }
         }
-        if (Array.isArray(d.dashStrikes)) d.dashStrikes.length = 0;
+        d.skyBolts.length = 0;
+      }
       if (d.ally) { d.ally.airLift = 0; d.ally.airScale = 1; d.ally.airScaleX = 1; d.ally.airScaleY = 1; }
       if (d.enemy) { d.enemy.airLift = 0; d.enemy.airScale = 1; d.enemy.airScaleX = 1; d.enemy.airScaleY = 1; }
+      if (Array.isArray(this._eaRockRingTimers)) {
+        for (let i = 0; i < this._eaRockRingTimers.length; i++) clearTimeout(this._eaRockRingTimers[i]);
+        this._eaRockRingTimers.length = 0;
       }
       if (Array.isArray(d._pendingMeteors)) {
         for (let i = d._pendingMeteors.length - 1; i >= 0; i--) {
@@ -9587,6 +9602,7 @@
             ds.telegraphMesh = null;
           }
         }
+        d.dashStrikes.length = 0;
       }
       if (Array.isArray(d.ghosts)) {
         for (let i = d.ghosts.length - 1; i >= 0; i--) {
@@ -9677,7 +9693,7 @@
         .ea-ball.is-active { transform: scale(1.22); box-shadow: 0 0 0 2px #facc15, 0 0 8px #facc15; }
         .ea-ball.is-ko { background: #334155; opacity: 0.4; box-shadow: none; }
         #eaSwitchBar { position: fixed; top: max(92px, calc(env(safe-area-inset-top) + 84px)); left: max(12px, env(safe-area-inset-left)); display: none; gap: 6px; flex-wrap: wrap; max-width: min(56vw, 480px); pointer-events: none; z-index: 952; }
-        .ea-sw-btn { pointer-events: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; min-height: 36px; padding: 3px 9px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.38); background: rgba(15,23,42,0.88); color: #f8fafc; font-size: 11px; font-weight: 800; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+        .ea-sw-btn { pointer-events: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; min-height: 44px; padding: 3px 9px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.38); background: rgba(15,23,42,0.88); color: #f8fafc; font-size: 11px; font-weight: 800; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
         .ea-sw-btn:active { transform: scale(0.94); }
         .ea-sw-btn.is-active { border-color: #facc15; background: rgba(37,99,235,0.72); }
         .ea-sw-btn.is-ko { opacity: 0.38; border-color: rgba(148,163,184,0.3); cursor: not-allowed; }
@@ -9712,7 +9728,7 @@
         .ea-tm-badge { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
         .ea-tm-slot-sub { font-size: 10px; color: #cbd5e1; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .ea-tm-arrows { display: flex; gap: 6px; margin-top: 6px; }
-        .ea-tm-arr { flex: 1; min-height: 36px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.22); background: rgba(15,23,42,0.8); color: #fff; font-weight: 900; font-size: 14px; cursor: pointer; touch-action: manipulation; }
+        .ea-tm-arr { flex: 1; min-height: 44px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.22); background: rgba(15,23,42,0.8); color: #fff; font-weight: 900; font-size: 14px; cursor: pointer; touch-action: manipulation; }
         .ea-tm-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-bottom: 12px; }
         @media (max-width: 720px) { .ea-tm-body { grid-template-columns: 1fr; } }
         .ea-tm-panel { background: rgba(30,41,59,0.7); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 10px; }
@@ -9980,6 +9996,7 @@
       const _koFighter = (side === "enemy") ? d.enemy : d.ally;
       const _koPokeId = _koFighter ? (_koFighter.pokeId || _koFighter.id || 0) : 0;
       const _koIsBoss = !!(_koFighter && _koFighter.isBoss);
+      try { window.__pokeSfx?.play("ko_faint", { gain: 0.72 }); } catch (_) {}
       try {
         if (_koPokeId > 0) window.CriesArena2d?.playKO(_koPokeId, { side, isBoss: _koIsBoss });
       } catch (_) {}
@@ -10013,7 +10030,7 @@
             d.toastTimer = 1.25;
             const c = this._eaHudCache;
             if (c && c.clashToast) {
-              c.clashToast.textContent = nextDef.boss ? "¡JEFE: CHARIZARD!" : `¡KO! SALE ${nextDef.name.toUpperCase()}`;
+              c.clashToast.textContent = nextDef.boss ? `¡JEFE: ${String(nextDef.name || "JEFE").toUpperCase()}!` : `¡KO! SALE ${nextDef.name.toUpperCase()}`;
               c.clashToast.classList.add("show");
             }
             if (c && c.last) c.last.hpSig = "";
@@ -10040,7 +10057,10 @@
             d.allyIdx++;
             const nextAlly = d.allyTeam[d.allyIdx];
             d.ally = this._eaSpawnAllyFromSlot(nextAlly, -4.2, 0);
-            d.hitstop = 0.07;
+            if (d.ally) d.ally.iFrames = Math.max(d.ally.iFrames || 0, 0.75);
+            d.hitstop = 0.08;
+            d.shake = Math.max(d.shake || 0, 0.58);
+            d.zoomPunch = Math.max(d.zoomPunch || 0, 0.65);
             d.toastTimer = 1.15;
             const c = this._eaHudCache;
             if (c && c.clashToast) {
@@ -10878,11 +10898,13 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!this._eaAudio) this._eaAudio = { ctx: null, lastTick: 0, active: 0 };
-      if (!this._eaAudio.ctx) {
-        try { this._eaAudio.ctx = new AC(); } catch (_) { return; }
+      if (!this._eaAudio.ctx || this._eaAudio.ctx.state === "closed") {
+        const shared = window.__pokeSfx && window.__pokeSfx.context;
+        if (shared && shared.state !== "closed") this._eaAudio.ctx = shared;
+        else { try { this._eaAudio.ctx = new AC(); } catch (_) { return; } }
       }
       const ctx = this._eaAudio.ctx;
-      if (ctx.state === "suspended") {
+      if (ctx.state === "suspended" || ctx.state === "interrupted") {
         ctx.resume().catch(() => {});
         try {
           const b = ctx.createBuffer(1, 1, 22050);
@@ -10894,6 +10916,7 @@
 
     _eaSfxPlay(type) {
       const a = this._eaAudio;
+      if (window.muted || (window.__pokeSfx && typeof window.__pokeSfx.isMuted === "function" && window.__pokeSfx.isMuted())) return;
       if (!a || !a.ctx || a.ctx.state !== "running" || a.active >= 8) return;
       const now = a.ctx.currentTime;
       if (type === "flamethrower_tick" && (now - a.lastTick) < 0.115) return;
@@ -10902,7 +10925,7 @@
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       a.active++;
-      const done = () => { a.active = Math.max(0, a.active - 1); };
+      const done = () => { a.active = Math.max(0, a.active - 1); try { osc.disconnect(); } catch (_) {} try { g.disconnect(); } catch (_) {} };
       osc.onended = done;
       if (type === "basic") {
         osc.type = "triangle"; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.09);
@@ -10966,7 +10989,12 @@
       for (let i = 0; i < pool.length; i++) {
         if (!pool[i].active) { slot = pool[i]; break; }
       }
-      if (!slot) slot = pool[0];
+      if (!slot) {
+        slot = pool[0];
+        for (let i = 1; i < pool.length; i++) {
+          if (pool[i].age > slot.age) slot = pool[i];
+        }
+      }
       this._eaFctSeq = ((this._eaFctSeq || 0) + 1) % 6;
       const _fctSign = (this._eaFctSeq % 2 === 0) ? 1 : -1;
       const _fctStep = (this._eaFctSeq % 3);
@@ -11461,8 +11489,10 @@
       });
       d.lightDip = 0.18;
       this.triggerPokemonAnim(attacker, "special_attack", opts.duration || 1.25, this._quantizeDir8(dirX, dirZ));
+      const _beamSfxMap = { water: "hydro_pump", grass: "solar_beam", ice: "ice_beam", psychic: "psychic", normal: "hyper_beam", dragon: "hyper_beam", fire: "flamethrower" };
+      const _beamSfxKey = _beamSfxMap[(opts && opts.elem) || (attacker && attacker.elem)] || "flamethrower";
       this._eaSfxPlay("flamethrower_start");
-      window.__pokeSfx?.play("flamethrower", { gain: 0.80 });
+      window.__pokeSfx?.play(_beamSfxKey, { gain: 0.80 });
     },
 
     _eaStartEnemyFlamethrower(enemy, dirX, dirZ, enraged) {
@@ -11576,7 +11606,7 @@
               this._eaSpawnUniqueParryVfx("perfect_hex", enemy.x, enemy.z, enemy.x, enemy.z, camQuat);
               window.__pokeSfx?.stopLoop("beam_clash_loop", 90);
               window.__pokeSfx?.play("beam_break", { gain: 0.95 });
-              this._eaSpawnFct(enemy.x, enemy.z, "BEAM BREAK!", "#fde047", true);
+              this._eaSpawnFct(enemy.x, enemy.z, "¡HAZ ROTO!", "#fde047", true);
               this._eaApplyTypedDamage(d, enemy, 24, this._eaGetMoveType(allyBeam.moveId, allyBeam.elem), enemy.x, enemy.z, camQuat, { fctBig: true });
               if (enemy.hp <= 0) this._eaHandleFighterKO("enemy", camQuat);
               ls.struggleActive = false; ls.struggleRatio = 0.5;
@@ -11919,7 +11949,11 @@
           this._spawnEaVfxGroundRing(cx, cz, "r3_24_impacto_suelo", rg.r * 1.20, 0.50, false);
         };
         if (rg.delay === 0) spawn();
-        else setTimeout(spawn, rg.delay);
+        else {
+          if (!Array.isArray(this._eaRockRingTimers)) this._eaRockRingTimers = [];
+          const _tid = setTimeout(spawn, rg.delay);
+          this._eaRockRingTimers.push(_tid);
+        }
       });
     },
 
@@ -13878,7 +13912,7 @@
               btn.type = "button";
               btn.className = "ea-sw-btn" + (idx === d.allyIdx ? " is-active" : "") + (hp <= 0 ? " is-ko" : "");
               const col = pct > 50 ? "#22c55e" : (pct > 25 ? "#f59e0b" : "#ef4444");
-              btn.innerHTML = `<span>${idx + 1}. ${(inf.name || "").slice(0, 8)}</span><div class="ea-sw-hp"><i style="width:${pct}%;background:${col};"></i></div>`;
+              btn.innerHTML = `<span>${idx + 1}. ${inf.name || ""}</span><div class="ea-sw-hp"><i style="width:${pct}%;background:${col};"></i></div>`;
               if (idx !== d.allyIdx && hp > 0) {
                 btn.addEventListener("pointerdown", (ev) => { ev.preventDefault(); ev.stopPropagation(); this._eaSwitchAllySlot(idx); });
                 btn.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); });
@@ -14680,7 +14714,7 @@
       });
     },
 
-    _pmdBaseUrl: "https://char1lesgit.github.io/work-gamePK/pmd_spriteAnim/",
+    _pmdBaseUrl: "./pmd_spriteAnim/",
     _pmdDirMap: {"63":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"64":{"c":"movement_2","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"65":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"142":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"144":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"69":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,4,0],"E":[6,4,1],"SW":[10,3,0],"SE":[10,3,1],"NW":[13,4,0],"NE":[13,4,1]}},"70":{"c":"movement","d":{"S":[0,5,0],"N":[5,4,0],"W":[9,5,0],"E":[14,4,0],"SW":[18,4,0],"SE":[22,4,0],"NW":[26,4,0],"NE":[30,4,0]}},"71":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"1":{"c":"movement","d":{"S":[0,3,0],"SW":[3,3,0],"W":[6,3,0],"NW":[9,3,0],"N":[12,3,0],"NE":[15,3,0],"E":[18,3,0],"SE":[21,3,0]}},"2":{"c":"idle","d":{"S":[1,2,0],"N":[10,2,0],"W":[5,2,0],"E":[5,2,1],"SW":[3,2,0],"SE":[3,2,1],"NW":[7,3,0],"NE":[7,3,1]}},"3_female":{"c":"movement","d":{"S":[0,3,0],"SW":[3,3,0],"W":[6,3,0],"NW":[9,3,0],"N":[12,3,0],"NE":[15,3,0],"E":[18,3,0],"SE":[21,3,0]}},"3":{"c":"movement","d":{"S":[0,3,0],"SW":[3,3,0],"W":[6,3,0],"NW":[9,3,0],"N":[12,3,0],"NE":[15,3,0],"E":[18,3,0],"SE":[21,3,0]}},"3_male":{"c":"movement","d":{"S":[0,3,0],"SW":[3,3,0],"W":[6,3,0],"NW":[9,3,0],"N":[12,3,0],"NE":[15,3,0],"E":[18,3,0],"SE":[21,3,0]}},"10":{"c":"movement","d":{"S":[0,3,0],"SW":[24,3,0],"W":[6,3,0],"NW":[27,3,0],"N":[3,3,0],"NE":[27,3,1],"E":[6,3,1],"SE":[24,3,1]}},"11":{"c":"movement","d":{"S":[0,3,0],"SW":[9,3,0],"W":[6,3,0],"NW":[12,3,0],"N":[3,3,0],"NE":[12,3,1],"E":[6,3,1],"SE":[9,3,1]}},"12":{"c":"movement","d":{"S":[0,3,0],"SW":[10,3,0],"W":[7,3,0],"NW":[14,3,0],"N":[3,3,0],"NE":[14,3,1],"E":[7,3,1],"SE":[10,3,1]}},"4":{"c":"movement","d":{"S":[0,3,0],"N":[4,3,0],"W":[8,3,0],"E":[8,3,1],"SW":[12,3,0],"SE":[12,3,1],"NW":[16,3,0],"NE":[16,3,1]}},"5":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[10,3,0],"SE":[10,3,1],"NE":[13,3,0],"NW":[13,3,1]}},"6":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"173":{"c":"movement","d":{"S":[0,3,0],"N":[3,2,0],"W":[5,2,0],"E":[7,2,0],"SW":[9,2,0],"SE":[11,2,0],"NW":[13,2,0],"NE":[15,2,0]}},"35":{"c":"movement","d":{"S":[0,3,0],"SW":[12,3,0],"W":[6,3,0],"NW":[18,3,0],"N":[3,3,0],"NE":[18,3,1],"E":[6,3,1],"SE":[12,3,1]}},"36":{"c":"movement","d":{"S":[0,3,0],"SW":[12,3,0],"W":[6,3,0],"NW":[18,3,0],"N":[3,3,0],"NE":[18,3,1],"E":[9,3,0],"SE":[15,3,0]}},"104":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"105":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"50":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,2,0],"E":[6,2,1],"SW":[8,2,0],"SE":[8,2,1],"NW":[10,2,0],"NE":[10,2,1]}},"51":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,2,0],"SW":[11,3,0],"SE":[14,3,0],"NW":[17,3,0],"NE":[20,2,0]}},"132":{"c":"idle","d":{"S":[0,2,0],"SW":[[8,23],0],"W":[4,2,0],"NW":[10,2,0],"N":[2,2,0],"NE":[12,2,0],"E":[4,2,1],"SE":[[9,27],0]}},"84_male":{"c":"movement","d":{"S":[0,3,0],"N":[3,4,0],"W":[7,4,0],"E":[7,4,1],"SW":[11,4,0],"SE":[11,4,1],"NW":[15,4,0],"NE":[15,4,1]}},"84":{"c":"movement","d":{"S":[0,3,0],"N":[3,4,0],"W":[7,4,0],"E":[7,4,1],"SW":[11,4,0],"SE":[11,4,1],"NW":[15,4,0],"NE":[15,4,1]}},"84_female":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,4,0],"E":[6,4,1],"SW":[10,3,0],"SE":[10,3,1],"NW":[13,4,0],"NE":[13,4,1]}},"85_male":{"c":"movement","d":{"S":[0,3,0],"N":[3,4,0],"W":[7,4,0],"E":[7,4,1],"SW":[11,4,0],"SE":[11,4,1],"NW":[15,3,0],"NE":[15,3,1]}},"85":{"c":"movement","d":{"S":[0,3,0],"N":[3,4,0],"W":[7,4,0],"E":[7,4,1],"SW":[11,4,0],"SE":[11,4,1],"NW":[15,3,0],"NE":[15,3,1]}},"85_female":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,4,0],"E":[6,4,1],"SW":[10,3,0],"SE":[10,3,1],"NW":[13,3,0],"NE":[13,3,1]}},"147":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"148":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"149":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"96":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"97":{"c":"movement","d":{"S":[0,3,0],"SW":[14,3,0],"W":[6,3,0],"NW":[[20,21,22,21],0],"N":[[3,4,5,4],0],"NE":[20,3,1],"E":[6,3,1],"SE":[14,3,1]}},"133":{"c":"idle","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"134":{"c":"movement_2","d":{"S":[0,3,0],"SW":[3,3,0],"W":[6,3,0],"NW":[9,3,0],"N":[12,3,0],"NE":[15,3,0],"E":[18,3,0],"SE":[21,3,0]}},"135":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"136":{"c":"idle","d":{"S":[0,3,0],"SW":[13,3,0],"W":[7,3,0],"NW":[19,3,0],"N":[4,3,0],"NE":[22,3,0],"E":[7,3,1],"SE":[16,3,0]}},"196":{"c":"idle","d":{"S":[0,5,0],"N":[5,5,0],"W":[10,5,0],"E":[10,5,1],"SW":[15,5,0],"SE":[15,5,1],"NW":[20,5,0],"NE":[20,5,1]}},"197":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"470":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"471":{"c":"movement","d":{"S":[0,3,0],"N":[3,4,0],"W":[7,3,0],"E":[10,4,0],"SW":[14,4,0],"SE":[18,4,0],"NW":[22,3,0],"NE":[25,3,0]}},"23":{"c":"movement","d":{"S":[0,3,0],"SW":[12,3,0],"W":[6,3,0],"NW":[18,3,0],"N":[3,3,0],"NE":[21,3,0],"E":[6,3,1],"SE":[12,3,1]}},"24":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"239":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"125":{"c":"movement","d":{"S":[0,3,0],"N":[15,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[12,3,0],"SE":[12,3,1],"NW":[18,3,0],"NE":[18,3,1]}},"466":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"102":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[10,3,0],"SW":[14,3,0],"SE":[17,3,0],"NW":[20,3,0],"NE":[24,3,0]}},"103":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"83":{"c":"movement","d":{"S":[0,3,0],"N":[3,2,0],"W":[5,4,0],"E":[5,4,1],"SW":[9,4,0],"SE":[9,4,1],"NW":[13,4,0],"NE":[13,4,1]}},"92":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"93":{"c":"movement","d":{"S":[0,3,0],"SW":[13,3,0],"W":[9,3,0],"NW":[17,3,0],"N":[3,3,0],"NE":[17,3,1],"E":[9,3,1],"SE":[13,3,1]}},"94":{"c":"movement_2","d":{"S":[0,3,0],"SW":[9,3,0],"W":[6,3,0],"NW":[12,3,0],"N":[[5,4,3,4],0],"NE":[12,3,1],"E":[6,3,1],"SE":[[9,10,11,10],1]}},"74":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,4,0],"SE":[9,4,1],"NW":[13,4,0],"NE":[13,4,1]}},"75":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"76":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"118":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"119":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,4,0],"SE":[9,4,1],"NW":[14,3,0],"NE":[14,3,1]}},"88":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[10,3,0],"SE":[10,3,1],"NW":[13,3,0],"NE":[13,3,1]}},"89":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"58":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"59":{"c":"movement_2","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"440":{"c":"movement","d":{"S":[0,3,0],"N":[3,2,0],"W":[5,4,0],"E":[5,4,1],"SW":[9,4,0],"SE":[9,4,1],"NW":[13,4,0],"NE":[13,4,1]}},"113":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"242":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"116":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"117":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,2,0],"E":[6,2,1],"SW":[8,3,0],"SE":[8,3,1],"NW":[11,2,0],"NE":[11,2,1]}},"230":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,2,0],"E":[6,2,1],"SW":[8,2,0],"SE":[8,2,1],"NW":[10,2,0],"NE":[10,2,1]}},"174":{"c":"movement","d":{"S":[0,4,0],"N":[4,4,0],"W":[8,4,0],"E":[12,4,0],"SW":[16,4,0],"SE":[20,4,0],"NW":[24,4,0],"NE":[28,4,0]}},"39":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[12,3,0],"SE":[12,3,1],"NW":[18,3,0],"NE":[18,3,1]}},"40":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"140":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"141":{"c":"movement","d":{"S":[0,3,0],"SW":[[13,7,12],0],"W":[[9,10,16],0],"NW":[16,2,0],"N":[3,3,0],"NE":[15,3,1],"E":[[9,14,16],1],"SE":[11,3,1]}},"115":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"109":{"c":"movement","d":{"S":[0,3,0],"SW":[9,2,0],"W":[6,3,0],"NW":[[14,13],0],"N":[3,3,0],"NE":[13,3,1],"E":[6,3,1],"SE":[[9,10,12],1]}},"110":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"98":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"99":{"c":"movement","d":{"S":[[2,1,0],0],"SW":[12,3,0],"W":[6,3,0],"NW":[[18,20,19],0],"N":[9,3,0],"NE":[15,3,1],"E":[6,3,0],"SE":[[18,20,19],0]}},"131":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,2,0],"NE":[20,2,0]}},"108":{"c":"movement","d":{"S":[0,2,0],"SW":[8,2,0],"W":[4,2,0],"NW":[12,3,0],"N":[2,2,0],"NE":[[15,17,13],1],"E":[6,2,0],"SE":[10,2,0]}},"463":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,3,0],"E":[7,3,0],"SW":[10,2,0],"SE":[12,2,0],"NW":[14,2,0],"NE":[16,2,0]}},"66":{"c":"movement","d":{"S":[0,3,0],"SW":[13,3,0],"W":[9,3,0],"NW":[18,3,0],"N":[5,3,0],"NE":[18,3,1],"E":[9,3,1],"SE":[14,3,1]}},"67":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"68":{"c":"movement_2","d":{"SW":[9,3,0],"S":[0,3,0],"W":[6,3,0],"NW":[12,3,0],"N":[3,3,0],"NE":[12,3,1],"E":[6,3,1],"SE":[9,3,1]}},"240":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"126":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"467":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"129_male":{"c":"idle","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"129":{"c":"idle","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"129_female":{"c":"idle","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[4,2,1],"SW":[6,2,0],"SE":[6,2,1],"NW":[8,2,0],"NE":[8,2,1]}},"130_male":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"130":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"130_female":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"81":{"c":"movement","d":{"S":[0,3,0],"SW":[3,3,1],"W":[6,3,1],"NW":[9,3,1],"N":[12,3,0],"NE":[15,3,1],"E":[18,3,1],"SE":[21,3,1]}},"82":{"c":"movement","d":{"S":[0,3,0],"SW":[3,3,1],"W":[6,3,1],"NW":[9,3,1],"N":[12,3,0],"NE":[15,3,1],"E":[18,3,1],"SE":[21,3,1]}},"462":{"c":"movement","d":{"S":[0,3,0],"SW":[3,3,0],"W":[6,3,0],"NW":[9,3,0],"N":[12,3,0],"NE":[15,3,0],"E":[18,3,0],"SE":[21,3,0]}},"56":{"c":"movement","d":{"S":[1,3,0],"N":[5,4,0],"W":[9,3,0],"E":[9,3,1],"SW":[13,3,0],"SE":[13,3,1],"NW":[17,3,0],"NE":[17,3,1]}},"57":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"52":{"c":"movement","d":{"S":[0,3,0],"SW":[12,3,0],"W":[8,3,0],"NW":[16,3,0],"N":[4,3,0],"NE":[16,3,1],"E":[8,3,1],"SE":[12,3,1]}},"53":{"c":"movement_2","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,2,0],"E":[6,2,1],"SW":[8,3,0],"SE":[8,3,1],"NW":[11,3,0],"NE":[11,3,1]}},"151":{"c":"movement","d":{"S":[[0,8,9],0],"SW":[11,3,0],"W":[14,2,0],"NW":[17,2,0],"N":[[21,20],0],"NE":[24,2,0],"E":[14,2,1],"SE":[11,2,1]}},"150":{"c":"movement","d":{"S":[10,2,0],"SW":[16,2,0],"W":[14,2,0],"NW":[18,2,0],"N":[12,2,0],"NE":[18,2,1],"E":[14,2,1],"SE":[16,2,1]}},"439":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"122":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"146":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"446":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"143":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[4,2,1],"SW":[6,2,0],"SE":[6,2,1],"NW":[8,2,0],"NE":[8,2,1]}},"29":{"c":"movement","d":{"S":[0,3,0],"N":[3,2,0],"W":[5,3,0],"E":[5,3,1],"SW":[8,3,0],"SE":[8,3,1],"NW":[11,3,0],"NE":[11,3,1]}},"30":{"c":"movement","d":{"S":[[0,2,3],0],"SW":[15,3,0],"W":[10,3,0],"NW":[18,3,0],"N":[[7,8,6],0],"NE":[18,3,1],"E":[10,3,1],"SE":[15,3,1]}},"31":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,4,0],"E":[6,4,1],"SW":[10,3,0],"SE":[10,3,1],"NW":[13,4,0],"NE":[13,4,1]}},"32":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"33":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"34":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[4,2,1],"SW":[6,2,0],"SE":[6,2,1],"NW":[8,2,0],"NE":[8,2,1]}},"43":{"c":"movement","d":{"S":[1,3,0],"N":[4,3,0],"W":[7,3,0],"E":[7,3,1],"SW":[10,3,0],"SE":[10,3,1],"NW":[13,3,0],"NE":[13,3,1]}},"44":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"45":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"182":{"c":"idle","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,2,0],"E":[6,2,1],"SW":[8,2,0],"SE":[8,2,1],"NW":[10,2,0],"NE":[10,2,1]}},"138":{"c":"idle","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"139":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"95":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,4,0],"E":[10,4,0],"SW":[15,4,0],"SE":[19,3,0],"NW":[22,3,0],"NE":[25,3,0]}},"208_male":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,1,0],"E":[6,1,1],"SW":[7,1,0],"SE":[7,1,1],"NW":[8,3,0],"NE":[8,3,1]}},"208":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,1,0],"E":[6,1,1],"SW":[7,1,0],"SE":[7,1,1],"NW":[8,3,0],"NE":[8,3,1]}},"208_female":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,1,0],"E":[6,1,1],"SW":[7,1,0],"SE":[7,1,1],"NW":[8,3,0],"NE":[8,3,1]}},"46":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"47":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"172":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[4,2,1],"SW":[6,2,0],"SE":[6,2,1],"NW":[8,2,0],"NE":[8,2,1]}},"25_male":{"c":"movement","d":{"S":[[8,8,8,8],1],"SW":[[11,5,11,5],1],"W":[[5,4],0],"NW":[[13,12],0],"N":[2,2,0],"NE":[[15,14],0],"E":[[7,6],0],"SE":[8,2,1]}},"25":{"c":"movement","d":{"S":[[8,8,8,8],1],"SW":[[11,5,11,5],1],"W":[[5,4],0],"NW":[[13,12],0],"N":[2,2,0],"NE":[[15,14],0],"E":[[7,6],0],"SE":[8,2,1]}},"25_female":{"c":"movement","d":{"S":[[8,8,8,8],1],"SW":[[11,5,11,5],1],"W":[[5,4],0],"NW":[[13,12],0],"N":[2,2,0],"NE":[[15,14],0],"E":[[7,6],0],"SE":[8,2,1]}},"26_male":{"c":"movement","d":{"S":[0,3,0],"SW":[12,3,0],"W":[6,3,0],"NW":[18,3,0],"N":[3,3,0],"NE":[21,3,0],"E":[9,3,0],"SE":[15,3,0]}},"26":{"c":"movement","d":{"S":[0,3,0],"SW":[12,3,0],"W":[6,3,0],"NW":[18,3,0],"N":[3,3,0],"NE":[21,3,0],"E":[9,3,0],"SE":[15,3,0]}},"26_female":{"c":"movement","d":{"S":[0,3,0],"SW":[12,3,0],"W":[6,3,0],"NW":[18,3,0],"N":[3,3,0],"NE":[21,3,0],"E":[9,3,0],"SE":[15,3,0]}},"16":{"c":"movement","d":{"S":[0,3,0],"SW":[9,3,0],"W":[6,3,0],"NW":[12,3,0],"N":[3,3,0],"NE":[12,3,1],"E":[6,3,1],"SE":[9,3,1]}},"17":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"18":{"c":"movement","d":{"S":[0,5,0],"N":[6,3,0],"W":[9,4,0],"E":[9,4,1],"SW":[13,3,0],"SE":[13,3,1],"NW":[16,3,0],"NE":[16,3,1]}},"127":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"60":{"c":"idle","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"61":{"c":"movement","d":{"S":[0,4,0],"N":[4,4,0],"W":[8,4,0],"E":[8,4,1],"SW":[15,4,0],"SE":[15,4,1],"NW":[23,4,0],"NE":[23,4,1]}},"62":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"186":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"77":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"78":{"c":"movement_2","d":{"S":[0,3,0],"SW":[9,3,0],"W":[6,3,0],"NW":[12,3,0],"N":[[4,5,3],0],"NE":[12,3,1],"E":[6,3,1],"SE":[9,3,1]}},"137":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"233":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"474":{"c":"idle","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"54":{"c":"movement","d":{"S":[0,3,0],"N":[5,3,0],"W":[8,3,0],"E":[8,3,1],"SW":[11,4,0],"SE":[11,4,1],"NW":[5,3,0],"NE":[5,3,1]}},"55":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,2,0],"SE":[9,2,1],"NW":[11,3,0],"NE":[11,3,1]}},"19":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"20":{"c":"movement","d":{"S":[0,3,0],"N":[3,2,0],"W":[5,2,0],"E":[5,2,1],"SW":[7,2,0],"SE":[7,2,1],"NW":[9,2,0],"NE":[9,2,1]}},"111":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"112":{"c":"movement_2","d":{"S":[0,2,0],"SW":[8,3,1],"W":[4,2,0],"NW":[12,3,0],"N":[[2,2,3],1],"NE":[15,2,0],"E":[6,2,0],"SE":[10,2,0]}},"464":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"27":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"28":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,2,0],"SE":[9,2,1],"NW":[11,3,0],"NE":[11,3,1]}},"123":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"212":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"86":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"87":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"90":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,4,0],"E":[6,4,1],"SW":[10,3,0],"SE":[10,3,1],"NW":[13,3,0],"NE":[13,3,1]}},"91":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"79":{"c":"idle","d":{"S":[0,2,0],"N":[2,1,0],"W":[3,2,0],"E":[3,2,1],"SW":[5,2,0],"SE":[5,2,1],"NW":[7,2,0],"NE":[7,2,1]}},"80":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"199":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,2,0],"SE":[9,2,1],"NW":[11,2,0],"NE":[11,2,1]}},"238":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"124":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,5,0],"E":[6,5,1],"SW":[11,5,0],"SE":[11,5,1],"NW":[16,5,0],"NE":[16,5,1]}},"21":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"22":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"7":{"c":"movement","d":{"S":[0,4,0],"N":[4,3,0],"W":[7,4,0],"E":[7,4,1],"SW":[11,3,0],"SE":[11,3,1],"NW":[14,3,0],"NE":[14,3,1]}},"8":{"c":"movement","d":{"S":[1,3,0],"N":[6,3,0],"W":[15,3,1],"E":[15,3,0],"SW":[23,3,1],"SE":[22,3,0],"NW":[26,2,0],"NE":[26,2,1]}},"9":{"c":"movement","d":{"S":[0,5,0],"N":[5,5,0],"W":[10,4,0],"E":[10,4,1],"SW":[14,4,0],"SE":[14,4,1],"NW":[18,3,0],"NE":[18,3,1]}},"120":{"c":"movement","d":{"S":[0,3,0],"N":[3,2,0],"W":[5,3,0],"E":[5,3,1],"SW":[8,3,0],"SE":[8,3,1],"NW":[11,4,0],"NE":[11,4,1]}},"121":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"114":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"465":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"128":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"72":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"73":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"236":{"c":"movement","d":{"S":[0,3,0],"N":[3,4,0],"W":[7,4,0],"E":[11,3,0],"SW":[14,3,0],"SE":[17,3,0],"NW":[20,4,0],"NE":[24,4,0]}},"106":{"c":"movement_2","d":{"S":[[0,2,1,2],1],"SW":[[3,12,13],0],"W":[[7,16,8],0],"NW":[17,2,0],"N":[[4,5,4],1],"NE":[19,3,0],"E":[[7,8,16],1],"SE":[14,2,0]}},"107":{"c":"movement","d":{"S":[0,2,0],"N":[2,2,0],"W":[4,2,0],"E":[6,2,0],"SW":[8,2,0],"SE":[10,2,0],"NW":[12,2,0],"NE":[14,2,0]}},"237":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,5,0],"E":[6,5,1],"SW":[11,4,0],"SE":[11,4,1],"NW":[15,4,0],"NE":[15,4,1]}},"48":{"c":"attack","d":{"S":[1,3,0],"N":[5,3,0],"W":[9,3,0],"E":[9,3,1],"SW":[13,3,0],"SE":[13,3,1],"NW":[16,3,0],"NE":[16,3,1]}},"49":{"c":"movement","d":{"S":[0,4,0],"N":[4,3,0],"W":[7,3,0],"E":[7,3,1],"SW":[10,4,0],"SE":[10,4,1],"NW":[14,3,0],"NE":[14,3,1]}},"100":{"c":"movement_2","d":{"S":[0,3,0],"SW":[[9,10,14],0],"W":[5,2,0],"NW":[13,2,0],"N":[3,2,0],"NE":[14,3,0],"E":[7,2,0],"SE":[11,2,0]}},"101":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[9,3,0],"SW":[12,3,0],"SE":[15,3,0],"NW":[18,3,0],"NE":[21,3,0]}},"37":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"38":{"c":"movement_2","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"NW":[12,3,0],"NE":[12,3,1],"E":[[6,8,7],1],"SE":[9,3,1],"SW":[9,3,0]}},"13":{"c":"movement","d":{"S":[0,3,0],"SW":[8,3,0],"W":[6,2,0],"NW":[11,3,0],"N":[3,3,0],"NE":[11,3,1],"E":[6,2,1],"SE":[8,3,1]}},"14":{"c":"movement","d":{"S":[1,2,0],"SW":[9,3,0],"W":[7,2,0],"NW":[[12,13,15],0],"N":[[0,4,5],0],"NE":[[12,13,15],1],"E":[7,2,1],"SE":[9,3,1]}},"15":{"c":"movement","d":{"S":[0,3,0],"SW":[15,3,0],"W":[10,3,0],"NW":[[39,42],0],"N":[5,3,0],"NE":[[39,42],1],"E":[10,3,1],"SE":[15,3,1]}},"145":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[7,3,0],"E":[7,3,1],"SW":[10,3,0],"SE":[10,3,1],"NW":[13,3,0],"NE":[13,3,1]}},"41":{"c":"idle","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"42":{"c":"movement","d":{"S":[0,3,0],"N":[3,3,0],"W":[6,3,0],"E":[6,3,1],"SW":[9,3,0],"SE":[9,3,1],"NW":[12,3,0],"NE":[12,3,1]}},"169":{"c":"movement","d":{"S":[0,3,0],"N":[3,2,0],"W":[5,3,0],"E":[5,3,1],"SW":[8,2,0],"SE":[8,2,1],"NW":[10,2,0],"NE":[10,2,1]}}},
     _pmdManifestPromise: null,
     _pmdFamilyMetaCache: {},
@@ -14713,7 +14747,7 @@
     _ensurePmdManifest() {
       if (this._pmdManifestPromise) return this._pmdManifestPromise;
       if (typeof fetch !== "function") return Promise.resolve(null);
-      const _pmdVer = encodeURIComponent((typeof global !== "undefined" && global.__PG1_ASSET_VER__) || "v125");
+      const _pmdVer = encodeURIComponent((typeof window !== "undefined" && window.__PG1_ASSET_VER__) || "v200");
       const url = `${this._pmdBaseUrl}catalog_manifest.json?v=${_pmdVer}`;
       this._pmdManifestPromise = fetch(url, { mode: "cors" })
         .then((r) => (r && r.ok ? r.json() : null))
@@ -14735,7 +14769,7 @@
           mf._byDex = byDex;
           return mf;
         })
-        .catch(() => null);
+        .catch(() => { this._pmdManifestPromise = null; return null; });
       return this._pmdManifestPromise;
     },
 
@@ -14758,10 +14792,10 @@
         const fnLow = picked.file.toLowerCase();
         const pGender = fnLow.includes("_female.") ? "female" : (fnLow.includes("_male.") ? "male" : "neutral");
         if (!this._pmdFamilyMetaCache[famFolder]) {
-          const _pmdVer = encodeURIComponent((typeof global !== "undefined" && global.__PG1_ASSET_VER__) || "v125");
+          const _pmdVer = encodeURIComponent((typeof window !== "undefined" && window.__PG1_ASSET_VER__) || "v200");
           this._pmdFamilyMetaCache[famFolder] = fetch(`${this._pmdBaseUrl}${encodeURIComponent(famFolder)}/metadata.json?v=${_pmdVer}`, { mode: "cors" })
             .then((r) => (r && r.ok ? r.json() : null))
-            .catch(() => null);
+            .catch(() => { delete this._pmdFamilyMetaCache[famFolder]; return null; });
         }
         return this._pmdFamilyMetaCache[famFolder].then((famMeta) => {
           if (!famMeta || !Array.isArray(famMeta.pokemon)) return null;
@@ -14786,7 +14820,7 @@
               });
             };
             img.onerror = () => resolve(null);
-            const _imgVer = encodeURIComponent((typeof global !== "undefined" && global.__PG1_ASSET_VER__) || "v125");
+            const _imgVer = encodeURIComponent((typeof window !== "undefined" && window.__PG1_ASSET_VER__) || "v200");
             img.src = `${this._pmdBaseUrl}${encodeURIComponent(famFolder)}/${encodeURIComponent(picked.file)}?v=${_imgVer}`;
           });
         });
