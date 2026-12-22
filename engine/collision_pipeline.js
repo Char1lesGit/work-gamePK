@@ -139,16 +139,80 @@
     return area < 0 ? poly.slice().reverse() : poly;
   }
 
-  function resolveCircleConvexPolys(cx, cz, radius, polyColliders) {
+  function _computeEntryAABB(col) {
+    const polys = col && col.omegaMove;
+    if (!polys || !polys.length) return null;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (let j = 0; j < polys.length; j++) {
+      const poly = _ensureCCW(polys[j]);
+      if (poly !== polys[j]) polys[j] = poly;
+      for (let k = 0; k < poly.length; k++) {
+        const px = poly[k][0], pz = poly[k][1];
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (pz < minZ) minZ = pz;
+        if (pz > maxZ) maxZ = pz;
+      }
+    }
+    col._aabb = { minX, maxX, minZ, maxZ };
+    col._ccwReady = true;
+    return col._aabb;
+  }
+
+  function buildSpatialGrid(polyColliders, cellSize = 4.0) {
+    const cells = new Map();
+    const inv = 1 / cellSize;
+    for (let i = 0; i < polyColliders.length; i++) {
+      const col = polyColliders[i];
+      if (!col || !col.omegaMove || !col.omegaMove.length) continue;
+      const bb = col._aabb || _computeEntryAABB(col);
+      if (!bb) continue;
+      const gx0 = Math.floor(bb.minX * inv), gx1 = Math.floor(bb.maxX * inv);
+      const gz0 = Math.floor(bb.minZ * inv), gz1 = Math.floor(bb.maxZ * inv);
+      for (let gx = gx0; gx <= gx1; gx++) {
+        for (let gz = gz0; gz <= gz1; gz++) {
+          const key = (gx * 73856093) ^ (gz * 19349663);
+          let arr = cells.get(key);
+          if (!arr) { arr = []; cells.set(key, arr); }
+          arr.push(col);
+        }
+      }
+    }
+    return { cells, cellSize, inv };
+  }
+
+  function resolveCircleConvexPolys(cx, cz, radius, polyColliders, grid) {
     let x = cx, z = cz;
     let collided = false;
     const rSq = radius * radius;
+    const pad = radius + 0.05;
     for (let iter = 0; iter < 4; iter++) {
-      for (let i = 0; i < polyColliders.length; i++) {
-        const col = polyColliders[i];
-        const polys = col.omegaMove || [];
+      let candidates = polyColliders;
+      if (grid && grid.cells) {
+        const inv = grid.inv;
+        const gx0 = Math.floor((x - pad) * inv), gx1 = Math.floor((x + pad) * inv);
+        const gz0 = Math.floor((z - pad) * inv), gz1 = Math.floor((z + pad) * inv);
+        const seen = new Set();
+        candidates = [];
+        for (let gx = gx0; gx <= gx1; gx++) {
+          for (let gz = gz0; gz <= gz1; gz++) {
+            const bucket = grid.cells.get((gx * 73856093) ^ (gz * 19349663));
+            if (!bucket) continue;
+            for (let b = 0; b < bucket.length; b++) {
+              const e = bucket[b];
+              if (!seen.has(e)) { seen.add(e); candidates.push(e); }
+            }
+          }
+        }
+      }
+      for (let i = 0; i < candidates.length; i++) {
+        const col = candidates[i];
+        const polys = col && col.omegaMove;
+        if (!polys || !polys.length) continue;
+        const bb = col._aabb || _computeEntryAABB(col);
+        if (bb && (x + pad < bb.minX || x - pad > bb.maxX || z + pad < bb.minZ || z - pad > bb.maxZ)) continue;
         for (let j = 0; j < polys.length; j++) {
-          const poly = _ensureCCW(polys[j]);
+          const poly = col._ccwReady ? polys[j] : _ensureCCW(polys[j]);
           const cp = _closestPointOnPoly(x, z, poly);
           if (cp.inside) {
             const dx = x - cp.x, dz = z - cp.z;
@@ -272,6 +336,7 @@
     decomposeConcaveScanline,
     resolveCircleConvexPolys,
     buildPropManifestEntry,
+    buildSpatialGrid,
     verify32Directions
   };
 })(typeof window !== "undefined" ? window : globalThis);

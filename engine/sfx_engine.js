@@ -3,7 +3,9 @@
   'use strict';
   if (global.__pokeSfx && global.__pokeSfx.__isPokeSfx) return;
 
-  var BASE_PATH = './assets/sfx/';
+  var REMOTE_BASE_PATH = 'https://char1lesgit.github.io/work-gamePK/assets/sfx/';
+  var _isLocalOrPages = (typeof location !== 'undefined') && /(?:^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/i.test(location.hostname || '');
+  var BASE_PATH = _isLocalOrPages ? './assets/sfx/' : REMOTE_BASE_PATH;
   var MUTE_KEY = 'pg1_sfx_muted';
   var MAX_VOICES = 10;
   var COOLDOWN_MS = 50;
@@ -121,7 +123,7 @@
     if (c.state === 'suspended' || c.state === 'interrupted') {
       try { c.resume().catch(function () {}); } catch (_) {}
     }
-    if (c.state === 'running') detachUnlock();
+    // v216: keep unlock listeners attached so iPad Safari always recovers from 'interrupted'/'suspended'
   }
 
   var unlockEvents = ['pointerdown', 'touchend', 'click'];
@@ -153,19 +155,29 @@
       buffers.set(id, 'missing');
       return Promise.resolve(null);
     }
-    var p = global.fetch(BASE_PATH + file, { credentials: 'same-origin' })
-      .then(function (res) {
+    var urls = [BASE_PATH + file];
+    if (BASE_PATH !== REMOTE_BASE_PATH) urls.push(REMOTE_BASE_PATH + file);
+    if (BASE_PATH !== './assets/sfx/') urls.push('./assets/sfx/' + file);
+    function tryFetch(idx) {
+      if (idx >= urls.length) return Promise.reject(new Error('all failed'));
+      var u = urls[idx];
+      var fOpts = u.indexOf('http') === 0 ? { mode: 'cors' } : { credentials: 'same-origin' };
+      return global.fetch(u, fOpts).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.arrayBuffer();
-      })
-      .then(function (ab) { return c.decodeAudioData(ab); })
+      }).then(function (ab) {
+        return c.decodeAudioData(ab);
+      }).catch(function () {
+        return tryFetch(idx + 1);
+      });
+    }
+    var p = tryFetch(0)
       .then(function (buf) {
         buffers.set(id, buf);
         inflight.delete(id);
         return buf;
       })
       .catch(function () {
-        buffers.set(id, 'missing');
         inflight.delete(id);
         return null;
       });
@@ -194,12 +206,25 @@
   function play(id, opts) {
     if (muted || !SFX_FILES[id]) return false;
     var c = ensureContext();
-    if (!c || c.state !== 'running' || activeVoices >= MAX_VOICES) return false;
+    if (!c || activeVoices >= MAX_VOICES) return false;
+    if (c.state === 'suspended' || c.state === 'interrupted') {
+      try { c.resume().catch(function () {}); } catch (_) {}
+      if (c.state !== 'running') { load(id); return false; }
+    }
+    if (c.state !== 'running') return false;
     var t = nowMs();
     if (t - (lastPlayed.get(id) || 0) < COOLDOWN_MS) return false;
     var buf = buffers.get(id);
     if (buf === 'missing') return false;
-    if (!buf) { load(id); return false; }
+    if (!buf) {
+      var reqAt = t;
+      load(id).then(function (loaded) {
+        if (loaded && !muted && nowMs() - reqAt < 2500 && ctx && ctx.state === 'running' && activeVoices < MAX_VOICES) {
+          play(id, opts);
+        }
+      });
+      return false;
+    }
 
     opts = opts || {};
     var src = c.createBufferSource();

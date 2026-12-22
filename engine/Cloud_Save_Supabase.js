@@ -287,13 +287,19 @@
       const btn = document.createElement("button");
       btn.id = "pg1CloudBtn";
       btn.type = "button";
-      btn.textContent = "Cuenta";
-      btn.style.cssText =
-        "position:fixed;top:56px;right:14px;z-index:90;padding:8px 14px;border-radius:999px;" +
-        "border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.88);color:#e0f2fe;" +
-        "font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);";
+      btn.textContent = "☁️ Cuenta en Nube";
       btn.onclick = () => this.openModal();
-      document.body.appendChild(btn);
+      const slot = document.getElementById("pg1CloudBtnSlot");
+      if (slot) {
+        btn.className = "w-full min-h-[44px] px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/45 text-xs font-bold cursor-pointer";
+        slot.appendChild(btn);
+      } else {
+        btn.style.cssText =
+          "position:fixed;top:96px;left:14px;z-index:25;padding:7px 12px;border-radius:999px;" +
+          "border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.90);color:#e0f2fe;" +
+          "font:600 11px/1.2 system-ui,sans-serif;cursor:pointer;";
+        document.body.appendChild(btn);
+      }
     },
 
     _updateStatusBadge(text) {
