@@ -39,7 +39,7 @@
     counter_faraday: 'sfx_counter_faraday.mp3',
     counter_root_anchor: 'sfx_counter_root_anchor.mp3',
     counter_frost_mirror: 'sfx_counter_frost_mirror.mp3',
-    // --- 15 MISSING (silent 404 fallback) ---
+    // --- 3 MISSING on disk: ember, water_gun, parry_v_cut (40/43 ready) ---
     ember: 'sfx_ember.mp3',
     water_gun: 'sfx_water_gun.mp3',
     surf: 'sfx_surf.mp3',

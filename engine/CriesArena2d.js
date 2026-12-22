@@ -7,11 +7,10 @@
   var CRIES_ARENA_BASE_URLS = [
     './CriesArena2d/',
     'https://char1lesgit.github.io/work-gamePK/CriesArena2d/',
-    'https://char1lesgit.github.io/work-gamePK/audio_gen1/cries/',
-    'https://char1lesgit.github.io/work-gamePK/audio_gen1/cries2/',
     'https://char1lesgit.github.io/work-gamePK/cries/',
     'https://char1lesgit.github.io/work-gamePK/cries2/'
   ];
+  var _failedPads = new Set();
 
   // Dedicated KO faint cry tuning for every Pokemon in Arena 2D (_eaCatalog)
   var KO_CRY_PRESETS = {
@@ -69,8 +68,9 @@
   function getAudioContext() {
     if (_ctx && _ctx.state !== 'closed') return _ctx;
     try {
-      if (global.audioCtx && global.audioCtx.state !== 'closed') {
-        _ctx = global.audioCtx;
+      var sharedCtx = (global.__pokeSfx && global.__pokeSfx.context) || global.audioCtx;
+      if (sharedCtx && sharedCtx.state !== 'closed') {
+        _ctx = sharedCtx;
         return _ctx;
       }
     } catch (_) {}
@@ -86,7 +86,7 @@
 
   function unlock() {
     var c = getAudioContext();
-    if (c && c.state === 'suspended') {
+    if (c && (c.state === 'suspended' || c.state === 'interrupted')) {
       try { c.resume().catch(function () {}); } catch (_) {}
     }
   }
@@ -110,7 +110,7 @@
     var c = getAudioContext();
     if (!decoded || !c) return false;
     try {
-      if (c.state === 'suspended') c.resume().catch(function () {});
+      if (c.state === 'suspended' || c.state === 'interrupted') c.resume().catch(function () {});
       var src = c.createBufferSource();
       var gain = c.createGain();
       var now = c.currentTime;
@@ -135,6 +135,10 @@
 
       src.connect(gain);
       gain.connect(c.destination);
+      src.onended = function () {
+        try { src.disconnect(); } catch (_) {}
+        try { gain.disconnect(); } catch (_) {}
+      };
       src.start(now);
       _stats.played++;
       return true;
@@ -183,6 +187,7 @@
       }
 
       // 2) Try local CriesArena2d/ first, then original GitHub cries/ URLs
+      if (_failedPads.has(pad)) return null;
       if (typeof global.fetch !== 'function') return null;
       var fileName = pad + '.mp3';
       for (var i = 0; i < CRIES_ARENA_BASE_URLS.length; i++) {
@@ -201,6 +206,7 @@
           return { decoded: null, url: url };
         } catch (_) {}
       }
+      _failedPads.add(pad);
       return null;
     })();
 

@@ -152,9 +152,11 @@
           const cp = _closestPointOnPoly(x, z, poly);
           if (cp.inside) {
             const dx = x - cp.x, dz = z - cp.z;
-            const d = Math.hypot(dx, dz) || 1e-4;
-            x = cp.x - (dx / d) * (radius + 0.01);
-            z = cp.z - (dz / d) * (radius + 0.01);
+            const rawD = Math.hypot(dx, dz);
+            const nx = rawD < 1e-6 ? 0 : -(dx / rawD);
+            const nz = rawD < 1e-6 ? 1 : -(dz / rawD);
+            x = cp.x + nx * (radius + 0.01);
+            z = cp.z + nz * (radius + 0.01);
             collided = true;
           } else if (cp.distSq < rSq) {
             const d = Math.sqrt(cp.distSq) || 1e-4;
