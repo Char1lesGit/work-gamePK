@@ -285,7 +285,7 @@
                 <span id="hudWeatherBadge" class="px-1.5 py-0.5 rounded text-[10px] bg-sky-500/20 text-sky-200 border border-sky-400/30">☀️ DESPEJADO</span>
                 <span id="hudWetnessVal" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800/90 text-cyan-200 border border-cyan-400/25">💧 0%</span>
               </div>
-              <div id="hudZoneDesc" class="text-[11px] text-slate-300">Objetivo: explora Pueblo Paleta, toca arbustos o camina al sur al Bosque Asuris</div>
+              <div id="hudZoneDesc" class="text-[11px] text-slate-300">Objetivo: explora Pueblo Paleta, camina al sur al Bosque o al este a Arena 2D</div>
               <div id="lureActiveBadge" class="hidden text-[10px] font-bold text-amber-300 mt-0.5">Señuelo Activo</div>
               <div id="distortionTrialBadge" class="hidden text-[10px] font-bold text-purple-300 mt-0.5">Prueba Distorsión: 0/3</div>
             </div>
@@ -1736,9 +1736,9 @@
       </div>
     </div>
   </div>
-  <script src="./data/essentials_sprites.js?v=191"></script>
-  <script src="./data/essentials_anims.js?v=191"></script>
-  <script src="./engine/essentials_renderer.js?v=191"></script>
+  <script src="./data/essentials_sprites.js?v=v200"></script>
+  <script src="./data/essentials_anims.js?v=v200"></script>
+  <script src="./engine/essentials_renderer.js?v=v200"></script>
   <script>
     // --- CARGADOR ASÍNCRONO EN SEGUNDO PLANO + CACHÉ INDEXEDDB + GUÍA ANIMADA ---
     const BOOT_CARDS = [
@@ -2130,7 +2130,7 @@
         if (typeof document === "undefined") return POKE_ACTION_POSES;
         if (typeof onProgress === "function") onProgress(25);
         const base = window.__PG1_DATA_BASE__ || "./";
-        const ver = window.__PG1_ASSET_VER__ || "v125";
+        const ver = window.__PG1_ASSET_VER__ || "v200";
         const urls = [
           `${base}poke_rigs_data.js?v=${ver}`,
           `./data/poke_rigs_data.js?v=${ver}`,
@@ -5691,7 +5691,7 @@
       },
       getServiceWorkerTemplate() {
         return [
-          'const CACHE = "pg1-studio-v197";',
+          'const CACHE = "pg1-studio-v200";',
           'self.addEventListener("install", (e) => { self.skipWaiting(); });',
           'self.addEventListener("activate", (e) => { e.waitUntil(self.clients.claim()); });',
           'self.addEventListener("fetch", (e) => {',
@@ -7654,7 +7654,24 @@
 
       tilesetImg = null;
       setBootBar(35, "Inicializando escena 2.5D...");
-      initThree();
+      try {
+        initThree();
+      } catch (bootErr) {
+        console.error("[PG1 Boot] initThree failed:", bootErr);
+        const _errMsg = (bootErr && bootErr.message) ? bootErr.message : String(bootErr);
+        setBootBar(35, "Error al iniciar motor 3D: " + _errMsg);
+        const _lbl = document.getElementById("bootLoadingLabel");
+        if (_lbl && _lbl.parentNode && !document.getElementById("bootRetryBtn")) {
+          const _rb = document.createElement("button");
+          _rb.id = "bootRetryBtn";
+          _rb.type = "button";
+          _rb.textContent = "Reintentar";
+          _rb.className = "mt-3 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer";
+          _rb.onclick = () => location.reload();
+          _lbl.parentNode.appendChild(_rb);
+        }
+        return;
+      }
       renderAllUI();
 
       if (!state.started) {
@@ -8146,7 +8163,11 @@
       });
 
       document.getElementById("btnMuteAudio").addEventListener("click", (e) => {
-        muted = !muted; e.target.textContent = muted ? "Sonido: OFF" : "Sonido: ON";
+        muted = !muted;
+        window.muted = muted;
+        e.target.textContent = muted ? "Sonido: OFF" : "Sonido: ON";
+        try { window.__pokeSfx?.setMuted(muted); } catch (_) {}
+        try { window.CriesArena2d?.setMuted(muted); } catch (_) {}
       });
 
       document.getElementById("btnExportSave").addEventListener("click", () => {
@@ -12827,7 +12848,7 @@
     </div>
   </div>
 
-  <script src="./engine/pmdcollab_loader.js?v=191"></script>
+  <script src="./engine/pmdcollab_loader.js?v=v200"></script>
   <script>
 
     // === PMDCOLLAB 2.5D HD-2D + TAMAPOKE FOOT-ANCHOR CONTROLLER ===
@@ -13185,7 +13206,7 @@
     })();
 
   </script>
-  <script src="./engine/multi_sprite_gba.js?v=191"></script>
+  <script src="./engine/multi_sprite_gba.js?v=v200"></script>
   <script>
 
     // === MULTI-SOURCE SPRITE (NIGHTCATSAMA / POKEMON-GIF) + GBA 4BPP (PORYPAL) ===
@@ -13378,7 +13399,7 @@
     })();
 
   </script>
-  <script src="./engine/nano_banana_anim.js?v=191"></script>
+  <script src="./engine/nano_banana_anim.js?v=v200"></script>
   <script>
 
     // === NANO BANANA (BW 151 FRONT/BACK) UI CONTROLLER ===
@@ -13844,11 +13865,11 @@
       }
     };
 
-    window.__PG1_ASSET_VER__ = "v197";
+    window.__PG1_ASSET_VER__ = "v200";
     window._preloadWorldAssets = function(onProgress) {
       if (window.__pg1WorldAssetsPromise) return window.__pg1WorldAssetsPromise;
       const base = window.__PG1_DATA_BASE__ || "./";
-      const ver = window.__PG1_ASSET_VER__ || "v125";
+      const ver = window.__PG1_ASSET_VER__ || "v200";
       const files = [
         { file: "farm_assets_25d.js", label: "Texturas de Pueblo Paleta..." },
         { file: "farm_shadows_25d.js", label: "Sombras HD-2D..." },
@@ -13883,12 +13904,12 @@
       return window.__pg1WorldAssetsPromise;
     };
   </script>
-  <script src="./engine/collision_pipeline.js?v=191"></script>
-  <script src="./engine/building_perspectives.js?v=191"></script>
-  <script src="./engine/pg1_idle_patch.js?v=191"></script>
-  <script src="engine/sfx_engine.js?v=191"></script>
-  <script src="./engine/CriesArena2d.js?v=191"></script>
-  <script src="./engine/world_25d_engine.js?v=191"></script>
+  <script src="./engine/collision_pipeline.js?v=v200"></script>
+  <script src="./engine/building_perspectives.js?v=v200"></script>
+  <script src="./engine/pg1_idle_patch.js?v=v200"></script>
+  <script src="./engine/sfx_engine.js?v=v200"></script>
+  <script src="./engine/CriesArena2d.js?v=v200"></script>
+  <script src="./engine/world_25d_engine.js?v=v200"></script>
 
   <!-- Debug Menu Modal (Constantes en vivo + Telemetría + Teletransporte) -->
   <div id="debugMenuModal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
@@ -14016,7 +14037,7 @@
       });
     })();
   </script>
-  <script src="engine/Cloud_Save_Supabase.js?v=191"></script>
+  <script src="./engine/Cloud_Save_Supabase.js?v=v200"></script>
   <script>
     if (window.PG1CloudSave) {
       PG1CloudSave.init({
