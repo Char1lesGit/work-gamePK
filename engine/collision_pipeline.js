@@ -181,6 +181,10 @@
     return { cells, cellSize, inv };
   }
 
+  // v236: reusable scratch buffers to avoid per-iteration GC in resolveCircleConvexPolys
+  const _scratchSeen = new Set();
+  const _scratchCandidates = [];
+
   function resolveCircleConvexPolys(cx, cz, radius, polyColliders, grid) {
     let x = cx, z = cz;
     let collided = false;
@@ -192,15 +196,16 @@
         const inv = grid.inv;
         const gx0 = Math.floor((x - pad) * inv), gx1 = Math.floor((x + pad) * inv);
         const gz0 = Math.floor((z - pad) * inv), gz1 = Math.floor((z + pad) * inv);
-        const seen = new Set();
-        candidates = [];
+        _scratchSeen.clear();
+        _scratchCandidates.length = 0;
+        candidates = _scratchCandidates;
         for (let gx = gx0; gx <= gx1; gx++) {
           for (let gz = gz0; gz <= gz1; gz++) {
             const bucket = grid.cells.get((gx * 73856093) ^ (gz * 19349663));
             if (!bucket) continue;
             for (let b = 0; b < bucket.length; b++) {
               const e = bucket[b];
-              if (!seen.has(e)) { seen.add(e); candidates.push(e); }
+              if (!_scratchSeen.has(e)) { _scratchSeen.add(e); candidates.push(e); }
             }
           }
         }
