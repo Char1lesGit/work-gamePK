@@ -1,27 +1,27 @@
-const CACHE = "pg1-studio-v219";
+const CACHE = "pg1-studio-v261";
 const PRECACHE = [
   "./",
   "./index.html",
-  "./engine/sfx_engine.js?v=v219",
-  "./engine/CriesArena2d.js?v=v219",
-  "./engine/world_25d_engine.js?v=v219",
-  "./engine/pg1_idle_patch.js?v=v219",
-  "./engine/dawn_8dir_patch.js?v=v219",
-  "./engine/lucas_8dir_patch.js?v=v219",
-  "./engine/building_perspectives.js?v=v219",
-  "./engine/collision_pipeline.js?v=v219",
-  "./engine/essentials_renderer.js?v=v219",
-  "./engine/pmdcollab_loader.js?v=v219",
-  "./engine/multi_sprite_gba.js?v=v219",
-  "./engine/nano_banana_anim.js?v=v219",
-  "./engine/Cloud_Save_Supabase.js?v=v219",
-  "./data/farm_assets_25d.js?v=v219",
-  "./data/farm_shadows_25d.js?v=v219",
-  "./data/forest_asuris_assets.js?v=v219",
-  "./data/pk_world_props_data.js?v=v219",
-  "./data/gen1_overworld_sprites.js?v=v219",
-  "./data/essentials_anims.js?v=v219",
-  "./data/essentials_sprites.js?v=v219"
+  "./engine/sfx_engine.js?v=v228",
+  "./engine/CriesArena2d.js?v=v228",
+  "./engine/world_25d_engine.js?v=v228",
+  "./engine/pg1_idle_patch.js?v=v228",
+  "./engine/dawn_8dir_patch.js?v=v228",
+  "./engine/lucas_8dir_patch.js?v=v228",
+  "./engine/building_perspectives.js?v=v228",
+  "./engine/collision_pipeline.js?v=v228",
+  "./engine/essentials_renderer.js?v=v228",
+  "./engine/pmdcollab_loader.js?v=v228",
+  "./engine/multi_sprite_gba.js?v=v228",
+  "./engine/nano_banana_anim.js?v=v228",
+  "./engine/Cloud_Save_Supabase.js?v=v228",
+  "./data/farm_assets_25d.js?v=v228",
+  "./data/farm_shadows_25d.js?v=v228",
+  "./data/forest_asuris_assets.js?v=v228",
+  "./data/pk_world_props_data.js?v=v228",
+  "./data/gen1_overworld_sprites.js?v=v228",
+  "./data/essentials_anims.js?v=v228",
+  "./data/essentials_sprites.js?v=v228"
 ];
 const MAX_RUNTIME_ENTRIES = 120;
 async function _trimCache(c) {
@@ -58,7 +58,7 @@ self.addEventListener("fetch", (e) => {
   let _url;
   try { _url = new URL(e.request.url); } catch (_) { return; }
   const _reqPath = _url.pathname;
-  const _isAudio = (_reqPath.includes("/assets/sfx/") || _reqPath.includes("/CriesArena2d/")) && _reqPath.endsWith(".mp3");
+  const _isAudio = (_reqPath.includes("/assets/sfx/") || _reqPath.includes("/assets/bgm/") || _reqPath.includes("/CriesArena2d/")) && _reqPath.endsWith(".mp3");
   const _isVersioned = _url.searchParams.has("v") && (_reqPath.endsWith(".js") || _reqPath.endsWith(".css"));
   // Cache-first for immutable ?v= JS/CSS bundles and audio SFX (ignore Safari 206 partial responses)
   if (_isAudio || _isVersioned) {
