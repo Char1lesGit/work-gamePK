@@ -8149,7 +8149,10 @@
         this.playerPos.set(0, 0, -(this._getZoneCircleRadius("southForest") - 2.8));
         this.playerDir = 0;
         this.setCameraFreeLook(false);
+        if (typeof this._eaStopBgm === "function") this._eaStopBgm(0.5);
+        if (typeof this._sfStartBgm === "function") this._sfStartBgm();
       } else {
+        if (typeof this._sfStopBgm === "function") this._sfStopBgm(0.8);
         if (nameEl && this._prevZoneName) nameEl.textContent = this._prevZoneName;
         if (descEl) descEl.textContent = "Santuario Pueblo Paleta · Tus Pokémon capturados pasean libres aquí · Camina al sur al Bosque Asuris";
         this.playerPos.set(2.0, 0, this._getZoneCircleRadius("exterior") - 2.6);
@@ -8495,6 +8498,7 @@
           cx = cc.x; cz = cc.z;
           this._eaPreloadTestVfx();
           try { if (window.__pokeSfx && window.__pokeSfx.preload) window.__pokeSfx.preload(); } catch (_) {}
+          if (typeof this._sfStopBgm === "function") this._sfStopBgm(0.5);
           this._eaStartBgm();
         }
         this.companion.pos.set(cx, 0, cz);
@@ -9192,10 +9196,10 @@
       const style = document.createElement("style");
       style.id = "eaLabStyles";
       style.textContent = `
-        #eaLabRoot{position:fixed;top:max(106px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:955;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:none;}
+        #eaLabRoot{position:fixed;top:max(84px,calc(env(safe-area-inset-top) + 78px));right:max(12px,env(safe-area-inset-right));z-index:955;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:none;}
         #eaLabRoot.visible{display:flex;}
-        #eaLabToggle,#eaLabPanel{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:rgba(14,18,28,0.82);border:1px solid rgba(255,255,255,0.18);color:#f3f6fb;box-shadow:0 8px 22px rgba(0,0,0,0.34);}
-        #eaLabToggle{min-height:44px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;}
+        #eaLabToggle,#eaLabPanel{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:rgba(11,16,28,0.88);border:1px solid rgba(255,255,255,0.20);color:#f3f6fb;box-shadow:0 6px 18px rgba(0,0,0,0.36),inset 0 1px 0 rgba(255,255,255,0.14);}
+        #eaLabToggle{min-height:38px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;cursor:pointer;}
         #eaLabToggle .dot{width:8px;height:8px;border-radius:50%;background:#38bdf8;}
         #eaLabPanel{width:min(264px,calc(100vw - 24px));max-height:calc(100dvh - 225px);overflow-y:auto;border-radius:14px;padding:9px;display:grid;gap:6px;}
         #eaLabPanel[hidden]{display:none;}
@@ -11104,13 +11108,13 @@
         #pg1EastArenaHud.visible { display: block; }
         .ea-btn { pointer-events: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; border: 2px solid rgba(255,255,255,0.85); color: #fff; font-weight: 800; border-radius: 14px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.32); display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform .08s ease, box-shadow .12s ease; }
         .ea-btn:active { transform: scale(0.94); }
-        #eaIdleBtns { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); display: none; gap: 10px; align-items: center; pointer-events: none; }
-        #eaTeamBtn { min-height: 54px; padding: 0 18px; font-size: 15px; background: linear-gradient(135deg, #7c3aed, #4c1d95); }
-        #eaLaunchBtn { min-height: 54px; padding: 0 22px; font-size: 16px; background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-        #eaTopHud { position: fixed; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); display: none; align-items: flex-start; justify-content: space-between; gap: 10px; }
-        .ea-card { background: rgba(15,20,30,0.93); border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 8px 12px; min-width: 170px; max-width: 38vw; color: #f8fafc; box-shadow: 0 4px 14px rgba(0,0,0,0.28); }
-        .ea-name { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 5px; letter-spacing: 0.02em; gap: 8px; }
-        .ea-bar-bg { height: 9px; border-radius: 99px; background: rgba(255,255,255,0.16); overflow: hidden; position: relative; }
+        #eaIdleBtns { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); display: none; gap: 10px; align-items: center; pointer-events: none; }
+        #eaTeamBtn { min-height: 50px; padding: 0 18px; font-size: 14px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.45); background: linear-gradient(145deg, #7c3aed, #4c1d95); box-shadow: 0 8px 20px rgba(76,29,149,0.42), inset 0 1px 0 rgba(255,255,255,0.28); }
+        #eaLaunchBtn { min-height: 54px; padding: 0 24px; font-size: 15px; border-radius: 999px; border: 1.5px solid rgba(191,219,254,0.85); background: linear-gradient(145deg, #3b82f6, #1d4ed8); box-shadow: 0 8px 24px rgba(29,78,216,0.48), inset 0 1px 0 rgba(255,255,255,0.34); }
+        #eaTopHud { position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); display: none; align-items: flex-start; justify-content: space-between; gap: 8px; }
+        .ea-card { background: rgba(11,16,28,0.88); border: 1px solid rgba(255,255,255,0.20); border-radius: 14px; padding: 6px 10px; min-width: 174px; max-width: 39vw; color: #f8fafc; box-shadow: 0 6px 18px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.14); }
+        .ea-name { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; margin-bottom: 4px; letter-spacing: 0.02em; gap: 6px; }
+        .ea-bar-bg { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.15); overflow: hidden; position: relative; box-shadow: inset 0 1px 2px rgba(0,0,0,0.35); }
         .ea-hp-fill { height: 100%; border-radius: 99px; transition: width .08s linear; }
         .ea-hp-ghost { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: rgba(253,230,138,0.88); transition: width .24s ease-out; }
         #eaAllyHpBar { position: relative; z-index: 1; }
@@ -11128,22 +11132,28 @@
         .ea-ball { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #0f172a; background: linear-gradient(180deg, #ef4444 0 50%, #f8fafc 50% 100%); opacity: 1; box-shadow: 0 0 0 1px rgba(255,255,255,0.5); }
         .ea-ball.is-active { transform: scale(1.22); box-shadow: 0 0 0 2px #facc15, 0 0 8px #facc15; }
         .ea-ball.is-ko { background: #334155; opacity: 0.4; box-shadow: none; }
-        #eaSwitchBar { position: fixed; top: max(92px, calc(env(safe-area-inset-top) + 84px)); left: max(12px, env(safe-area-inset-left)); display: none; gap: 6px; flex-wrap: wrap; max-width: min(56vw, 480px); pointer-events: none; z-index: 952; }
-        .ea-sw-btn { pointer-events: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; min-height: 44px; padding: 3px 9px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.38); background: rgba(15,23,42,0.88); color: #f8fafc; font-size: 11px; font-weight: 800; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+        /* v263: Compact 2x3 party grid strictly under P1 card — clears Salir/II · ALLEGRO & keeps left-thumb reach */
+        #eaSwitchBar { position: fixed; top: max(92px, calc(env(safe-area-inset-top) + 84px)); left: max(12px, env(safe-area-inset-left)); display: none; grid-template-columns: repeat(2, minmax(92px, 114px)); gap: 5px; pointer-events: none; z-index: 952; }
+        #eaSwitchBar[style*="flex"] { display: grid !important; }
+        .ea-sw-btn { min-width: 0; pointer-events: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; min-height: 36px; padding: 3px 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.26); background: rgba(11,16,28,0.86); color: #e2e8f0; font-size: 10.5px; font-weight: 800; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 12px rgba(0,0,0,0.28); }
+        .ea-sw-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .ea-sw-btn:active { transform: scale(0.94); }
-        .ea-sw-btn.is-active { border-color: #facc15; background: rgba(37,99,235,0.72); }
-        .ea-sw-btn.is-ko { opacity: 0.38; border-color: rgba(148,163,184,0.3); cursor: not-allowed; }
-        .ea-sw-hp { width: 40px; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.18); overflow: hidden; }
+        .ea-sw-btn.is-active { border-color: #facc15; background: rgba(37,99,235,0.80); color: #fff; box-shadow: 0 0 0 1px rgba(250,204,21,0.55), 0 4px 14px rgba(37,99,235,0.42); }
+        .ea-sw-btn.is-ko { opacity: 0.34; border-color: rgba(148,163,184,0.22); cursor: not-allowed; }
+        .ea-sw-hp { width: 100%; max-width: 58px; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.18); overflow: hidden; }
         .ea-sw-hp > i { display: block; height: 100%; background: #22c55e; }
-        #eaExitBtn { min-height: 44px; min-width: 64px; padding: 0 14px; font-size: 13px; background: rgba(15,23,42,0.92); border: 1.5px solid rgba(255,255,255,0.45); border-radius: 12px; }
-        #eaActions { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: none; gap: 12px; align-items: center; pointer-events: none; }
-        #eaMoveGrid { display: grid; grid-template-columns: repeat(2, 92px); gap: 9px; pointer-events: none; }
-        .ea-skill { position: relative; min-height: 56px; width: 92px; border-radius: 15px; font-size: 11px; flex-direction: column; padding: 4px 6px; overflow: hidden; line-height: 1.15; text-align: center; }
+        #eaExitBtn { min-height: 36px; min-width: 64px; padding: 0 14px; font-size: 12px; background: rgba(11,16,28,0.88); border: 1px solid rgba(255,255,255,0.32); border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,0.34); }
+        #eaActBadge, #eaBeatStrip { display: none !important; }
+        /* v263: Comfortable balanced right-thumb 2x2 grid aligned to bottom edge beside DASH (no awkward jumps) */
+        #eaActions { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: none; gap: 10px; align-items: center; pointer-events: none; }
+        #eaMoveGrid { display: grid; grid-template-columns: repeat(2, 98px); gap: 8px; pointer-events: none; }
+        .ea-skill { position: relative; min-height: 56px; width: 98px; border-radius: 15px; border: 1.5px solid rgba(255,255,255,0.72); font-size: 11px; flex-direction: column; padding: 4px 6px; overflow: hidden; line-height: 1.12; text-align: center; box-shadow: 0 6px 16px rgba(0,0,0,0.34), inset 0 1.5px 0 rgba(255,255,255,0.28); }
+        .ea-skill:active { transform: scale(0.94); }
         .ea-skill .ea-cd-sweep, .ea-btn .ea-cd-sweep { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; }
-        .ea-skill span, .ea-skill small { position: relative; z-index: 2; text-shadow: 0 1px 3px rgba(0,0,0,0.72); }
-        .ea-skill small { font-size: 10px; font-weight: 800; color: #f8fafc; background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.28); border-radius: 6px; padding: 1px 6px; margin-top: 2px; }
-        #eaBtnDash { width: 70px; height: 70px; border-radius: 999px; font-size: 12px; background: linear-gradient(145deg, #06b6d4, #0369a1); flex-direction: column; }
-        #eaBtnDash.is-iframes { box-shadow: 0 0 0 4px rgba(125,211,252,0.85), 0 0 22px rgba(56,189,248,0.95); }
+        .ea-skill span, .ea-skill small { position: relative; z-index: 2; text-shadow: 0 1px 3px rgba(0,0,0,0.75); }
+        .ea-skill small { font-size: 10px; font-weight: 800; color: #f8fafc; background: rgba(11,16,28,0.82); border: 1px solid rgba(255,255,255,0.24); border-radius: 999px; padding: 1px 7px; margin-top: 3px; }
+        #eaBtnDash { width: 72px; height: 72px; border-radius: 999px; font-size: 12px; letter-spacing: 0.04em; border: 2px solid rgba(186,230,253,0.92); background: linear-gradient(145deg, #22d3ee, #0284c7); flex-direction: column; box-shadow: 0 8px 22px rgba(2,132,199,0.46), inset 0 2px 0 rgba(255,255,255,0.36); }
+        #eaBtnDash.is-iframes { box-shadow: 0 0 0 4px rgba(125,211,252,0.88), 0 0 24px rgba(56,189,248,0.95); }
         #eaBanner { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: auto; background: rgba(8,12,18,0.72); z-index: 970; }
         #eaBannerBox { pointer-events: auto; background: rgba(17,22,30,0.95); border: 2px solid rgba(255,255,255,0.28); border-radius: 18px; padding: 22px 28px; text-align: center; color: #fff; box-shadow: 0 14px 40px rgba(0,0,0,0.55); }
         #eaBannerTitle { font-size: 28px; font-weight: 900; margin-bottom: 14px; }
@@ -12303,8 +12313,20 @@
 
       const doStart = () => {
         this._eaLoadBgmBuffer(safeIdx).then(buf => {
-          if (st._gen !== myGen || !buf || !st.enabled || !this.eastArenaActive) return;
-          this._eaScheduleBgmPass(safeIdx);
+          if (st._gen !== myGen || !st.enabled || !this.eastArenaActive) return;
+          if (buf) {
+            this._eaScheduleBgmPass(safeIdx);
+          } else if (safeIdx !== 0 && list.length > 1) {
+            const subEl = document.getElementById("eaLabBgmSub");
+            const missed = list[safeIdx];
+            if (subEl && missed) subEl.textContent = missed.title + " no cargó (súbelo a GitHub) · usando Pk world 4";
+            this._eaLoadBgmBuffer(0).then(fb => {
+              if (st._gen !== myGen || !fb || !st.enabled || !this.eastArenaActive) return;
+              st.currentIndex = 0;
+              this._eaScheduleBgmPass(0);
+              if (subEl && missed) subEl.textContent = missed.title + " no subido a GitHub · Pk world 4";
+            });
+          }
         });
       };
 
@@ -12386,6 +12408,131 @@
         this._eaStopBgm(0.45);
       }
       return st.enabled;
+    },
+
+    // v265: Bosque del Sur (Bosque Asuris) Background Music (Pk world 12.mp3) with smooth Web Audio fade loop
+    _sfBgmState: { enabled: true, playing: false, loading: false, buffer: null, _loadProm: null, source: null, gain: null, timer: null, targetVol: 0.34, _gen: 0, _gestureHooked: false },
+
+    _sfLoadBgmBuffer() {
+      const st = this._sfBgmState;
+      if (st.buffer) return Promise.resolve(st.buffer);
+      if (st._loadProm) return st._loadProm;
+      const ctx = this._eaGetBgmCtx();
+      if (!ctx || typeof fetch !== "function") return Promise.resolve(null);
+      const isLocal = (typeof location !== "undefined") && /(?:^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/i.test(location.hostname || "");
+      const localUrl = "./assets/bgm/forest_south_bgm.mp3";
+      const remoteUrl = "https://char1lesgit.github.io/work-gamePK/assets/bgm/forest_south_bgm.mp3";
+      const urls = isLocal ? [localUrl, remoteUrl] : [remoteUrl, localUrl];
+      const tryFetch = (idx) => {
+        if (idx >= urls.length) return Promise.reject(new Error("forest bgm unavailable"));
+        const u = urls[idx];
+        const opts = u.indexOf("http") === 0 ? { mode: "cors" } : { credentials: "same-origin" };
+        return fetch(u, opts).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+          .then(ab => ctx.decodeAudioData(ab))
+          .catch(() => tryFetch(idx + 1));
+      };
+      st.loading = true;
+      st._loadProm = tryFetch(0).then(buf => {
+        st.buffer = buf; st.loading = false; st._loadProm = null; return buf;
+      }).catch(() => {
+        st.loading = false; st._loadProm = null; return null;
+      });
+      return st._loadProm;
+    },
+
+    _sfScheduleBgmPass() {
+      const st = this._sfBgmState;
+      if (!st.enabled || !this.southForestActive || !st.buffer) return;
+      const ctx = this._eaGetBgmCtx();
+      if (!ctx) return;
+      if (ctx.state === "suspended" || ctx.state === "interrupted") {
+        try { ctx.resume().catch(() => {}); } catch (_) {}
+      }
+      const muted = (window.__pokeSfx && typeof window.__pokeSfx.isMuted === "function") ? window.__pokeSfx.isMuted() : false;
+      const vol = muted ? 0.0001 : st.targetVol;
+      if (st.source) { try { st.source.stop(); st.source.disconnect(); } catch (_) {} st.source = null; }
+      if (st.gain) { try { st.gain.disconnect(); } catch (_) {} st.gain = null; }
+      if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+
+      const myGen = (st._gen = (st._gen || 0) + 1);
+      const buf = st.buffer;
+      const dur = Math.max(4, buf.duration || 120);
+      const fadeIn = Math.min(1.2, dur * 0.12);
+      const fadeOut = Math.min(2.5, dur * 0.18);
+      const now = ctx.currentTime;
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + fadeIn);
+      gain.gain.setValueAtTime(vol, Math.max(now + fadeIn, now + dur - fadeOut));
+      gain.gain.linearRampToValueAtTime(0.0001, now + dur);
+
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now);
+
+      st.source = src;
+      st.gain = gain;
+      st.playing = true;
+      st.timer = setTimeout(() => {
+        if (st._gen === myGen && st.enabled && this.southForestActive) this._sfScheduleBgmPass();
+      }, Math.max(500, Math.round((dur - 0.15) * 1000)));
+    },
+
+    _sfStartBgm() {
+      const st = this._sfBgmState;
+      if (!st.enabled) return;
+      if (!st._gestureHooked && typeof window !== "undefined") {
+        st._gestureHooked = true;
+        const _resumeSfBgm = () => {
+          if (!st.enabled || !this.southForestActive) return;
+          const c = this._eaGetBgmCtx();
+          if (c && (c.state === "suspended" || c.state === "interrupted")) {
+            try { c.resume().catch(() => {}); } catch (_) {}
+          }
+          if (!st.playing) {
+            this._sfLoadBgmBuffer().then(buf => {
+              if (buf && st.enabled && this.southForestActive && !st.playing) this._sfScheduleBgmPass();
+            });
+          }
+        };
+        window.addEventListener("pointerdown", _resumeSfBgm, { capture: true, passive: true });
+        window.addEventListener("touchend", _resumeSfBgm, { capture: true, passive: true });
+      }
+      try { if (window.__pokeSfx && window.__pokeSfx.unlock) window.__pokeSfx.unlock(); } catch (_) {}
+      const myGen = (st._gen = (st._gen || 0) + 1);
+      this._sfLoadBgmBuffer().then(buf => {
+        if (buf && st.enabled && this.southForestActive && !st.playing && st._gen === myGen) {
+          this._sfScheduleBgmPass();
+        }
+      });
+    },
+
+    _sfStopBgm(fadeSec = 0.7) {
+      const st = this._sfBgmState;
+      st._gen = (st._gen || 0) + 1;
+      if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+      st.playing = false;
+      const ctx = this._eaGetBgmCtx();
+      if (st.gain && ctx) {
+        try {
+          const now = ctx.currentTime;
+          st.gain.gain.cancelScheduledValues(now);
+          st.gain.gain.setValueAtTime(Math.max(0.0001, st.gain.gain.value), now);
+          st.gain.gain.linearRampToValueAtTime(0.0001, now + Math.max(0.05, fadeSec));
+        } catch (_) {}
+      }
+      if (st.source && ctx) {
+        const s = st.source, g = st.gain;
+        setTimeout(() => {
+          try { s.stop(); s.disconnect(); } catch (_) {}
+          try { if (g) g.disconnect(); } catch (_) {}
+        }, Math.round((Math.max(0.05, fadeSec) + 0.08) * 1000));
+        st.source = null;
+        st.gain = null;
+      }
     },
 
     _eaPreloadTestVfx() {
