@@ -135,9 +135,282 @@
       text-shadow: 0 2px 6px rgba(0,0,0,0.9);
       animation: dmgFloatUp 0.85s ease-out forwards;
     }
+
+    /* === v341: Pokémon Platinum / Black & White (DS) HD-2D Battle & Overworld Presentation === */
+    #battleOverlay {
+      background: transparent !important;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #battleOverlay.battle-3d-world {
+      background: transparent !important;
+      pointer-events: none;
+    }
+    /* Subtle perimeter framing vignette ONLY — center 0..60% is 100% transparent so the 3D world & Pokémon shine through */
+    #battleOverlay.battle-3d-world::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(
+        ellipse 82% 76% at 50% 48%,
+        rgba(6, 14, 24, 0) 0%,
+        rgba(6, 14, 24, 0) 60%,
+        rgba(6, 14, 24, 0.24) 85%,
+        rgba(4, 9, 16, 0.48) 100%
+      );
+    }
+    #battleOverlay.battle-3d-world #battleBgImg {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    #battleOverlay:not(.battle-3d-world) {
+      background:
+        radial-gradient(ellipse 90% 55% at 50% 42%, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.55) 55%, rgba(2, 6, 23, 0.96) 100%),
+        linear-gradient(180deg, #0c1829 0%, #10243d 44%, #111c2b 62%, #070d16 100%) !important;
+      pointer-events: auto;
+    }
+    #battleOverlay .ds-hud-plate,
+    #battleOverlay .ds-log-box,
+    #battleOverlay #batMovesGrid,
+    #battleOverlay #batMovesGrid button,
+    #battleOverlay .ds-action-btn,
+    #battleOverlay #btnBatTurnCounter,
+    #battleOverlay #batTurnHistoryWin {
+      pointer-events: auto;
+    }
+    /* Cinema letterbox strips on battle start */
+    .ds-letterbox-top, .ds-letterbox-bot {
+      position: absolute; left: 0; right: 0; height: 14%;
+      background: #020408; z-index: 55; pointer-events: none;
+      opacity: 0; transform: scaleY(0);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+    }
+    .ds-letterbox-top { top: 0; transform-origin: top; }
+    .ds-letterbox-bot { bottom: 0; transform-origin: bottom; }
+    #battleOverlay.ds-intro-active .ds-letterbox-top,
+    #battleOverlay.ds-intro-active .ds-letterbox-bot {
+      opacity: 1; transform: scaleY(1);
+    }
+    /* DS Angled Speedlines on Super Effective / Critical */
+    #dsSpeedlines {
+      position: absolute; inset: -18%; pointer-events: none; z-index: 38;
+      opacity: 0;
+      background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(255,255,255,0.38) 0deg 2.2deg,
+        transparent 2.2deg 11deg
+      );
+      -webkit-mask-image: radial-gradient(circle, transparent 24%, #000 68%);
+      mask-image: radial-gradient(circle, transparent 24%, #000 68%);
+    }
+    #dsSpeedlines.ds-speed-flash {
+      animation: dsSpeedFlash 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes dsSpeedFlash {
+      0% { opacity: 0.9; transform: scale(0.92) rotate(0deg); }
+      45% { opacity: 0.55; transform: scale(1.06) rotate(4deg); }
+      100% { opacity: 0; transform: scale(1.18) rotate(7deg); }
+    }
+    /* Chamfered DS HUD Plates */
+    .ds-hud-plate {
+      position: relative;
+      background: linear-gradient(180deg, #1d2c40 0%, #101a28 52%, #0a121d 100%) !important;
+      border: 2px solid #cbd5e1 !important;
+      box-shadow:
+        0 0 0 2px #091019,
+        inset 0 1px 0 rgba(255,255,255,0.35),
+        inset 0 -2px 0 rgba(0,0,0,0.55),
+        0 6px 14px rgba(0,0,0,0.55) !important;
+      border-radius: 6px !important;
+      transform: skewX(-6deg);
+    }
+    .ds-hud-plate > * { transform: skewX(6deg); }
+    .ds-hud-enemy { border-left: 5px solid #f59e0b !important; }
+    .ds-hud-player { border-right: 5px solid #38bdf8 !important; }
+    /* HP Bar with DS Lag Trail */
+    .ds-hp-track {
+      position: relative; height: 9px !important;
+      background: #0b111a !important;
+      border: 1.5px solid #475569;
+      border-radius: 999px !important;
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.85);
+    }
+    .ds-hp-lag {
+      position: absolute; inset: 0 auto 0 0; height: 100%;
+      background: linear-gradient(90deg, #fef08a 0%, #fde047 100%);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
+      border-radius: 999px;
+      z-index: 1;
+    }
+    .ds-hp-fill {
+      position: relative; z-index: 2; height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 52%, #15803d 100%);
+      transition: width 0.22s ease-out;
+    }
+    .ds-hp-fill.hp-mid { background: linear-gradient(180deg, #fef08a 0%, #f59e0b 52%, #b45309 100%) !important; }
+    .ds-hp-fill.hp-low {
+      background: linear-gradient(180deg, #fda4af 0%, #ef4444 52%, #991b1b 100%) !important;
+      animation: dsHpPulse 0.85s ease-in-out infinite;
+    }
+    @keyframes dsHpPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.32); }
+    }
+    /* Cyan DS EXP micro-bar */
+    .ds-exp-track {
+      width: 100%; height: 4px; background: #09131f;
+      border: 1px solid #334155; border-radius: 999px; overflow: hidden; margin-top: 2px;
+    }
+    .ds-exp-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #bae6fd 100%);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* DS Dialogue Box */
+    .ds-log-box {
+      background: linear-gradient(180deg, #162235 0%, #0d1624 100%) !important;
+      border: 2px solid #94a3b8 !important;
+      box-shadow: 0 0 0 2px #070d16, inset 0 1px 0 rgba(255,255,255,0.22), 0 6px 14px rgba(0,0,0,0.5) !important;
+      border-radius: 8px !important;
+    }
+    /* Gen 5 Tactile Type-Colored Move Plates */
+    #batMovesGrid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(168px, 1fr)) !important;
+      gap: 7px !important;
+      width: min(392px, max(343px, 46vw)) !important;
+      max-width: 100% !important;
+      align-items: stretch;
+    }
+    @media (max-width: 520px) {
+      #batMovesGrid {
+        grid-template-columns: repeat(2, minmax(138px, 1fr)) !important;
+        width: 100% !important;
+      }
+    }
+    .ds-move-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+      min-height: 54px;
+      border: 2px solid rgba(255,255,255,0.76);
+      border-radius: 9px;
+      padding: 7px 10px;
+      text-align: left;
+      cursor: pointer;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.75);
+      box-shadow:
+        0 3px 0 rgba(0,0,0,0.55),
+        inset 0 2px 0 rgba(255,255,255,0.36),
+        inset 0 -2px 0 rgba(0,0,0,0.28);
+      transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.08s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ds-move-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: visible;
+    }
+    .ds-move-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    .ds-move-type {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0.95;
+    }
+    .ds-move-pow {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 10.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      padding: 2.5px 6px;
+      border-radius: 5px;
+      background: rgba(8, 16, 26, 0.45);
+      border: 1px solid rgba(255,255,255,0.24);
+      color: #fef9c3;
+    }
+    .ds-move-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .ds-move-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.55), inset 0 2px 4px rgba(0,0,0,0.35);
+    }
+    /* DS Action Buttons */
+    .ds-action-btn {
+      border: 1.5px solid rgba(255,255,255,0.45);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.28);
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .ds-action-btn:active { transform: translateY(1.5px); }
+    /* Entrance Animations */
+    @keyframes dsSlideInLeft {
+      0% { opacity: 0; transform: translateX(-56px) skewX(-6deg); }
+      100% { opacity: 1; transform: translateX(0) skewX(-6deg); }
+    }
+    @keyframes dsSlideInRight {
+      0% { opacity: 0; transform: translateX(56px) skewX(-6deg); }
+      100% { opacity: 1; transform: translateX(0) skewX(-6deg); }
+    }
+    .ds-anim-in-left { animation: dsSlideInLeft 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .ds-anim-in-right { animation: dsSlideInRight 0.36s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+    /* Ground contact shadows under rigs */
+    #batEnemyRig::after, #batPlayerRig::after {
+      content: ""; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+      width: 72%; height: 12px; border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0) 74%);
+      pointer-events: none; z-index: -1;
+    }
+    /* DS Overworld Zone Plaque */
+    #dsZonePlaque {
+      position: fixed; top: 54px; left: 50%; transform: translate(-50%, -18px) skewX(-8deg);
+      z-index: 44; pointer-events: none; opacity: 0;
+      padding: 5px 18px;
+      background: linear-gradient(180deg, #1f334b 0%, #0f1b2b 100%);
+      border: 2px solid #f8fafc;
+      box-shadow: 0 0 0 2px #091019, 0 6px 18px rgba(0,0,0,0.6);
+      border-radius: 6px;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+    }
+    #dsZonePlaque.ds-plaque-show {
+      opacity: 1; transform: translate(-50%, 0) skewX(-8deg);
+    }
+    #dsZonePlaque span {
+      display: block; transform: skewX(8deg);
+      font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+      color: #fef08a; text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+      text-transform: uppercase;
+    }
+
   </style>
 </head>
 <body class="h-[100dvh] w-screen overflow-hidden bg-black antialiased select-none">
+  <div id="dsZonePlaque"><span id="dsZonePlaqueText">Pueblo Paleta</span></div>
   <!-- Stage 1: Initial Boot Loading Screen (hides black 3D canvas until ready) -->
   <div id="bootLoadingOverlay" class="fixed inset-0 z-[120] bg-slate-950 flex flex-col items-center justify-center p-6 transition-opacity duration-300">
     <div class="w-full max-w-sm bg-slate-900/95 border-2 border-amber-400/60 rounded-3xl p-6 shadow-2xl space-y-4 text-center">
@@ -155,7 +428,7 @@
 
   <!-- Stage 3: Simple Loading Bar Overlay for Inspectors 1, 2, 3 -->
   <!-- Overlay de carga especial para Editor de Mapa (lazy-load) -->
-  <div id="editorLoadingOverlay" class="hidden fixed inset-0 z-[120] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-6">
+  <div id="editorLoadingOverlay" class="hidden fixed inset-0 z-[120] bg-slate-950/95 flex flex-col items-center justify-center p-6">
     <div class="w-full max-w-sm rounded-2xl bg-slate-900/95 border border-emerald-400/40 p-5 shadow-2xl space-y-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-xl">🛠️</div>
@@ -175,7 +448,7 @@
       </div>
     </div>
   </div>
-  <div id="inspectorLoadingOverlay" class="hidden fixed inset-0 z-[115] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="inspectorLoadingOverlay" class="hidden fixed inset-0 z-[115] bg-slate-950/90 flex items-center justify-center p-4">
     <div class="w-full max-w-xs bg-slate-900 border-2 border-violet-400/70 rounded-2xl p-5 shadow-2xl space-y-3 text-center">
       <div id="inspLoadingTitle" class="text-sm font-extrabold text-white">Cargando Inspector...</div>
       <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
@@ -188,7 +461,7 @@
   <div class="fixed inset-0 w-screen h-[100dvh] overflow-hidden bg-black">
 
     <!-- Options Drawer / Modal (Opened from Top-Right Button) -->
-    <div id="optionsMenuModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start justify-end p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
+    <div id="optionsMenuModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-start justify-end p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
       <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
           <div>
@@ -244,6 +517,24 @@
             <button id="btnOpenVoiceAnnot" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden')" title="Micrófono activo con transcript y anotación encima" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 text-xs font-bold cursor-pointer">
               🎙️ Mic · Notas
             </button>
+            <button id="btnOpenLabArena2D" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden'); const b=document.getElementById('pg1V317LabToggle'); if(b) b.click();" title="Abrir panel de Lab Arena2D (v315 vs v316 PixelFX)" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 text-xs font-bold cursor-pointer">
+              🧪 Lab Arena2D
+            </button>
+            <button id="btnOpenFxV320" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden'); const b=document.getElementById('pg1V314FxToggle'); if(b) b.click();" title="Abrir panel de efectos FX v320" class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/50 text-xs font-bold cursor-pointer">
+              ✨ FX v320
+            </button>
+            <button id="btnToggleLightMaskV333" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden'); if(window.PG1_WORLD_25D && PG1_WORLD_25D._v333ToggleLightMask) PG1_WORLD_25D._v333ToggleLightMask();" title="Activar/desactivar iluminación circular ultraligera (estilo Silksong)" class="col-span-2 px-3 py-1.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/35 text-amber-200 border border-amber-400/50 text-[11px] font-bold cursor-pointer">
+              🔦 Luz Circular (Estilo Silksong)
+            </button>
+            <button id="btnTogglePerfHudV332" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden'); if(window.PG1_WORLD_25D && PG1_WORLD_25D._v332TogglePerfHud) PG1_WORLD_25D._v332TogglePerfHud();" title="Mostrar/ocultar monitor de FPS, Draw Calls, triángulos y pool" class="col-span-2 px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 text-[11px] font-bold cursor-pointer">
+              📊 Profiler (FPS / Draw Calls / Pooling)
+            </button>
+            <button id="btnTestGen1SfxV340" type="button" onclick="if(window.PG1_WORLD_25D && PG1_WORLD_25D._gen1Sfx){ const t=PG1_WORLD_25D._gen1Sfx.testNextType(); if(typeof showToast==='function') showToast('🔊 SFX Gen 1: '+t.toUpperCase()); }" title="Probar el sintetizador de ataques Gen 1 (15 tipos)" class="col-span-2 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/50 text-[11px] font-bold cursor-pointer">
+              🔊 Test SFX Gen 1 (15 Tipos)
+            </button>
+            <button id="btnExitLabArena2D" type="button" onclick="document.getElementById('optionsMenuModal').classList.add('hidden'); const p=document.getElementById('pg1V317LabPanel'); if(p) p.style.display='none'; if(window.PG1_WORLD_25D && PG1_WORLD_25D._arenaLab){ PG1_WORLD_25D._arenaLab.panelOpen=false; if(PG1_WORLD_25D.exitArenaLab) PG1_WORLD_25D.exitArenaLab(); }" title="Salir del Lab Arena2D y volver al mundo" class="col-span-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/70 text-[11px] font-semibold cursor-pointer">
+              ↩️ Salir de Lab Arena2D (Volver al Mundo)
+            </button>
             <button id="btnToggleMapEditor" type="button" onclick="window.PG1_OPEN_MAP_EDITOR_LAZY && PG1_OPEN_MAP_EDITOR_LAZY();" class="col-span-2 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/50 text-xs font-bold cursor-pointer">
               🛠️ Editor de Mapa (Cargar herramientas)
             </button>
@@ -293,7 +584,7 @@
 
           <!-- Top-Left HUD (Trainer + Zone) -->
           <div id="hudTopLeftPanel" class="absolute top-2.5 left-2.5 z-20 pointer-events-none space-y-1 max-w-[64vw] sm:max-w-md">
-            <div class="px-2.5 py-1 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] flex flex-wrap items-center gap-1.5">
+            <div class="px-2.5 py-1 rounded-xl bg-slate-950/75 border border-white/15 text-[10px] sm:text-[11px] flex flex-wrap items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded bg-gradient-to-br from-rose-500 via-amber-400 to-sky-400 text-slate-950 font-extrabold text-[9px]">G1</span>
               <span id="hdrTrainerBadge" class="font-bold text-sky-300">Entrenador: Rojo</span>
               <span class="text-slate-600">·</span>
@@ -303,7 +594,7 @@
               <span class="text-slate-600">·</span>
               <span class="text-pink-300 font-semibold">Esc: <strong id="hdrHeartScales">2</strong></span>
             </div>
-            <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/15 text-xs">
+            <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-white/15 text-xs">
               <div class="font-bold text-white flex items-center gap-2">
                 <span id="hudZoneName">Pueblo Paleta</span>
                 <span id="hudModeBadge" class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/25 text-emerald-300 border border-emerald-400/30">SPRING</span>
@@ -319,7 +610,7 @@
           <!-- Top-Right Compass + Opciones + Sol Artificial 360° -->
           <div id="hudTopRightPanel" class="absolute top-2.5 right-2.5 z-20 flex flex-col items-end gap-1.5 transition-opacity duration-300">
             <div class="flex items-center gap-1.5 flex-wrap justify-end">
-              <div class="pointer-events-none px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-amber-300">
+              <div class="pointer-events-none px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-white/15 text-[11px] font-mono text-amber-300">
                 HDG <span id="hudCompass">0° N</span> <span id="gpuModeBadge" class="ml-1 px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px]">WebGPU</span>
               </div>
               <button id="btnToggleOptionsMenu" type="button" onclick="const m=document.getElementById('optionsMenuModal'); if(m) m.classList.toggle('hidden');" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-600/80 text-[11px] font-bold cursor-pointer flex items-center gap-1.5 shadow-lg transition">
@@ -327,10 +618,10 @@
                 <span class="hidden sm:inline">Opciones</span>
                 <span id="hdrMicDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
               </button>
-              <button id="btnToggleHudControls" type="button" aria-expanded="false" aria-controls="hudTopRightControls" onclick="const p=document.getElementById('hudTopRightControls'); if(!p)return; const open=p.classList.toggle('hidden')===false; this.setAttribute('aria-expanded', String(open)); this.textContent = open ? '✕ Ocultar' : '⚙️ Ajustes 2.5D';" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 backdrop-blur-md border border-cyan-400/35 text-[10px] font-bold text-cyan-200 shadow-lg cursor-pointer transition-colors">⚙️ Ajustes 2.5D</button>
-              <button id="btnTogglePokeEditor" type="button" onclick="if(window.PG1_TOGGLE_POKE_EDITOR) PG1_TOGGLE_POKE_EDITOR();" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-amber-900/80 backdrop-blur-md border border-amber-400/40 text-[10px] font-bold text-amber-200 shadow-lg cursor-pointer transition-colors">🐾 Pokémon</button>
+              <button id="btnToggleHudControls" type="button" aria-expanded="false" aria-controls="hudTopRightControls" onclick="const p=document.getElementById('hudTopRightControls'); if(!p)return; const open=p.classList.toggle('hidden')===false; this.setAttribute('aria-expanded', String(open)); this.textContent = open ? '✕ Ocultar' : '⚙️ Ajustes 2.5D';" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 border border-cyan-400/35 text-[10px] font-bold text-cyan-200 shadow-lg cursor-pointer transition-colors">⚙️ Ajustes 2.5D</button>
+              <button id="btnTogglePokeEditor" type="button" onclick="if(window.PG1_TOGGLE_POKE_EDITOR) PG1_TOGGLE_POKE_EDITOR();" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-amber-900/80 border border-amber-400/40 text-[10px] font-bold text-amber-200 shadow-lg cursor-pointer transition-colors">🐾 Pokémon</button>
             </div>
-            <div id="hudTopRightControls" class="hidden pointer-events-auto w-[296px] sm:w-[330px] max-h-[68vh] overflow-y-auto flex flex-col gap-2 p-2.5 rounded-2xl bg-slate-950/90 backdrop-blur-md border border-cyan-400/35 text-[10px] text-slate-100 shadow-2xl" style="-webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;">
+            <div id="hudTopRightControls" class="hidden pointer-events-auto w-[296px] sm:w-[330px] max-h-[68vh] overflow-y-auto flex flex-col gap-2 p-2.5 rounded-2xl bg-slate-950/90 border border-cyan-400/35 text-[10px] text-slate-100 shadow-2xl" style="-webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-amber-300 font-bold">☀️ Sol 360°</span>
                 <div class="flex items-center gap-1.5">
@@ -414,7 +705,7 @@
                 </div>
               </div>
             </div>
-                        <div id="pokeEditorPanel" class="hidden pointer-events-auto w-[285px] sm:w-[325px] max-h-[70vh] overflow-y-auto flex flex-col [&>*]:shrink-0 gap-1.5 p-2 rounded-xl bg-slate-950/90 backdrop-blur-md border border-amber-400/45 text-[10px] text-slate-100 shadow-2xl">
+                        <div id="pokeEditorPanel" class="hidden pointer-events-auto w-[285px] sm:w-[325px] max-h-[70vh] overflow-y-auto flex flex-col [&>*]:shrink-0 gap-1.5 p-2 rounded-xl bg-slate-950/90 border border-amber-400/45 text-[10px] text-slate-100 shadow-2xl">
               <div class="flex items-center justify-between gap-1 border-b border-white/10 pb-1">
                 <span class="font-bold text-amber-300">🐾 Selector de Pokémon</span>
                 <div class="flex items-center gap-1"><button id="btnPokeDirArrows" type="button" onclick="if(window.PG1_WORLD_25D && PG1_WORLD_25D.toggleDirArrows){const on=PG1_WORLD_25D.toggleDirArrows(); this.classList.toggle('bg-sky-600',on); this.classList.toggle('text-white',on);}" class="px-1.5 py-0.5 rounded bg-slate-800 border border-sky-400/40 text-sky-200 font-bold text-[9px] cursor-pointer" title="Mostrar flecha y dirección 8D sobre cada Pokémon">🧭 Dir</button><span id="pokeEditorStatusBadge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-mono text-[9px]">0 puestos</span></div>
@@ -446,7 +737,7 @@
               </div>
               <div class="text-[9px] text-slate-400 leading-tight">Toca el suelo para colocar el Pokémon seleccionado o usa los controles para cambiar su tamaño.</div>
             </div>
-            <div id="mapEditorPanel" class="hidden pointer-events-auto w-[275px] sm:w-[310px] max-h-[68vh] overflow-y-auto flex flex-col gap-1.5 p-2 rounded-xl bg-slate-950/90 backdrop-blur-md border border-emerald-400/45 text-[10px] text-slate-100 shadow-2xl">
+            <div id="mapEditorPanel" class="hidden pointer-events-auto w-[275px] sm:w-[310px] max-h-[68vh] overflow-y-auto flex flex-col gap-1.5 p-2 rounded-xl bg-slate-950/90 border border-emerald-400/45 text-[10px] text-slate-100 shadow-2xl">
               <div class="flex items-center justify-between gap-1 border-b border-white/10 pb-1">
                 <span class="font-bold text-emerald-300">🛠️ Editor de Mapa</span>
                 <span id="mapEditorStatusBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-mono text-[9px]">exterior · 0</span>
@@ -476,7 +767,7 @@
           </div>
 
 <button id="btnRestoreEditorHud" type="button" onclick="if(window.PG1_WORLD_25D){PG1_WORLD_25D.setMapEditorCleanView(false);}" class="hidden absolute top-2.5 right-2.5 z-40 px-2.5 py-1.5 rounded-xl bg-slate-950/85 text-emerald-200 border border-emerald-400/50 text-[10px] font-bold shadow-lg cursor-pointer">🛠️ Mostrar HUD</button>
-          <div id="mapEditorJsonModal" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+          <div id="mapEditorJsonModal" class="hidden absolute inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3">
             <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-emerald-400/40 p-3 flex flex-col gap-2 shadow-2xl">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-emerald-300">📋 Coordenadas del Mapa (JSON)</span>
@@ -491,21 +782,25 @@
             </div>
           </div>
                     <!-- Turn-Based Battle Overlay (Animated by Divided Parts!) -->
-          <div id="battleOverlay" class="hidden absolute inset-0 z-30 bg-slate-950/95 backdrop-blur-sm flex flex-col justify-between p-3 sm:p-4 overflow-hidden">
+          <div id="battleOverlay" class="hidden absolute inset-0 z-30 flex flex-col justify-between p-3 sm:p-4 overflow-hidden">
             <img id="battleBgImg" alt="" class="hidden pointer-events-none absolute inset-0 w-full h-full object-cover opacity-80 z-0 pixelated" />
             <div id="battleWeatherTint" class="pointer-events-none absolute inset-0 z-0 transition-colors duration-500"></div>
             <canvas id="battleWeatherCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-10"></canvas>
             <canvas id="battleFxArenaCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-40"></canvas>
+            <div class="ds-letterbox-top"></div>
+            <div class="ds-letterbox-bot"></div>
+            <div id="dsSpeedlines"></div>
             <!-- Enemy Side + Left-Docked Battle Log (leaves center arena unobstructed) -->
             <div class="relative z-20 flex items-start justify-between gap-3">
               <div class="flex flex-col gap-1 items-start max-w-[180px]">
-                <div id="batEnemyHudCard" class="bg-slate-900/90 border border-slate-700 rounded-lg p-1.5 w-44 space-y-0.5 transition-colors">
+                <div id="batEnemyHudCard" class="ds-hud-plate ds-hud-enemy p-2 w-48 space-y-1 transition-colors">
                   <div class="flex items-center justify-between gap-1">
                     <span id="batEnemyName" class="text-[11px] font-bold text-white truncate">Pidgey Lv.5</span>
                     <span id="batEnemyTag" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 shrink-0">Normal</span>
                   </div>
-                  <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="batEnemyHpBar" class="h-full bg-gradient-to-r from-rose-600 to-emerald-400 transition-all" style="width:100%"></div>
+                  <div class="w-full ds-hp-track">
+                    <div id="batEnemyHpLag" class="ds-hp-lag" style="width:100%"></div>
+                    <div id="batEnemyHpBar" class="ds-hp-fill" style="width:100%"></div>
                   </div>
                   <div class="flex justify-between text-[9px] text-slate-300 font-mono">
                     <span id="batEnemyHpText">60 / 60 HP</span>
@@ -514,7 +809,7 @@
                 </div>
 
                 <!-- Battle Log + Type Effectiveness docked compactly on the left -->
-                <div class="bg-slate-900/85 border border-slate-700/90 rounded-lg px-2 py-1 text-left space-y-0.5 w-44 shadow-lg">
+                <div class="ds-log-box px-2.5 py-1.5 text-left space-y-1 w-48">
                   <div id="batLog" class="text-[10px] text-amber-100 font-medium leading-tight">¡Apareció un Pokémon salvaje!</div>
                   <div class="flex flex-wrap items-center justify-start gap-1">
                     <button id="btnBatTurnCounter" type="button" class="text-[9px] px-2 py-0.5 rounded-full font-bold border bg-slate-800 hover:bg-slate-700 text-amber-200 border-amber-400/40 cursor-pointer transition">📜 Turno 1</button>
@@ -547,34 +842,36 @@
                 </div>
 
                 <div class="flex flex-wrap gap-1.5 ml-auto">
-                  <button id="batDefend" type="button" class="px-2.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-bold cursor-pointer">Defender</button>
-                  <button id="batBerry" type="button" class="px-2.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-[11px] font-bold cursor-pointer">Baya (<span id="batRazzCnt">6</span>)</button>
-                  <button id="batBall" type="button" class="px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold cursor-pointer">Ball (<span id="batBallCnt">14</span>)</button>
-                  <button id="batSwitch" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-[11px] font-bold cursor-pointer">Cambiar</button>
-                  <button id="batRun" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-700 text-[11px] font-bold cursor-pointer">Huir</button>
+                  <button id="batDefend" type="button" class="ds-action-btn px-2.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-bold cursor-pointer">Defender</button>
+                  <button id="batBerry" type="button" class="ds-action-btn px-2.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-[11px] font-bold cursor-pointer">Baya (<span id="batRazzCnt">6</span>)</button>
+                  <button id="batBall" type="button" class="ds-action-btn px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold cursor-pointer">Ball (<span id="batBallCnt">14</span>)</button>
+                  <button id="batSwitch" type="button" class="ds-action-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-[11px] font-bold cursor-pointer">Cambiar</button>
+                  <button id="batRun" type="button" class="ds-action-btn px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-700 text-[11px] font-bold cursor-pointer">Huir</button>
                 </div>
               </div>
 
               <div class="flex flex-wrap items-end justify-between gap-2">
-                <div id="batMovesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1 max-w-[380px]"></div>
-                <div id="batPlayerHudCard" class="bg-slate-900/95 border border-slate-700 rounded-xl p-1.5 w-48 space-y-0.5 transition-colors shrink-0">
+                <div id="batMovesGrid" class="grid grid-cols-2 gap-1.5"></div>
+                <div id="batPlayerHudCard" class="ds-hud-plate ds-hud-player p-2 w-52 space-y-1 transition-colors shrink-0">
                   <div class="flex justify-between text-[11px] font-bold text-white">
                     <span id="batPlayerName">Bulbasaur Lv.5</span>
                     <span id="batPlayerGear" class="text-[10px] text-amber-300">Sin ítem</span>
                   </div>
-                  <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="batPlayerHpBar" class="h-full bg-emerald-400 transition-all" style="width:100%"></div>
+                  <div class="w-full ds-hp-track">
+                    <div id="batPlayerHpLag" class="ds-hp-lag" style="width:100%"></div>
+                    <div id="batPlayerHpBar" class="ds-hp-fill" style="width:100%"></div>
                   </div>
                   <div class="flex justify-between text-[10px] text-slate-300 font-mono">
                     <span id="batPlayerHpText">85 / 85 HP</span>
                     <span id="batPlayerExpText" class="text-sky-300">EXP: 0/50</span>
                   </div>
+                  <div class="ds-exp-track"><div id="batPlayerExpBar" class="ds-exp-fill" style="width:0%"></div></div>
                 </div>
               </div>
             </div>
 
             <!-- Ventana flotante: Historial de Turnos (Mundo 3D) -->
-            <div id="batTurnHistoryWin" class="hidden absolute inset-x-3 sm:inset-x-8 top-12 bottom-16 z-50 bg-slate-950/95 border-2 border-amber-400/60 rounded-2xl shadow-2xl flex flex-col overflow-hidden backdrop-blur-md">
+            <div id="batTurnHistoryWin" class="hidden absolute inset-x-3 sm:inset-x-8 top-12 bottom-16 z-50 bg-slate-950/95 border-2 border-amber-400/60 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
               <div class="flex items-center justify-between px-3 py-2 border-b border-slate-800 bg-slate-900/90">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-bold text-amber-300">📜 Historial de Turnos</span>
@@ -587,7 +884,7 @@
           </div>
 
           <!-- Post-Battle Summary Screen -->
-          <div id="resultOverlay" class="hidden absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+          <div id="resultOverlay" class="hidden absolute inset-0 z-40 bg-slate-950/90 flex items-center justify-center p-4">
             <div class="w-full max-w-md bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-4 space-y-3 shadow-2xl">
               <div class="flex items-center justify-between">
                 <h3 id="resTitle" class="text-sm font-bold text-white">¡Victoria!</h3>
@@ -602,7 +899,7 @@
           </div>
 
           <!-- Move-Learner Overlay -->
-          <div id="learnMoveOverlay" class="hidden absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+          <div id="learnMoveOverlay" class="hidden absolute inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
             <div class="w-full max-w-md bg-slate-900 border-2 border-sky-400 rounded-3xl p-4 space-y-3 shadow-2xl">
               <h3 id="learnMoveTitle" class="text-sm font-bold text-white">¡Quiere aprender un nuevo movimiento!</h3>
               <p class="text-xs text-slate-300">Elige un movimiento existente para reemplazar, o conserva los actuales:</p>
@@ -614,7 +911,7 @@
           </div>
 
           <!-- NippleJS 360° Analog Touch Joystick -->
-          <div id="nippleJoyZone" class="absolute bottom-3 left-3 z-20 w-24 h-24 rounded-full bg-slate-950/40 border border-sky-400/25 backdrop-blur-sm touch-none"></div>
+          <div id="nippleJoyZone" class="absolute bottom-3 left-3 z-20 w-24 h-24 rounded-full bg-slate-950/40 border border-sky-400/25 touch-none"></div>
           <!-- On-Screen Movement Pad -->
           <div id="streetMovePad" class="absolute bottom-3 left-28 z-20 flex items-center gap-1.5">
             <button id="moveLeft" type="button" class="w-9 h-9 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-white/20 text-white font-bold text-sm cursor-pointer">◀</button>
@@ -654,7 +951,7 @@
   </div>
 
   <!-- Mochila Pixel Modal (Equipo Activo + Ítems, Movs, Leyendas, Dex 151, PokéAPI) -->
-  <div id="bagModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
+  <div id="bagModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-2.5 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
     <div class="w-full max-w-4xl bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-3.5 sm:p-5 shadow-2xl space-y-3.5 max-h-[92dvh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <div class="flex items-center gap-2">
@@ -697,7 +994,7 @@
   </div>
 
   <!-- Santuario Overworld Pueblo Paleta Modal (Máx. 12 + Intercambio Equipo <-> Overworld) -->
-  <div id="sanctuaryModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+  <div id="sanctuaryModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-4xl bg-slate-900 border-2 border-emerald-400/60 rounded-3xl p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <div>
@@ -724,7 +1021,7 @@
   </div>
 
   <!-- Inspector / Testeo de Piezas de Gen 1 Modal -->
-  <div id="inspectorModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+  <div id="inspectorModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-6xl bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-2.5 sm:p-3.5 shadow-2xl space-y-2 max-h-[94vh] overflow-y-auto" style="-webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;">
       <!-- Cabecera compacta horizontal: Inspector 1/2/3 + Selector + Cerrar arriba a la derecha -->
       <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-800 pb-2">
@@ -998,7 +1295,7 @@
   </div>
 
   <!-- Start Screen -->
-  <div id="startScreenModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="startScreenModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-slate-900 border-2 border-sky-400/70 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="text-center space-y-1">
         <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-sky-500/20 text-sky-300 border border-sky-400/30">Pokémon Gen 1 · Testeo por Piezas</span>
@@ -1035,7 +1332,7 @@
   </div>
 
   <!-- 10 Random First-Stage Gen 1 Starter Modal (3 Rerolls Max) -->
-  <div id="starterModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+  <div id="starterModal" class="hidden fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-3 sm:p-6">
     <div class="w-full max-w-4xl bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
@@ -1055,7 +1352,7 @@
 
   
   <!-- Inspector 2: Simulador de Batalla y Frame-by-Frame -->
-  <div id="modalInspector2" class="hidden fixed inset-0 z-[66] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+  <div id="modalInspector2" class="hidden fixed inset-0 z-[66] bg-slate-950/95 flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-5xl bg-slate-900 border-2 border-rose-500/70 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[92vh] overflow-y-auto" style="-webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
@@ -1095,7 +1392,7 @@
       <div id="insp2ArenaBox" class="relative rounded-2xl border border-slate-700 bg-gradient-to-b from-sky-950/80 via-slate-900 to-emerald-950/70 p-4 min-h-[250px] flex flex-col justify-between overflow-hidden">
         <canvas id="insp2ArenaCanvas" class="pixelated absolute inset-0 w-full h-full z-30 cursor-move" style="touch-action:none;"></canvas>
         <!-- Ventana flotante: Historial de Turnos (Simulación) -->
-        <div id="simTurnHistoryWin" class="hidden absolute inset-2 z-40 bg-slate-950/95 border-2 border-amber-400/60 rounded-2xl shadow-2xl flex flex-col overflow-hidden backdrop-blur-md">
+        <div id="simTurnHistoryWin" class="hidden absolute inset-2 z-40 bg-slate-950/95 border-2 border-amber-400/60 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
           <div class="flex items-center justify-between px-3 py-1.5 border-b border-slate-800 bg-slate-900/90">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-amber-300">📜 Historial de Turnos (Simulación)</span>
@@ -1380,7 +1677,7 @@
 
   
   <!-- Inspector 3: Efectos Disponibles (Emerald, GBC, FF6) -->
-  <div id="modalInspector3" class="hidden fixed inset-0 z-[67] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+  <div id="modalInspector3" class="hidden fixed inset-0 z-[67] bg-slate-950/95 flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-5xl bg-slate-900 border-2 border-violet-500/70 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[92vh] overflow-y-auto" style="-webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
@@ -1567,7 +1864,7 @@
   </div>
 
   <!-- Ventana Independiente: Visor 360° Overworld Gen 1 -->
-  <div id="modal360View" class="hidden fixed inset-0 z-[65] bg-slate-950/94 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+  <div id="modal360View" class="hidden fixed inset-0 z-[65] bg-slate-950/94 flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-2xl bg-slate-900 border-2 border-cyan-400/70 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto" style="-webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;">
       <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
@@ -1637,7 +1934,7 @@
   </div>
 
   <!-- Modal para Recortar Pieza Individual (recortar lo que sobresale) -->
-  <div id="partTrimModal" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="partTrimModal" class="hidden fixed inset-0 z-[70] bg-slate-950/90 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-slate-900 border-2 border-amber-400/70 rounded-2xl p-4 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
         <div>
@@ -1657,7 +1954,7 @@
   </div>
 
   <!-- Evolution Simulation Modal -->
-  <div id="modalEvoSim" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+  <div id="modalEvoSim" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
     <div class="w-full max-w-4xl bg-slate-900 border border-slate-700 rounded-3xl p-4 sm:p-5 space-y-3 shadow-2xl my-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
@@ -1738,7 +2035,7 @@
   </div>
 
   <!-- Save Code Modal -->
-  <div id="saveCodeModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="saveCodeModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl p-4 sm:p-5 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-sm font-bold text-amber-300">📋 Código de Partida (Guardar / Restaurar)</h2>
@@ -1756,7 +2053,7 @@
   </div>
 
   <!-- Pantalla de Carga Animada con Guía del Mundo 3D e Inspectores -->
-  <div id="bootSplashModal" class="hidden fixed inset-0 z-[100] bg-slate-950/98 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6">
+  <div id="bootSplashModal" class="hidden fixed inset-0 z-[100] bg-slate-950/98 flex items-center justify-center p-3 sm:p-6">
     <div class="w-full max-w-2xl bg-slate-900/95 border-2 border-cyan-400/50 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -3154,7 +3451,12 @@
         const byType = Object.values(_animSfx).filter(e => e.type && e.type.toLowerCase() === String(move.type).toLowerCase() && e.sfx && e.sfx.length > 0);
         if (byType.length > 0) entry = byType[Math.floor(Math.random() * byType.length)];
       }
-      if (!entry || !entry.sfx || !entry.sfx.length) return false;
+      if (!entry || !entry.sfx || !entry.sfx.length) {
+        if (window.PG1_WORLD_25D && typeof window.PG1_WORLD_25D.playGen1MoveSfx === "function") {
+          return window.PG1_WORLD_25D.playGen1MoveSfx(move.name, move.type);
+        }
+        return false;
+      }
       entry.sfx.forEach(cue => {
         const delayMs = Math.max(0, (cue.f || 0) * 25);
         setTimeout(() => {
@@ -3214,6 +3516,20 @@
     function nextGateTarget() { return (state.defeatedLegendaries.length + 1) * 50; }
     function currentCycleLegendary() { return LEGENDARIES[Math.min(LEGENDARIES.length - 1, state.defeatedLegendaries.length)]; }
 
+    window._pg1ShowDsZonePlaque = function(label) {
+      const el = document.getElementById("dsZonePlaque");
+      const tx = document.getElementById("dsZonePlaqueText");
+      if (!el || !tx || !label) return;
+      if (el._lastLabel === label && (Date.now() - (el._lastAt || 0)) < 1800) return;
+      el._lastLabel = label; el._lastAt = Date.now();
+      tx.textContent = label;
+      el.classList.remove("ds-plaque-show");
+      void el.offsetWidth;
+      el.classList.add("ds-plaque-show");
+      clearTimeout(el._hideT);
+      el._hideT = setTimeout(() => el.classList.remove("ds-plaque-show"), 2400);
+    };
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg; el.classList.remove("hidden");
@@ -3228,27 +3544,39 @@
       const nameInput = document.getElementById("trainerNameInput");
       if (state.characterId !== "lucas" && state.characterId !== "dawn") state.characterId = "lucas";
       if (nameInput) nameInput.value = state.trainerName || (state.characterId === "dawn" ? "Dawn" : "Lucas");
-      modal.classList.remove("hidden");
-      const renderChars = () => {
-        grid.innerHTML = "";
-        CHARACTERS.forEach(ch => {
-          const sel = ch.id === state.characterId;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `p-3 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer transition ${sel ? "bg-sky-500/20 border-sky-400 ring-2 ring-sky-400/40" : "bg-slate-950 border-slate-800 hover:border-slate-600"}`;
-          btn.innerHTML = `<div class="w-11 h-11 rounded-full bg-gradient-to-br ${ch.color} flex items-center justify-center text-white font-extrabold text-base shadow">${ch.name[0]}</div><div class="text-sm font-bold text-white">${ch.name}</div><div class="text-[10px] text-slate-400">${ch.role}</div>`;
-          btn.addEventListener("click", () => {
-            const curName = nameInput ? nameInput.value.trim() : "";
-            state.characterId = ch.id;
-            if (nameInput && (!curName || curName === "Rojo" || curName === "Lucas" || curName === "Dawn")) {
-              nameInput.value = ch.name;
-            }
-            renderChars();
-          });
-          grid.appendChild(btn);
+      modal.classList.remove("hidden", "pg1-modal-exit");
+      const applyCharStyles = () => {
+        Array.from(grid.children).forEach(b => {
+          const sel = b.dataset.charId === state.characterId;
+          b.className = `pg1-char-card p-3 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer transition ${sel ? "bg-sky-500/20 border-sky-400 ring-2 ring-sky-400/40" : "bg-slate-950 border-slate-800 hover:border-slate-600"}`;
         });
       };
-      renderChars();
+      grid.innerHTML = "";
+      CHARACTERS.forEach(ch => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.charId = ch.id;
+        btn.innerHTML = `<div class="w-11 h-11 rounded-full bg-gradient-to-br ${ch.color} flex items-center justify-center text-white font-extrabold text-base shadow">${ch.name[0]}</div><div class="text-sm font-bold text-white">${ch.name}</div><div class="text-[10px] text-slate-400">${ch.role}</div>`;
+        btn.addEventListener("click", () => {
+          const curName = nameInput ? nameInput.value.trim() : "";
+          state.characterId = ch.id;
+          if (nameInput && (!curName || curName === "Rojo" || curName === "Lucas" || curName === "Dawn")) {
+            nameInput.value = ch.name;
+          }
+          applyCharStyles();
+          btn.classList.remove("pg1-char-pressed");
+          void btn.offsetWidth;
+          btn.classList.add("pg1-char-pressed");
+          setTimeout(() => btn.classList.remove("pg1-char-pressed"), 260);
+        });
+        grid.appendChild(btn);
+      });
+      applyCharStyles();
+      grid.classList.remove("pg1-char-entering");
+      void grid.offsetWidth;
+      grid.classList.add("pg1-char-entering");
+      clearTimeout(openStartScreen._enterT);
+      openStartScreen._enterT = setTimeout(() => grid.classList.remove("pg1-char-entering"), 640);
     }
 
     function generate10FirstStageStarters() {
@@ -3276,6 +3604,101 @@
       rerollBtn.disabled = state.rerollsLeft <= 0;
       rerollBtn.className = `px-3.5 py-2 rounded-xl border text-xs font-bold ${state.rerollsLeft > 0 ? "bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700 cursor-pointer" : "bg-slate-900 text-slate-600 border-slate-800 cursor-not-allowed"}`;
 
+
+    // --- v285: Transición fluida de nubes pixel-art (separación rápida hacia los laterales + fade con zoom de cámara al personaje) ---
+    window.PG1_PLAY_CLOUD_CURTAIN = function (onCovered) {
+      if (typeof document === "undefined") { if (typeof onCovered === "function") onCovered(); return; }
+      const existing = document.getElementById("pg1CloudCurtain");
+      if (existing) existing.remove();
+
+      // Fluffy rounded pixel-art cloud SVG (no stretched horizontal bars)
+      const makeCloudSvg = (topCol, midCol, botCol, outCol) => {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 18" shape-rendering="crispEdges">
+          <rect x="8" y="2" width="6" height="2" fill="${outCol}"/>
+          <rect x="14" y="4" width="5" height="2" fill="${outCol}"/>
+          <rect x="4" y="5" width="4" height="2" fill="${outCol}"/>
+          <rect x="19" y="6" width="5" height="2" fill="${outCol}"/>
+          <rect x="2" y="8" width="2" height="5" fill="${outCol}"/>
+          <rect x="24" y="8" width="2" height="5" fill="${outCol}"/>
+          <rect x="4" y="13" width="20" height="2" fill="${outCol}"/>
+          <rect x="8" y="4" width="6" height="3" fill="${topCol}"/>
+          <rect x="4" y="7" width="20" height="3" fill="${topCol}"/>
+          <rect x="4" y="10" width="20" height="2" fill="${midCol}"/>
+          <rect x="4" y="12" width="20" height="1" fill="${botCol}"/>
+          <rect x="9" y="5" width="4" height="2" fill="#ffffff"/>
+          <rect x="5" y="7" width="4" height="2" fill="#ffffff"/>
+          <rect x="15" y="6" width="3" height="2" fill="#ffffff"/>
+        </svg>`;
+        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      };
+
+      const cloudUris = [
+        makeCloudSvg("#f8fafc", "#e2e8f0", "#cbd5e1", "#64748b"),
+        makeCloudSvg("#f1f5f9", "#dbeafe", "#bfdbfe", "#607fa8"),
+        makeCloudSvg("#ffffff", "#eef2ff", "#cbd5e1", "#6b7c93")
+      ];
+
+      const overlay = document.createElement("div");
+      overlay.id = "pg1CloudCurtain";
+      overlay.style.cssText = "position:fixed;inset:0;z-index:9999;pointer-events:auto;overflow:hidden;background:rgba(226,238,250,0.92);opacity:1;transition:background 420ms ease-out, opacity 320ms ease-out;";
+
+      // 16 balanced fluffy clouds packed near center, parting smoothly left/right with gentle drift
+      const layout = [
+        // [leftPct, topPct, widthVw, side, driftYPct, delayMs, durMs, uriIdx, z]
+        [-4,  -6, 36, -1, -18, 0,   820, 1, 1],
+        [44,  -8, 38,  1, -20, 15,  860, 1, 1],
+        [-6,  24, 38, -1,  -4, 20,  780, 1, 1],
+        [46,  22, 40,  1,   4, 25,  820, 1, 1],
+        [-4,  54, 38, -1,  18, 10,  860, 1, 1],
+        [46,  52, 40,  1,  20, 20,  890, 1, 1],
+        [8,   -2, 34, -1, -22, 0,   760, 0, 2],
+        [38,   0, 36,  1, -18, 10,  790, 2, 2],
+        [6,   28, 36, -1,  -6, 15,  740, 2, 2],
+        [38,  26, 36,  1,   2, 25,  770, 0, 2],
+        [8,   58, 36, -1,  20, 10,  800, 0, 2],
+        [38,  56, 36,  1,  18, 20,  830, 2, 2],
+        [20,   8, 32, -1, -16, 0,   700, 2, 3],
+        [30,  12, 32,  1, -14, 10,  730, 0, 3],
+        [18,  32, 34, -1,   0, 0,   680, 0, 3],
+        [30,  34, 34,  1,   6, 10,  710, 2, 3]
+      ];
+
+      const els = layout.map(([lx, ty, wvw, side, dy, delay, dur, uIdx, z]) => {
+        const img = document.createElement("img");
+        img.src = cloudUris[uIdx];
+        img.alt = "";
+        img.decoding = "sync";
+        img.style.cssText = `position:absolute;left:${lx}vw;top:${ty}vh;width:${wvw}vw;max-width:none;height:auto;z-index:${z};image-rendering:pixelated;pointer-events:none;will-change:transform,opacity;transform:translate3d(0,0,0) scale(1.0);opacity:1;transition:transform ${dur}ms cubic-bezier(0.25,0.9,0.3,1) ${delay}ms, opacity ${Math.round(dur*0.7)}ms ease-out ${delay + Math.round(dur*0.22)}ms;`;
+        overlay.appendChild(img);
+        return { img, side, dy };
+      });
+
+      document.body.appendChild(overlay);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          try { if (typeof onCovered === "function") onCovered(); } catch (err) { console.error(err); }
+          // Trigger smooth camera zoom-in toward the player & starter Pokémon
+          if (window.PG1_WORLD_25D) {
+            window.PG1_WORLD_25D._starterIntroZoom = 1.0;
+          }
+          // Start parting clouds almost immediately (no long 1-second freeze!)
+          setTimeout(() => {
+            overlay.style.background = "rgba(226,238,250,0)";
+            overlay.style.pointerEvents = "none";
+            for (let i = 0; i < els.length; i++) {
+              const { img, side, dy } = els[i];
+              const tx = side * (66 + (i % 3) * 14);
+              img.style.transform = `translate3d(${tx}vw, ${dy}vh, 0) scale(1.14)`;
+              img.style.opacity = "0";
+            }
+            setTimeout(() => { overlay.style.opacity = "0"; }, 560);
+            setTimeout(() => { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 980);
+          }, 140);
+        });
+      });
+    };
+
       grid.innerHTML = "";
       generate10FirstStageStarters().forEach(p => {
         const card = document.createElement("button");
@@ -3293,9 +3716,17 @@
           state.totalCaptured = 1;
           state.capturedCounts[p.id] = 1;
           saveState();
-          modal.classList.add("hidden");
-          renderAllUI();
-          showToast(`¡Elegiste a ${p.name} (Nv.5, 2 movimientos)!`);
+          const launchWorld = () => {
+            modal.classList.add("hidden");
+            clearTimeout(window.__PG1_DEFER_BUILD_T__);
+            if (window.__PG1_ENSURE_WORLD_BUILT__) window.__PG1_ENSURE_WORLD_BUILT__(); else renderAllUI();
+            showToast(`¡Elegiste a ${p.name} (Nv.5, 2 movimientos)!`);
+          };
+          if (typeof window.PG1_PLAY_CLOUD_CURTAIN === "function") {
+            window.PG1_PLAY_CLOUD_CURTAIN(launchWorld);
+          } else {
+            launchWorld();
+          }
         });
         grid.appendChild(card);
       });
@@ -4605,7 +5036,7 @@
       const enemyLv = isBoss ? 25 : Math.max(4, member.level + Math.floor(Math.random() * 3) - 1);
       const enemyMaxHp = isBoss ? 200 : 55 + enemyLv * 4;
 
-      activeBattle = { enemy: poke, enemyLv, isBoss, enemyHp: enemyMaxHp, enemyMaxHp, playerHp: pStats.maxHp, playerMaxHp: pStats.maxHp, guarding: false, catchBonus: 0, busy: false, lastEnemyId: null, lastAllyId: null, weather: null, turn: 1, turnHistory: [] };
+      activeBattle = { enemy: poke, enemyLv, isBoss, enemyHp: enemyMaxHp, enemyMaxHp, playerHp: pStats.maxHp, playerMaxHp: pStats.maxHp, guarding: false, catchBonus: 0, busy: false, lastEnemyId: null, lastAllyId: null, weather: null, turn: 1, turnHistory: [], playerStatus: null, enemyStatus: null, playerSleepTurns: 0, enemySleepTurns: 0, playerConfTurns: 0, enemyConfTurns: 0, playerToxCount: 0, enemyToxCount: 0, playerStages: { atk: 0, def: 0, spAtk: 0, spDef: 0, spd: 0, acc: 0, eva: 0 }, enemyStages: { atk: 0, def: 0, spAtk: 0, spDef: 0, spd: 0, acc: 0, eva: 0 }, enemyLeechSeed: false, playerReflect: 0, playerLightScreen: 0, playerMist: 0, enemyFlinched: false, playerRecharge: false };
       const histWin = document.getElementById("batTurnHistoryWin");
       if (histWin) histWin.classList.add("hidden");
       appendBattleTurnHistory(`¡Apareció ${isBoss ? "el Legendario " : ""}${poke.name} Lv.${enemyLv}!`, "system");
@@ -4665,16 +5096,33 @@
     function renderBattleUI(logMsg = null, effBadge = null) {
       const ov = document.getElementById("battleOverlay");
       if (!activeBattle) { ov.classList.add("hidden"); if (typeof PG1_WORLD_25D !== "undefined") PG1_WORLD_25D.exitBattle(worldGroup); return; }
+      const _wasHidden = ov.classList.contains("hidden");
       ov.classList.remove("hidden");
+      const _is3dBat = (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled && PG1_WORLD_25D.battleState && PG1_WORLD_25D.battleState.active);
+      ov.classList.toggle("battle-3d-world", !!_is3dBat);
+      if (_is3dBat) { ov.style.background = "transparent"; } else { ov.style.background = ""; }
+      if (_wasHidden) {
+        ov.classList.add("ds-intro-active");
+        const _eh = document.getElementById("batEnemyHudCard");
+        const _ph = document.getElementById("batPlayerHudCard");
+        if (_eh) { _eh.classList.remove("ds-anim-in-left"); void _eh.offsetWidth; _eh.classList.add("ds-anim-in-left"); }
+        if (_ph) { _ph.classList.remove("ds-anim-in-right"); void _ph.offsetWidth; _ph.classList.add("ds-anim-in-right"); }
+        clearTimeout(ov._dsIntroT);
+        ov._dsIntroT = setTimeout(() => ov.classList.remove("ds-intro-active"), 520);
+      }
 
       const { enemy, enemyLv, isBoss, enemyHp, enemyMaxHp, playerHp, playerMaxHp, catchBonus } = activeBattle;
       const member = getActivePartyMember();
       const allyPoke = GEN1_DEX.find(p => p.id === member.id);
 
       const enemyPct = Math.max(0, Math.min(100, (enemyHp / Math.max(1, enemyMaxHp)) * 100));
-      document.getElementById("batEnemyName").textContent = `${isBoss ? "BOSS " : ""}${enemy.name} Lv.${enemyLv}`;
+      document.getElementById("batEnemyName").textContent = `${isBoss ? "BOSS " : ""}${enemy.name} Lv.${enemyLv}${activeBattle.enemyStatus ? " [" + activeBattle.enemyStatus + "]" : ""}${activeBattle.enemyConfTurns > 0 ? " [CONF]" : ""}`;
       document.getElementById("batEnemyTag").textContent = enemy.types.join(" / ");
-      gsapAnimateHpBar(document.getElementById("batEnemyHpBar"), enemyPct);
+      const _eBar = document.getElementById("batEnemyHpBar");
+      const _eLag = document.getElementById("batEnemyHpLag");
+      if (_eBar) { _eBar.classList.toggle("hp-low", enemyPct <= 22); _eBar.classList.toggle("hp-mid", enemyPct > 22 && enemyPct <= 50); }
+      gsapAnimateHpBar(_eBar, enemyPct);
+      if (_eLag) _eLag.style.width = `${enemyPct}%`;
       document.getElementById("batEnemyHpText").textContent = `${Math.max(0, Math.round(enemyHp))} / ${enemyMaxHp} HP`;
 
       const hpFactor = Math.round(((enemyMaxHp - enemyHp) / enemyMaxHp) * 35);
@@ -4689,9 +5137,15 @@
       }
 
       const playerPct = Math.max(0, Math.min(100, (playerHp / Math.max(1, playerMaxHp)) * 100));
-      document.getElementById("batPlayerName").textContent = `${allyPoke.name} Lv.${member.level}`;
+      document.getElementById("batPlayerName").textContent = `${allyPoke.name} Lv.${member.level}${activeBattle.playerStatus ? " [" + activeBattle.playerStatus + "]" : ""}${activeBattle.playerConfTurns > 0 ? " [CONF]" : ""}`;
       document.getElementById("batPlayerGear").textContent = member.item ? `${member.item.name} +${member.item.upgrades}` : "Sin ítem";
-      gsapAnimateHpBar(document.getElementById("batPlayerHpBar"), playerPct);
+      const _pBar = document.getElementById("batPlayerHpBar");
+      const _pLag = document.getElementById("batPlayerHpLag");
+      if (_pBar) { _pBar.classList.toggle("hp-low", playerPct <= 22); _pBar.classList.toggle("hp-mid", playerPct > 22 && playerPct <= 50); }
+      gsapAnimateHpBar(_pBar, playerPct);
+      if (_pLag) _pLag.style.width = `${playerPct}%`;
+      const _expBar = document.getElementById("batPlayerExpBar");
+      if (_expBar) { const _xp = Math.max(0, Math.min(100, (member.exp / Math.max(1, member.nextExp || 50)) * 100)); _expBar.style.width = `${_xp}%`; }
       document.getElementById("batPlayerHpText").textContent = `${Math.max(0, Math.round(playerHp))} / ${playerMaxHp} HP`;
       document.getElementById("batPlayerExpText").textContent = `EXP: ${member.exp}/${member.nextExp}`;
 
@@ -4728,11 +5182,45 @@
 
       const mGrid = document.getElementById("batMovesGrid");
       mGrid.innerHTML = "";
+      const _DS_TYPE_BG = {
+        normal:   "linear-gradient(180deg, #9ca3af 0%, #6b7280 100%)",
+        fire:     "linear-gradient(180deg, #fb923c 0%, #c2410c 100%)",
+        fuego:    "linear-gradient(180deg, #fb923c 0%, #c2410c 100%)",
+        water:    "linear-gradient(180deg, #38bdf8 0%, #0369a1 100%)",
+        agua:     "linear-gradient(180deg, #38bdf8 0%, #0369a1 100%)",
+        grass:    "linear-gradient(180deg, #4ade80 0%, #15803d 100%)",
+        planta:   "linear-gradient(180deg, #4ade80 0%, #15803d 100%)",
+        electric: "linear-gradient(180deg, #facc15 0%, #a16207 100%)",
+        "eléctrico": "linear-gradient(180deg, #facc15 0%, #a16207 100%)",
+        ice:      "linear-gradient(180deg, #67e8f9 0%, #0e7490 100%)",
+        hielo:    "linear-gradient(180deg, #67e8f9 0%, #0e7490 100%)",
+        fighting: "linear-gradient(180deg, #f87171 0%, #991b1b 100%)",
+        lucha:    "linear-gradient(180deg, #f87171 0%, #991b1b 100%)",
+        poison:   "linear-gradient(180deg, #c084fc 0%, #6b21a8 100%)",
+        veneno:   "linear-gradient(180deg, #c084fc 0%, #6b21a8 100%)",
+        ground:   "linear-gradient(180deg, #d97706 0%, #92400e 100%)",
+        tierra:   "linear-gradient(180deg, #d97706 0%, #92400e 100%)",
+        flying:   "linear-gradient(180deg, #818cf8 0%, #4338ca 100%)",
+        volador:  "linear-gradient(180deg, #818cf8 0%, #4338ca 100%)",
+        psychic:  "linear-gradient(180deg, #f472b6 0%, #be185d 100%)",
+        "psíquico": "linear-gradient(180deg, #f472b6 0%, #be185d 100%)",
+        bug:      "linear-gradient(180deg, #a3e635 0%, #4d7c0f 100%)",
+        bicho:    "linear-gradient(180deg, #a3e635 0%, #4d7c0f 100%)",
+        rock:     "linear-gradient(180deg, #b8a374 0%, #6b5b36 100%)",
+        roca:     "linear-gradient(180deg, #b8a374 0%, #6b5b36 100%)",
+        ghost:    "linear-gradient(180deg, #8b5cf6 0%, #4c1d95 100%)",
+        fantasma: "linear-gradient(180deg, #8b5cf6 0%, #4c1d95 100%)",
+        dragon:   "linear-gradient(180deg, #6366f1 0%, #312e81 100%)",
+        "dragón": "linear-gradient(180deg, #6366f1 0%, #312e81 100%)"
+      };
       member.moves.forEach(m => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 border border-slate-600 text-left cursor-pointer transition";
-        btn.innerHTML = `<div class="text-xs font-bold text-white">${m.name}</div><div class="text-[10px] text-amber-300">${m.type} · POD ${m.power}</div>`;
+        const _tKey = String(m.type || "normal").toLowerCase().trim();
+        btn.className = "ds-move-btn";
+        btn.style.background = _DS_TYPE_BG[_tKey] || _DS_TYPE_BG.normal;
+        const _isStatMv = (typeof isGen1StatusMove === "function") ? isGen1StatusMove(m) : (!m.power || m.power <= 0);
+        btn.innerHTML = `<div class="ds-move-name">${m.name}</div><div class="ds-move-meta"><span class="ds-move-type">${m.type}</span><span class="ds-move-pow">${_isStatMv ? "ESTADO" : "POD " + m.power}</span></div>`;
         btn.addEventListener("click", () => executeMove(m));
         mGrid.appendChild(btn);
       });
@@ -4910,6 +5398,10 @@
       void ov.offsetWidth;
       const cls = mult >= 2 ? "anim-shake-heavy" : mult < 1 ? "anim-shake-light" : "anim-shake-med";
       ov.classList.add(cls);
+      if (mult >= 2) {
+        const _sl = document.getElementById("dsSpeedlines");
+        if (_sl) { _sl.classList.remove("ds-speed-flash"); void _sl.offsetWidth; _sl.classList.add("ds-speed-flash"); }
+      }
     }
 
     function showFloatingDamage(targetElId, dmg, mult) {
@@ -5793,7 +6285,7 @@
       },
       getServiceWorkerTemplate() {
         return [
-          'const CACHE = "pg1-studio-v265";',
+          'const CACHE = "pg1-studio-v344";',
           'self.addEventListener("install", (e) => { self.skipWaiting(); });',
           'self.addEventListener("activate", (e) => { e.waitUntil(self.clients.claim()); });',
           'self.addEventListener("fetch", (e) => {',
@@ -6438,11 +6930,350 @@
       requestAnimationFrame(step);
     }
 
+
+    // === v344: Motor Completo de Movimientos de Estado y Efectos Gen 1 (Bosque Asuris) ===
+    const _GEN1_NORM_MOVE = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[_-]+/g, " ").trim();
+    const _GEN1_STAT_LABEL = { atk: "Ataque", def: "Defensa", spAtk: "At. Esp.", spDef: "Def. Esp.", spd: "Velocidad", acc: "Precisión", eva: "Evasión" };
+    const _GEN1_STATUS_LABEL = { SLP: "DORMIDO", PAR: "PARALIZADO", BRN: "QUEMADO", PSN: "ENVENENADO", TOX: "GRAV. ENVENENADO" };
+
+    const GEN1_STATUS_RULES = {
+      // Buffs (self)
+      "swords dance": { target: "self", stages: { atk: 2 }, color: "#fb923c" },
+      "danza espada": { target: "self", stages: { atk: 2 }, color: "#fb923c" },
+      "sharpen": { target: "self", stages: { atk: 1 }, color: "#f97316" },
+      "afilar": { target: "self", stages: { atk: 1 }, color: "#f97316" },
+      "meditate": { target: "self", stages: { atk: 1 }, color: "#f472b6" },
+      "meditacion": { target: "self", stages: { atk: 1 }, color: "#f472b6" },
+      "growth": { target: "self", stages: { atk: 1, spAtk: 1 }, color: "#4ade80" },
+      "crecimiento": { target: "self", stages: { atk: 1, spAtk: 1 }, color: "#4ade80" },
+      "acid armor": { target: "self", stages: { def: 2 }, color: "#c084fc" },
+      "armadura acida": { target: "self", stages: { def: 2 }, color: "#c084fc" },
+      "barrier": { target: "self", stages: { def: 2 }, color: "#e879f9" },
+      "barrera": { target: "self", stages: { def: 2 }, color: "#e879f9" },
+      "defense curl": { target: "self", stages: { def: 1 }, color: "#cbd5e1" },
+      "rizo defensa": { target: "self", stages: { def: 1 }, color: "#cbd5e1" },
+      "harden": { target: "self", stages: { def: 1 }, color: "#cbd5e1" },
+      "fortaleza": { target: "self", stages: { def: 1 }, color: "#cbd5e1" },
+      "withdraw": { target: "self", stages: { def: 1 }, color: "#38bdf8" },
+      "refugio": { target: "self", stages: { def: 1 }, color: "#38bdf8" },
+      "agility": { target: "self", stages: { spd: 2 }, color: "#38bdf8" },
+      "agilidad": { target: "self", stages: { spd: 2 }, color: "#38bdf8" },
+      "amnesia": { target: "self", stages: { spDef: 2 }, color: "#f472b6" },
+      "double team": { target: "self", stages: { eva: 1 }, color: "#e2e8f0" },
+      "doble equipo": { target: "self", stages: { eva: 1 }, color: "#e2e8f0" },
+      "minimize": { target: "self", stages: { eva: 2 }, color: "#cbd5e1" },
+      "reduccion": { target: "self", stages: { eva: 2 }, color: "#cbd5e1" },
+      "focus energy": { target: "self", msg: "¡Se concentró! +Crítico", color: "#facc15" },
+      "foco energia": { target: "self", msg: "¡Se concentró! +Crítico", color: "#facc15" },
+      // Healing (self)
+      "recover": { target: "self", healPct: 0.5, color: "#4ade80" },
+      "recuperacion": { target: "self", healPct: 0.5, color: "#4ade80" },
+      "soft-boiled": { target: "self", healPct: 0.5, color: "#4ade80" },
+      "soft boiled": { target: "self", healPct: 0.5, color: "#4ade80" },
+      "amortiguador": { target: "self", healPct: 0.5, color: "#4ade80" },
+      "rest": { target: "self", healPct: 1.0, selfStatus: "SLP", sleepTurns: 2, cureSelf: true, color: "#38bdf8" },
+      "descanso": { target: "self", healPct: 1.0, selfStatus: "SLP", sleepTurns: 2, cureSelf: true, color: "#38bdf8" },
+      // Debuffs (enemy)
+      "growl": { target: "enemy", stages: { atk: -1 }, acc: 100, color: "#f87171" },
+      "grunido": { target: "enemy", stages: { atk: -1 }, acc: 100, color: "#f87171" },
+      "tail whip": { target: "enemy", stages: { def: -1 }, acc: 100, color: "#fbbf24" },
+      "latigo": { target: "enemy", stages: { def: -1 }, acc: 100, color: "#fbbf24" },
+      "leer": { target: "enemy", stages: { def: -1 }, acc: 100, color: "#fbbf24" },
+      "malicioso": { target: "enemy", stages: { def: -1 }, acc: 100, color: "#fbbf24" },
+      "screech": { target: "enemy", stages: { def: -2 }, acc: 85, color: "#f59e0b" },
+      "chirrido": { target: "enemy", stages: { def: -2 }, acc: 85, color: "#f59e0b" },
+      "string shot": { target: "enemy", stages: { spd: -2 }, acc: 95, color: "#a3e635" },
+      "disparo demora": { target: "enemy", stages: { spd: -2 }, acc: 95, color: "#a3e635" },
+      "sand attack": { target: "enemy", stages: { acc: -1 }, acc: 100, color: "#d97706" },
+      "ataque arena": { target: "enemy", stages: { acc: -1 }, acc: 100, color: "#d97706" },
+      "smokescreen": { target: "enemy", stages: { acc: -1 }, acc: 100, color: "#94a3b8" },
+      "pantalla humo": { target: "enemy", stages: { acc: -1 }, acc: 100, color: "#94a3b8" },
+      "flash": { target: "enemy", stages: { acc: -1 }, acc: 100, color: "#fef08a" },
+      "destello": { target: "enemy", stages: { acc: -1 }, acc: 100, color: "#fef08a" },
+      "kinesis": { target: "enemy", stages: { acc: -1 }, acc: 80, color: "#f472b6" },
+      "kinetico": { target: "enemy", stages: { acc: -1 }, acc: 80, color: "#f472b6" },
+      // Major status conditions (enemy)
+      "hypnosis": { target: "enemy", status: "SLP", acc: 60, color: "#818cf8" },
+      "hipnosis": { target: "enemy", status: "SLP", acc: 60, color: "#818cf8" },
+      "sleep powder": { target: "enemy", status: "SLP", acc: 75, color: "#4ade80" },
+      "somnifero": { target: "enemy", status: "SLP", acc: 75, color: "#4ade80" },
+      "spore": { target: "enemy", status: "SLP", acc: 100, color: "#a3e635" },
+      "espora": { target: "enemy", status: "SLP", acc: 100, color: "#a3e635" },
+      "sing": { target: "enemy", status: "SLP", acc: 55, color: "#f9a8d4" },
+      "canto": { target: "enemy", status: "SLP", acc: 55, color: "#f9a8d4" },
+      "lovely kiss": { target: "enemy", status: "SLP", acc: 75, color: "#f472b6" },
+      "beso amoroso": { target: "enemy", status: "SLP", acc: 75, color: "#f472b6" },
+      "thunder wave": { target: "enemy", status: "PAR", acc: 90, color: "#facc15" },
+      "onda trueno": { target: "enemy", status: "PAR", acc: 90, color: "#facc15" },
+      "stun spore": { target: "enemy", status: "PAR", acc: 75, color: "#fde047" },
+      "paralizador": { target: "enemy", status: "PAR", acc: 75, color: "#fde047" },
+      "glare": { target: "enemy", status: "PAR", acc: 100, color: "#facc15" },
+      "deslumbrar": { target: "enemy", status: "PAR", acc: 100, color: "#facc15" },
+      "poison gas": { target: "enemy", status: "PSN", acc: 90, color: "#c084fc" },
+      "gas venenoso": { target: "enemy", status: "PSN", acc: 90, color: "#c084fc" },
+      "poison powder": { target: "enemy", status: "PSN", acc: 75, color: "#a855f7" },
+      "polvo veneno": { target: "enemy", status: "PSN", acc: 75, color: "#a855f7" },
+      "toxic": { target: "enemy", status: "TOX", acc: 90, color: "#9333ea" },
+      "toxico": { target: "enemy", status: "TOX", acc: 90, color: "#9333ea" },
+      // Confusion & Leech Seed
+      "confuse ray": { target: "enemy", confuse: true, acc: 100, color: "#a78bfa" },
+      "rayo confuso": { target: "enemy", confuse: true, acc: 100, color: "#a78bfa" },
+      "supersonic": { target: "enemy", confuse: true, acc: 55, color: "#cbd5e1" },
+      "supersonico": { target: "enemy", confuse: true, acc: 55, color: "#cbd5e1" },
+      "leech seed": { target: "enemy", leechSeed: true, acc: 90, color: "#4ade80" },
+      "drenadoras": { target: "enemy", leechSeed: true, acc: 90, color: "#4ade80" },
+      // Field screens & resets
+      "reflect": { target: "field", screen: "reflect", color: "#38bdf8" },
+      "reflejo": { target: "field", screen: "reflect", color: "#38bdf8" },
+      "light screen": { target: "field", screen: "lightScreen", color: "#fef08a" },
+      "pantalla de luz": { target: "field", screen: "lightScreen", color: "#fef08a" },
+      "mist": { target: "field", screen: "mist", color: "#bae6fd" },
+      "neblina": { target: "field", screen: "mist", color: "#bae6fd" },
+      "haze": { target: "field", resetStages: true, color: "#e2e8f0" },
+      "niebla": { target: "field", resetStages: true, color: "#e2e8f0" },
+      // Utility / comedic / escape
+      "disable": { target: "enemy", msg: "¡Movimiento enemigo anulado!", acc: 100, color: "#f472b6" },
+      "anulacion": { target: "enemy", msg: "¡Movimiento enemigo anulado!", acc: 100, color: "#f472b6" },
+      "splash": { target: "self", msg: "¡Pero no pasó nada!", color: "#38bdf8" },
+      "salpicadura": { target: "self", msg: "¡Pero no pasó nada!", color: "#38bdf8" },
+      "substitute": { target: "self", msg: "¡Creó un señuelo táctico!", color: "#cbd5e1" },
+      "sustituto": { target: "self", msg: "¡Creó un señuelo táctico!", color: "#cbd5e1" },
+      "conversion": { target: "self", msg: "¡Adaptó su tipo elemental!", color: "#38bdf8" },
+      "transform": { target: "self", msg: "¡Copió la postura del rival!", color: "#e879f9" },
+      "transformacion": { target: "self", msg: "¡Copió la postura del rival!", color: "#e879f9" },
+      "teleport": { target: "self", escape: true, color: "#a78bfa" },
+      "teletransporte": { target: "self", escape: true, color: "#a78bfa" },
+      "roar": { target: "enemy", escape: true, color: "#fbbf24" },
+      "rugido": { target: "enemy", escape: true, color: "#fbbf24" },
+      "whirlwind": { target: "enemy", escape: true, color: "#cbd5e1" },
+      "remolino": { target: "enemy", escape: true, color: "#cbd5e1" }
+    };
+
+    const GEN1_FIXED_DMG_RULES = {
+      "sonic boom": () => 20, "bomba sonica": () => 20,
+      "dragon rage": () => 40, "furia dragon": () => 40,
+      "night shade": (lvl) => Math.max(1, lvl), "tinieblas": (lvl) => Math.max(1, lvl),
+      "seismic toss": (lvl) => Math.max(1, lvl), "movimiento sismico": (lvl) => Math.max(1, lvl),
+      "psywave": (lvl) => Math.max(1, Math.round(lvl * (0.5 + Math.random()))), "psicoonda": (lvl) => Math.max(1, Math.round(lvl * (0.5 + Math.random()))),
+      "super fang": (_lvl, eHp) => Math.max(1, Math.floor(eHp / 2)), "supercolmillo": (_lvl, eHp) => Math.max(1, Math.floor(eHp / 2))
+    };
+
+    const GEN1_SECONDARY_EFFECTS = {
+      "headbutt": { flinch: 0.30 }, "golpe cabeza": { flinch: 0.30 },
+      "bite": { flinch: 0.30 }, "mordisco": { flinch: 0.30 },
+      "body slam": { status: "PAR", chance: 0.30 }, "golpe cuerpo": { status: "PAR", chance: 0.30 },
+      "flamethrower": { status: "BRN", chance: 0.10 }, "lanzallamas": { status: "BRN", chance: 0.10 },
+      "ember": { status: "BRN", chance: 0.10 }, "ascuas": { status: "BRN", chance: 0.10 },
+      "fire blast": { status: "BRN", chance: 0.10 }, "llamarada": { status: "BRN", chance: 0.10 },
+      "thunderbolt": { status: "PAR", chance: 0.10 }, "rayo": { status: "PAR", chance: 0.10 },
+      "thunder shock": { status: "PAR", chance: 0.10 }, "impactrueno": { status: "PAR", chance: 0.10 },
+      "thunder": { status: "PAR", chance: 0.30 }, "trueno": { status: "PAR", chance: 0.30 },
+      "ice beam": { status: "FRZ", chance: 0.10 }, "rayo hielo": { status: "FRZ", chance: 0.10 },
+      "blizzard": { status: "FRZ", chance: 0.10 }, "ventisca": { status: "FRZ", chance: 0.10 },
+      "psychic": { stages: { spDef: -1 }, chance: 0.10 }, "psiquico": { stages: { spDef: -1 }, chance: 0.10 },
+      "confusion": { confuse: true, chance: 0.10 }, "psybeam": { confuse: true, chance: 0.10 }, "psicorrayo": { confuse: true, chance: 0.10 },
+      "poison sting": { status: "PSN", chance: 0.30 }, "picotazo veneno": { status: "PSN", chance: 0.30 },
+      "sludge": { status: "PSN", chance: 0.30 }, "residuos": { status: "PSN", chance: 0.30 },
+      "sludge bomb": { status: "PSN", chance: 0.30 }, "bomba lodo": { status: "PSN", chance: 0.30 }
+    };
+
+    function getGen1StageMult(stage) {
+      const s = Math.max(-6, Math.min(6, stage || 0));
+      return s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
+    }
+
+    function isGen1StatusMove(move) {
+      if (!move) return false;
+      const nm = _GEN1_NORM_MOVE(move.name);
+      if (GEN1_FIXED_DMG_RULES[nm]) return false;
+      if (GEN1_STATUS_RULES[nm]) return true;
+      if (String(move.category || "").toLowerCase() === "status") return true;
+      return !move.power || move.power <= 0;
+    }
+
+    function showFloatingStatus(targetElId, text, color = "#fef08a") {
+      const ov = document.getElementById("battleOverlay");
+      const target = document.getElementById(targetElId);
+      if (!ov || !target) return;
+      const ovR = ov.getBoundingClientRect();
+      const anchors25 = (typeof PG1_WORLD_25D !== "undefined" && PG1_WORLD_25D.enabled && PG1_WORLD_25D.battleState && PG1_WORLD_25D.battleState.active)
+        ? PG1_WORLD_25D.getBattleScreenAnchors(ovR.width, ovR.height)
+        : null;
+      const tR = target.getBoundingClientRect();
+      const pt = anchors25 ? (targetElId === "batEnemyRig" ? anchors25.enemy : anchors25.ally) : null;
+      const badge = document.createElement("div");
+      badge.className = "dmg-float text-sm font-extrabold";
+      badge.style.color = color;
+      badge.style.textShadow = "0 2px 6px rgba(0,0,0,0.9)";
+      badge.style.left = `${pt ? pt.x : ((tR.left - ovR.left) + tR.width * 0.5)}px`;
+      badge.style.top = `${pt ? (pt.y - 46) : ((tR.top - ovR.top) + 6)}px`;
+      badge.textContent = text;
+      ov.appendChild(badge);
+      setTimeout(() => badge.remove(), 1100);
+    }
+
+    function _applyGen1Secondary(moveName, enemyName) {
+      if (!activeBattle || activeBattle.enemyHp <= 0) return "";
+      const sec = GEN1_SECONDARY_EFFECTS[_GEN1_NORM_MOVE(moveName)];
+      if (!sec) return "";
+      if (sec.flinch && Math.random() < sec.flinch) {
+        activeBattle.enemyFlinched = true;
+        return ` · ¡${enemyName} retrocedió!`;
+      }
+      if (sec.status && !activeBattle.enemyStatus && Math.random() < (sec.chance || 0.1)) {
+        activeBattle.enemyStatus = sec.status;
+        if (sec.status === "SLP") activeBattle.enemySleepTurns = 2 + Math.floor(Math.random() * 2);
+        showFloatingStatus("batEnemyRig", `¡${_GEN1_STATUS_LABEL[sec.status] || sec.status}!`, "#facc15");
+        return ` · ¡${enemyName} quedó ${_GEN1_STATUS_LABEL[sec.status] || sec.status}!`;
+      }
+      if (sec.confuse && !activeBattle.enemyConfTurns && Math.random() < (sec.chance || 0.1)) {
+        activeBattle.enemyConfTurns = 2 + Math.floor(Math.random() * 3);
+        showFloatingStatus("batEnemyRig", "¡CONFUSO!", "#c084fc");
+        return ` · ¡${enemyName} se confundió!`;
+      }
+      if (sec.stages && Math.random() < (sec.chance || 0.1)) {
+        const parts = [];
+        Object.entries(sec.stages).forEach(([st, delta]) => {
+          activeBattle.enemyStages[st] = Math.max(-6, Math.min(6, (activeBattle.enemyStages[st] || 0) + delta));
+          parts.push(`${delta > 0 ? "+" : ""}${delta} ${_GEN1_STAT_LABEL[st] || st}`);
+        });
+        showFloatingStatus("batEnemyRig", parts.join(", "), "#38bdf8");
+        return ` · ${parts.join(", ")}`;
+      }
+      return "";
+    }
+
     function executeMove(move) {
       if (!activeBattle || activeBattle.busy) return;
       activeBattle.busy = true; activeBattle.guarding = false;
       const member = getActivePartyMember();
+      const allyPoke = GEN1_DEX.find(p => p.id === member.id);
+      const allyName = allyPoke ? allyPoke.name : "Tu Pokémon";
       const stats = getMemberStats(member);
+      const _normNm = _GEN1_NORM_MOVE(move.name);
+
+      // Check player sleep / paralysis / confusion before executing move
+      if (activeBattle.playerStatus === "SLP") {
+        activeBattle.playerSleepTurns = Math.max(0, (activeBattle.playerSleepTurns || 0) - 1);
+        if (activeBattle.playerSleepTurns > 0) {
+          showFloatingStatus("batPlayerRig", "ZZZ... DORMIDO", "#818cf8");
+          appendBattleTurnHistory(`${allyName} sigue dormido.`, "player");
+          renderBattleUI(`¡${allyName} está dormido!`);
+          setTimeout(enemyTurn, 980);
+          return;
+        }
+        activeBattle.playerStatus = null;
+        showFloatingStatus("batPlayerRig", "¡DESPERTÓ!", "#4ade80");
+      }
+      if (activeBattle.playerStatus === "PAR" && Math.random() < 0.25) {
+        showFloatingStatus("batPlayerRig", "¡PARALIZADO!", "#facc15");
+        appendBattleTurnHistory(`${allyName} está paralizado y no se movió.`, "player");
+        renderBattleUI(`¡${allyName} está paralizado!`);
+        setTimeout(enemyTurn, 980);
+        return;
+      }
+      if (activeBattle.playerConfTurns > 0) {
+        activeBattle.playerConfTurns--;
+        if (activeBattle.playerConfTurns > 0 && Math.random() < 0.33) {
+          const selfDmg = Math.max(1, Math.round(activeBattle.playerMaxHp * 0.08));
+          activeBattle.playerHp = Math.max(1, activeBattle.playerHp - selfDmg);
+          showFloatingStatus("batPlayerRig", `¡CONFUSO! -${selfDmg}`, "#f472b6");
+          appendBattleTurnHistory(`${allyName} se hirió a sí mismo en su confusión (-${selfDmg} HP).`, "player");
+          renderBattleUI(`¡${allyName} está confuso y se hirió!`);
+          setTimeout(enemyTurn, 1050);
+          return;
+        }
+      }
+
+      // === v344: RAMA DEDICADA DE MOVIMIENTOS DE ESTADO (CERO "0 daño", CERO golpe enemigo) ===
+      if (isGen1StatusMove(move)) {
+        const rule = GEN1_STATUS_RULES[_normNm] || { target: "self", msg: `¡Efecto de ${move.name} activado!`, color: "#38bdf8" };
+        const targetRigId = rule.target === "enemy" ? "batEnemyRig" : "batPlayerRig";
+        const targetEl = document.getElementById(targetRigId);
+        const ovEl = document.getElementById("battleOverlay");
+        if (typeof PG1_WORLD_25D !== "undefined" && typeof PG1_WORLD_25D.playGen1MoveSfx === "function") {
+          PG1_WORLD_25D.playGen1MoveSfx(move.name, "status");
+        }
+        gsapStatusGlow(targetEl, rule.color || "#38bdf8", ovEl);
+
+        let logMsg = `${allyName} usó ${move.name}.`;
+        let floatMsg = "ESTADO";
+        let badgeTxt = "ESTADO";
+
+        if (rule.acc && Math.random() * 100 > rule.acc) {
+          floatMsg = "¡FALLÓ!"; badgeTxt = "FALLO";
+          logMsg = `¡${move.name} de ${allyName} falló!`;
+        } else if (rule.escape && !activeBattle.isBoss) {
+          showFloatingStatus(targetRigId, "¡ESCAPADA!", rule.color || "#cbd5e1");
+          appendBattleTurnHistory(`${allyName} usó ${move.name} y terminó el encuentro.`, "player");
+          renderBattleUI(`¡${allyName} usó ${move.name}!`);
+          setTimeout(() => { activeBattle = null; renderBattleUI(); }, 950);
+          return;
+        } else if (rule.healPct) {
+          const heal = Math.max(1, Math.round(activeBattle.playerMaxHp * rule.healPct));
+          activeBattle.playerHp = Math.min(activeBattle.playerMaxHp, activeBattle.playerHp + heal);
+          if (rule.cureSelf) activeBattle.playerStatus = null;
+          if (rule.selfStatus === "SLP") { activeBattle.playerStatus = "SLP"; activeBattle.playerSleepTurns = rule.sleepTurns || 2; }
+          floatMsg = `+${heal} HP${rule.selfStatus === "SLP" ? " · SLP" : ""}`;
+          badgeTxt = "CURACIÓN";
+          logMsg = `¡${allyName} usó ${move.name} y recuperó ${heal} HP${rule.selfStatus === "SLP" ? " (se durmió 2 turnos)" : ""}!`;
+        } else if (rule.stages) {
+          const bag = rule.target === "enemy" ? activeBattle.enemyStages : activeBattle.playerStages;
+          const parts = [];
+          Object.entries(rule.stages).forEach(([st, delta]) => {
+            if (rule.target === "enemy" && activeBattle.playerMist > 0) return;
+            bag[st] = Math.max(-6, Math.min(6, (bag[st] || 0) + delta));
+            parts.push(`${delta > 0 ? "+" : ""}${delta} ${_GEN1_STAT_LABEL[st] || st}`);
+          });
+          floatMsg = parts.join(" · ") || "SIN CAMBIO";
+          badgeTxt = rule.target === "enemy" ? "DEBUFF" : "BUFF";
+          logMsg = `¡${allyName} usó ${move.name}! ${floatMsg} ${rule.target === "enemy" ? "en " + activeBattle.enemy.name : ""}`.trim();
+        } else if (rule.status) {
+          if (activeBattle.enemyStatus) {
+            floatMsg = "YA TIENE ESTADO"; badgeTxt = "ESTADO";
+            logMsg = `¡${activeBattle.enemy.name} ya está ${_GEN1_STATUS_LABEL[activeBattle.enemyStatus] || activeBattle.enemyStatus}!`;
+          } else {
+            activeBattle.enemyStatus = rule.status;
+            if (rule.status === "SLP") activeBattle.enemySleepTurns = 2 + Math.floor(Math.random() * 2);
+            if (rule.status === "TOX") activeBattle.enemyToxCount = 1;
+            floatMsg = `¡${_GEN1_STATUS_LABEL[rule.status] || rule.status}!`;
+            badgeTxt = rule.status;
+            logMsg = `¡${activeBattle.enemy.name} quedó ${_GEN1_STATUS_LABEL[rule.status] || rule.status}!`;
+          }
+        } else if (rule.confuse) {
+          activeBattle.enemyConfTurns = 2 + Math.floor(Math.random() * 3);
+          floatMsg = "¡CONFUSO!"; badgeTxt = "CONFUSIÓN";
+          logMsg = `¡${activeBattle.enemy.name} está confuso!`;
+        } else if (rule.leechSeed) {
+          activeBattle.enemyLeechSeed = true;
+          floatMsg = "¡DRENADORAS!"; badgeTxt = "SEMILLA";
+          logMsg = `¡${activeBattle.enemy.name} fue sembrado con Drenadoras!`;
+        } else if (rule.screen === "reflect") {
+          activeBattle.playerReflect = 5; floatMsg = "REFLEJO 5T"; badgeTxt = "DEFENSA";
+          logMsg = `¡Reflejo protege a ${allyName} por 5 turnos!`;
+        } else if (rule.screen === "lightScreen") {
+          activeBattle.playerLightScreen = 5; floatMsg = "P. LUZ 5T"; badgeTxt = "ESP.";
+          logMsg = `¡Pantalla de Luz protege a ${allyName} por 5 turnos!`;
+        } else if (rule.screen === "mist") {
+          activeBattle.playerMist = 5; floatMsg = "NEBLINA 5T"; badgeTxt = "PROTECCIÓN";
+          logMsg = `¡Neblina protege las estadísticas de ${allyName}!`;
+        } else if (rule.resetStages) {
+          activeBattle.playerStages = { atk: 0, def: 0, spAtk: 0, spDef: 0, spd: 0, acc: 0, eva: 0 };
+          activeBattle.enemyStages = { atk: 0, def: 0, spAtk: 0, spDef: 0, spd: 0, acc: 0, eva: 0 };
+          floatMsg = "STATS RESET"; badgeTxt = "NIEBLA";
+          logMsg = `¡Todos los cambios de estadísticas fueron reiniciados!`;
+        } else {
+          floatMsg = rule.msg || "ESTADO"; badgeTxt = "ESTADO";
+          logMsg = `${allyName} usó ${move.name}: ${rule.msg || "efecto aplicado."}`;
+        }
+
+        showFloatingStatus(targetRigId, floatMsg, rule.color || "#38bdf8");
+        appendBattleTurnHistory(logMsg, "player");
+        renderBattleUI(logMsg, { text: badgeTxt, cls: "bg-sky-500/20 text-sky-200 border border-sky-400/50" });
+        setTimeout(() => { if (activeBattle && !activeBattle._fainting && activeBattle.enemyHp > 0) enemyTurn(); }, 1050);
+        return;
+      }
+
       const eff = getTypeEffectiveness(move.type, activeBattle.enemy.types);
       let weatherMult = 1;
       if (activeBattle.weather) {
@@ -6451,7 +7282,12 @@
         else if (wt === "rain") { if (move.type === "Water") weatherMult = 1.3; else if (move.type === "Fire") weatherMult = 0.7; }
         else if (wt === "storm") { if (move.type === "Electric") weatherMult = 1.25; }
       }
-      const dmg = Math.round(move.power * (stats.atk / 18) * eff.mult * weatherMult);
+      const _atkStageMult = getGen1StageMult((activeBattle.playerStages && activeBattle.playerStages.atk) || 0);
+      const _defStageMult = getGen1StageMult((activeBattle.enemyStages && activeBattle.enemyStages.def) || 0);
+      const _fixedFn = GEN1_FIXED_DMG_RULES[_normNm];
+      const dmg = _fixedFn
+        ? (eff.mult === 0 ? 0 : _fixedFn(member.level || 5, activeBattle.enemyHp))
+        : Math.max(eff.mult === 0 ? 0 : 1, Math.round(move.power * ((stats.atk * _atkStageMult) / (18 * _defStageMult)) * eff.mult * weatherMult));
       const triggeredWeather = getWeatherForMove(move);
       let weatherNote = "";
       if (triggeredWeather && (!activeBattle.weather || activeBattle.weather.type !== triggeredWeather)) {
@@ -6491,7 +7327,10 @@
         playRigAction("batPlayerRig", getAttackModeFor(member.id, move), (state.animCfg && state.animCfg.atkMs) || 700);
       }
       if (!essAnimObj || !Array.isArray(essAnimObj.se) || essAnimObj.se.length === 0) {
-        playTone(spec.delivery === "melee" ? 320 : 480, 0.09, "square");
+        const _v340SfxOk = (typeof PG1_WORLD_25D !== "undefined" && typeof PG1_WORLD_25D.playGen1MoveSfx === "function")
+          ? PG1_WORLD_25D.playGen1MoveSfx(move.name, move.type)
+          : false;
+        if (!_v340SfxOk) playTone(spec.delivery === "melee" ? 320 : 480, 0.09, "square");
       }
 
       const onPlayerAttackDone = () => {
@@ -6505,7 +7344,10 @@
         playB2W2Hit(document.getElementById("batEnemyRig"), activeRigAnimations.get("batEnemyRig"), document.getElementById("batEnemyHudCard"), null);
         playRigAction("batEnemyRig", getHitModeForMult(eff.mult), (state.animCfg && state.animCfg.hitMs) || 600);
         if (!essAnimObj || !Array.isArray(essAnimObj.se) || essAnimObj.se.length === 0) {
-          playTone(eff.mult >= 2 ? 180 : 130, 0.13, "sawtooth");
+          const _v340HitOk = (typeof PG1_WORLD_25D !== "undefined" && typeof PG1_WORLD_25D.playGen1HitSfx === "function")
+            ? PG1_WORLD_25D.playGen1HitSfx(eff.mult)
+            : false;
+          if (!_v340HitOk) playTone(eff.mult >= 2 ? 180 : 130, 0.13, "sawtooth");
         }
         if (typeof PG1_WORLD_25D !== "undefined") PG1_WORLD_25D.playBattleAction("enemy", "hit");
         showFloatingDamage("batEnemyRig", dmg, eff.mult);
@@ -6514,7 +7356,8 @@
           activeBattle.playerHp = Math.min(activeBattle.playerMaxHp, activeBattle.playerHp + heal);
         }
         const allyName = GEN1_DEX.find(p => p.id === member.id).name;
-        appendBattleTurnHistory(`${allyName} usó ${move.name} → ${dmg} daño (${eff.label})${weatherNote}`, "player");
+        const _secNote = _applyGen1Secondary(move.name, activeBattle.enemy.name);
+        appendBattleTurnHistory(`${allyName} usó ${move.name} → ${dmg} daño (${eff.label})${weatherNote}${_secNote}`, "player");
         activeBattle.enemyHp -= dmg;
         if (activeBattle.enemyHp <= 0) { triggerEnemyFaintSequence(); return; }
         renderBattleUI(`${allyName} usó ${move.name}!${weatherNote}`, { text: `${eff.label} · ${dmg} de daño`, cls: eff.cls });
@@ -6527,7 +7370,9 @@
         playRigAction("batEnemyRig", getHitModeForMult(eff.mult), (state.animCfg && state.animCfg.hitMs) || 600);
         const fxKey = spec.fxKey || getEffectKeyForMove(move);
         if (fxKey && eff.mult > 0) playRigEffect("batEnemyRig", fxKey, (state.animCfg && state.animCfg.hitMs) || 560);
-        playTone(eff.mult >= 2 ? 180 : 130, 0.13, "sawtooth");
+        if (!(typeof PG1_WORLD_25D !== "undefined" && typeof PG1_WORLD_25D.playGen1HitSfx === "function" && PG1_WORLD_25D.playGen1HitSfx(eff.mult))) {
+          playTone(eff.mult >= 2 ? 180 : 130, 0.13, "sawtooth");
+        }
         if (typeof PG1_WORLD_25D !== "undefined") PG1_WORLD_25D.playBattleAction("enemy", "hit");
         showFloatingDamage("batEnemyRig", dmg, eff.mult);
 
@@ -6537,11 +7382,38 @@
         }
 
         const allyName = GEN1_DEX.find(p => p.id === member.id).name;
-        appendBattleTurnHistory(`${allyName} usó ${move.name} → ${dmg} daño (${eff.label})${weatherNote}`, "player");
+        const _secNote = _applyGen1Secondary(move.name, activeBattle.enemy.name);
+        appendBattleTurnHistory(`${allyName} usó ${move.name} → ${dmg} daño (${eff.label})${weatherNote}${_secNote}`, "player");
         activeBattle.enemyHp -= dmg;
         if (activeBattle.enemyHp <= 0) { triggerEnemyFaintSequence(); return; }
         renderBattleUI(`${allyName} usó ${move.name}!${weatherNote}`, { text: `${eff.label} · ${dmg} de daño`, cls: eff.cls });
       }, onPlayerAttackDone, move.name);
+    }
+
+    function _tickGen1EndOfTurn() {
+      if (!activeBattle) return "";
+      const notes = [];
+      if (activeBattle.enemyStatus === "BRN" || activeBattle.enemyStatus === "PSN") {
+        const chip = Math.max(1, Math.floor(activeBattle.enemyMaxHp / 8));
+        activeBattle.enemyHp = Math.max(0, activeBattle.enemyHp - chip);
+        notes.push(`${activeBattle.enemy.name} sufre -${chip} (${activeBattle.enemyStatus})`);
+      } else if (activeBattle.enemyStatus === "TOX") {
+        activeBattle.enemyToxCount = (activeBattle.enemyToxCount || 1);
+        const chip = Math.max(1, Math.floor((activeBattle.enemyMaxHp * activeBattle.enemyToxCount) / 16));
+        activeBattle.enemyHp = Math.max(0, activeBattle.enemyHp - chip);
+        activeBattle.enemyToxCount++;
+        notes.push(`${activeBattle.enemy.name} sufre -${chip} (TOX)`);
+      }
+      if (activeBattle.enemyLeechSeed && activeBattle.enemyHp > 0) {
+        const drain = Math.max(1, Math.floor(activeBattle.enemyMaxHp / 8));
+        activeBattle.enemyHp = Math.max(0, activeBattle.enemyHp - drain);
+        activeBattle.playerHp = Math.min(activeBattle.playerMaxHp, activeBattle.playerHp + drain);
+        notes.push(`Drenadoras: +${drain} HP`);
+      }
+      if (activeBattle.playerReflect > 0) activeBattle.playerReflect--;
+      if (activeBattle.playerLightScreen > 0) activeBattle.playerLightScreen--;
+      if (activeBattle.playerMist > 0) activeBattle.playerMist--;
+      return notes.length ? " · " + notes.join(" · ") : "";
     }
 
     function enemyTurn() {
@@ -6552,8 +7424,50 @@
       const enemyMoveType = activeBattle.enemy.types[0];
       const eff = getTypeEffectiveness(enemyMoveType, allyPoke.types);
 
+      const _finishEnemySkip = (msg) => {
+        appendBattleTurnHistory(msg, "enemy");
+        let dotMsg = _tickGen1EndOfTurn();
+        if (activeBattle && activeBattle.enemyHp <= 0) { triggerEnemyFaintSequence(); return; }
+        activeBattle.turn = (activeBattle.turn || 1) + 1;
+        activeBattle.busy = false;
+        renderBattleUI(msg + dotMsg);
+      };
+      if (activeBattle.enemyFlinched) {
+        activeBattle.enemyFlinched = false;
+        _finishEnemySkip(`¡${activeBattle.enemy.name} retrocedió y no pudo atacar!`);
+        return;
+      }
+      if (activeBattle.enemyStatus === "SLP") {
+        activeBattle.enemySleepTurns = Math.max(0, (activeBattle.enemySleepTurns || 0) - 1);
+        if (activeBattle.enemySleepTurns > 0) {
+          showFloatingStatus("batEnemyRig", "ZZZ... DORMIDO", "#818cf8");
+          _finishEnemySkip(`${activeBattle.enemy.name} sigue dormido.`);
+          return;
+        }
+        activeBattle.enemyStatus = null;
+        showFloatingStatus("batEnemyRig", "¡DESPERTÓ!", "#4ade80");
+      }
+      if (activeBattle.enemyStatus === "PAR" && Math.random() < 0.25) {
+        showFloatingStatus("batEnemyRig", "¡PARALIZADO!", "#facc15");
+        _finishEnemySkip(`¡${activeBattle.enemy.name} está paralizado y no se movió!`);
+        return;
+      }
+      if (activeBattle.enemyConfTurns > 0) {
+        activeBattle.enemyConfTurns--;
+        if (activeBattle.enemyConfTurns > 0 && Math.random() < 0.33) {
+          const selfDmg = Math.max(1, Math.round(activeBattle.enemyMaxHp * 0.09));
+          activeBattle.enemyHp = Math.max(0, activeBattle.enemyHp - selfDmg);
+          showFloatingStatus("batEnemyRig", `¡CONFUSO! -${selfDmg}`, "#f472b6");
+          _finishEnemySkip(`¡${activeBattle.enemy.name} se hirió en su confusión (-${selfDmg} HP)!`);
+          return;
+        }
+      }
+
       const rawDmg = activeBattle.isBoss ? 28 : 12 + Math.floor(activeBattle.enemyLv * 0.6);
-      let dmg = Math.round(Math.max(eff.mult === 0 ? 0 : 3, (rawDmg - Math.floor(stats.def * 0.45)) * eff.mult));
+      const _eAtkMult = getGen1StageMult((activeBattle.enemyStages && activeBattle.enemyStages.atk) || 0);
+      const _pDefMult = getGen1StageMult((activeBattle.playerStages && activeBattle.playerStages.def) || 0);
+      let dmg = Math.round(Math.max(eff.mult === 0 ? 0 : 3, ((rawDmg * _eAtkMult) - Math.floor(stats.def * 0.45 * _pDefMult)) * eff.mult));
+      if (activeBattle.playerReflect > 0) dmg = Math.max(eff.mult === 0 ? 0 : 1, Math.floor(dmg * 0.5));
       if (activeBattle.guarding) dmg = Math.max(eff.mult === 0 ? 0 : 1, Math.floor(dmg * 0.35));
 
       const enemySpec = getMoveAnimSpec({ name: enemyMoveType, type: enemyMoveType });
@@ -6579,7 +7493,11 @@
           if (eFx && eff.mult > 0) playRigEffect("batPlayerRig", eFx, (state.animCfg && state.animCfg.hitMs) || 560);
         }
         if (!enemyEssObj || !Array.isArray(enemyEssObj.se) || enemyEssObj.se.length === 0) {
-          playTone(150, 0.14, "sawtooth");
+          const _v340ESfxOk = (typeof PG1_WORLD_25D !== "undefined" && typeof PG1_WORLD_25D.playGen1MoveSfx === "function")
+            ? PG1_WORLD_25D.playGen1MoveSfx(enemyMoveType, enemyMoveType)
+            : false;
+          if (!_v340ESfxOk) playTone(150, 0.14, "sawtooth");
+          else if (typeof PG1_WORLD_25D.playGen1HitSfx === "function") PG1_WORLD_25D.playGen1HitSfx(eff.mult);
         }
         if (typeof PG1_WORLD_25D !== "undefined") PG1_WORLD_25D.playBattleAction("player", "hit");
         showFloatingDamage("batPlayerRig", dmg, eff.mult);
@@ -6601,7 +7519,9 @@
             endWeatherMsg = " · El clima volvió a la normalidad.";
           }
         }
-        appendBattleTurnHistory(`${activeBattle.enemy.name} atacó (${enemyMoveType}) → ${dmg} daño (${eff.label})${endWeatherMsg}`, "enemy");
+        const _v344DotMsg = _tickGen1EndOfTurn();
+        appendBattleTurnHistory(`${activeBattle.enemy.name} atacó (${enemyMoveType}) → ${dmg} daño (${eff.label})${endWeatherMsg}${_v344DotMsg}`, "enemy");
+        if (activeBattle.enemyHp <= 0 && activeBattle.playerHp > 0) { triggerEnemyFaintSequence(); return; }
         if (activeBattle.playerHp <= 0) {
           activeBattle.playerHp = 0;
           activeBattle.busy = true;
@@ -7837,17 +8757,35 @@
         });
       }
 
+      window.__PG1_ENSURE_WORLD_BUILT__ = () => {
+        if (window.__PG1_WORLD_BUILT__) return;
+        window.__PG1_WORLD_BUILT__ = true;
+        buildPixelSinnohWorld();
+        renderAllUI();
+      };
       document.getElementById("btnStartAdventure").addEventListener("click", async () => {
         const btn = document.getElementById("btnStartAdventure");
+        const startModal = document.getElementById("startScreenModal");
         if (btn) { btn.disabled = true; btn.textContent = "Preparando mundo 2.5D..."; }
         await worldPreloadPromise;
         state.trainerName = document.getElementById("trainerNameInput").value.trim() || (state.characterId === "dawn" ? "Dawn" : "Lucas");
         state.started = true; saveState();
-        document.getElementById("startScreenModal").classList.add("hidden");
-        buildPixelSinnohWorld();
-        renderAllUI();
+        // Smooth exit transition between character selector and Pokemon selector (ZERO blocking 3D build before modal opens!)
+        if (startModal && !startModal.classList.contains("hidden")) {
+          if (window.__PG1_SET_MODAL_CURTAIN__) window.__PG1_SET_MODAL_CURTAIN__(true);
+          startModal.classList.add("pg1-modal-exit");
+          await new Promise(r => setTimeout(r, 220));
+          startModal.classList.add("hidden");
+          startModal.classList.remove("pg1-modal-exit");
+        }
         if (btn) { btn.disabled = false; btn.textContent = "Comenzar Aventura"; }
-        if (!state.starterChosen || state.party.length === 0) openStarterMenu();
+        if (!state.starterChosen || state.party.length === 0) {
+          openStarterMenu();
+          clearTimeout(window.__PG1_DEFER_BUILD_T__);
+          window.__PG1_DEFER_BUILD_T__ = setTimeout(() => { if (window.__PG1_ENSURE_WORLD_BUILT__) window.__PG1_ENSURE_WORLD_BUILT__(); }, 2600);
+        } else {
+          window.__PG1_ENSURE_WORLD_BUILT__();
+        }
       });
 
       document.getElementById("btnRerollStarters").addEventListener("click", () => {
@@ -8430,6 +9368,15 @@
       });
 
       document.getElementById("btnResetGame").addEventListener("click", () => {
+        if (window.PG1_WORLD_25D) {
+          const w = window.PG1_WORLD_25D;
+          if (w._wlCar && w._wlCar.active && typeof w._toggleWestLabCar === "function") w._toggleWestLabCar(false);
+          w.westLabActive = false; w.northLakeActive = false; w.southForestActive = false; w.eastArenaActive = false;
+          w.westLabGroup = null; w._wlCar = null;
+          if (w.exteriorGroup) w.exteriorGroup.visible = true;
+          if (w._livingGroup) w._livingGroup.visible = true;
+        }
+        const _wb = document.getElementById("pg1WlCarBar"); if (_wb) _wb.style.display = "none";
         state = defaultState(); activeBattle = null; renderBattleUI();
         saveState(); buildPixelSinnohWorld(); renderAllUI(); openStartScreen();
       });
@@ -12640,7 +13587,7 @@
 
 
   <!-- Floating Voice Transcript & Notes Panel -->
-  <div id="pg1VoicePanel" class="hidden fixed bottom-4 right-4 z-[85] w-[92vw] max-w-sm bg-slate-950/95 border-2 border-amber-400/60 rounded-2xl shadow-2xl backdrop-blur-md flex flex-col overflow-hidden" style="max-height: 70vh;">
+  <div id="pg1VoicePanel" class="hidden fixed bottom-4 right-4 z-[85] w-[92vw] max-w-sm bg-slate-950/95 border-2 border-amber-400/60 rounded-2xl shadow-2xl flex flex-col overflow-hidden" style="max-height: 70vh;">
     <div class="flex items-center justify-between px-3 py-2 bg-slate-900/95 border-b border-slate-800">
       <div class="flex items-center gap-2">
         <span class="text-xs font-bold text-amber-300">🎙️ Micrófono &amp; Transcript</span>
@@ -12689,7 +13636,7 @@
     </div>
 
     <!-- Annotation Toolbar -->
-    <div class="fixed top-3 left-1/2 -translate-x-1/2 z-[97] max-w-[95vw] bg-slate-950/90 border-2 border-amber-400/70 rounded-2xl px-3 py-2 shadow-2xl backdrop-blur-md flex flex-wrap items-center justify-center gap-1.5">
+    <div class="fixed top-3 left-1/2 -translate-x-1/2 z-[97] max-w-[95vw] bg-slate-950/90 border-2 border-amber-400/70 rounded-2xl px-3 py-2 shadow-2xl flex flex-wrap items-center justify-center gap-1.5">
       <button id="btnAnnotToolDraw" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer">✏️ Lápiz</button>
       <button id="btnAnnotToolText" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">🔤 Texto</button>
       <span class="text-slate-600">|</span>
@@ -12712,7 +13659,7 @@
   </div>
 
   <!-- Snapshot Preview Lightbox -->
-  <div id="pg1SnapLightbox" class="hidden fixed inset-0 z-[99] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="pg1SnapLightbox" class="hidden fixed inset-0 z-[99] bg-slate-950/90 flex items-center justify-center p-4">
     <div class="relative max-w-4xl w-full bg-slate-900 border border-slate-700 rounded-2xl p-3 space-y-2 shadow-2xl">
       <div class="flex items-center justify-between">
         <span id="pg1SnapLightboxTitle" class="text-xs font-bold text-amber-300">Captura anotada</span>
@@ -12724,7 +13671,7 @@
 
 
   <!-- Dev Glass: Feature Map, Control Glass & Guardrails -->
-  <div id="pg1DevGlassModal" class="hidden fixed inset-0 z-[88] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+  <div id="pg1DevGlassModal" class="hidden fixed inset-0 z-[88] bg-slate-950/90 flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-4xl bg-slate-900 border-2 border-sky-400/60 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3 max-h-[90vh] overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
@@ -12748,7 +13695,7 @@
 
   
   <!-- PMDCollab + TamaPoke + 2.5D HD-2D Modal -->
-  <div id="pg1PmdModal" class="hidden fixed inset-0 z-[89] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+  <div id="pg1PmdModal" class="hidden fixed inset-0 z-[89] bg-slate-950/90 flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-3xl bg-slate-900 border-2 border-emerald-400/60 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3 max-h-[92vh] overflow-y-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
@@ -13829,7 +14776,7 @@
       if (btn) {
         btn.className = st.active
           ? "pointer-events-auto px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 border border-amber-300 text-[10px] font-bold text-white shadow-lg cursor-pointer transition-colors"
-          : "pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-amber-900/80 backdrop-blur-md border border-amber-400/40 text-[10px] font-bold text-amber-200 shadow-lg cursor-pointer transition-colors";
+          : "pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-950/85 hover:bg-amber-900/80 border border-amber-400/40 text-[10px] font-bold text-amber-200 shadow-lg cursor-pointer transition-colors";
         btn.textContent = st.active ? "🐾 Pokémon ON" : "🐾 Pokémon";
       }
       const bPlace = document.getElementById("btnPokeModePlace");
@@ -14103,7 +15050,7 @@
   <script src="./engine/world_25d_engine.js?v=v228"></script>
 
   <!-- Debug Menu Modal (Constantes en vivo + Telemetría + Teletransporte) -->
-  <div id="debugMenuModal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
+  <div id="debugMenuModal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) this.classList.add('hidden');">
     <div class="w-full max-w-lg bg-slate-900 border-2 border-fuchsia-500/60 rounded-2xl p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <div>
@@ -14237,5 +15184,532 @@
       });
     }
   </script>
+
+<style id="pg1TransitionsV272">
+  /* v272: Opaque transition curtain (no 3D world peek) + center bounce modal + slot popup + closed Pokeball squash/bounce/open */
+  #pg1ModalCurtain {
+    position: fixed; inset: 0; z-index: 48;
+    background: #020617;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  #pg1ModalCurtain.pg1-curtain-on {
+    opacity: 1 !important;
+  }
+
+  @keyframes pg1ModalFadeIn {
+    0%   { opacity: 0; transform: scale(0.94) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes pg1StartCardExit {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.86); }
+  }
+  /* Starter modal grows from small center with playful bounce */
+  @keyframes pg1StarterBoxBounce {
+    0%   { opacity: 0; transform: scale(0.18); }
+    58%  { opacity: 1; transform: scale(1.045); }
+    78%  { opacity: 1; transform: scale(0.985); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes pg1SlideLeft {
+    0%   { opacity: 0; transform: translateX(-76px) scale(0.92); }
+    72%  { opacity: 1; transform: translateX(4px) scale(1.015); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes pg1SlideRight {
+    0%   { opacity: 0; transform: translateX(76px) scale(0.92); }
+    72%  { opacity: 1; transform: translateX(-4px) scale(1.015); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes pg1CharPress {
+    0%   { transform: scale(1); }
+    38%  { transform: scale(0.92) translateY(2px); }
+    74%  { transform: scale(1.025) translateY(-1px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+  /* Empty Pokemon slot card popping up from nothing with bounce */
+  @keyframes pg1SlotPopBounce {
+    0%   { opacity: 0; transform: scale(0); }
+    62%  { opacity: 1; transform: scale(1.09); }
+    82%  { opacity: 1; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  /* Pokemon sprite + text inside the slot revealing when the Pokeball opens */
+  @keyframes pg1InnerRevealBounce {
+    0%   { opacity: 0; transform: scale(0.42); }
+    62%  { opacity: 1; transform: scale(1.08); }
+    84%  { opacity: 1; transform: scale(0.97); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  #startScreenModal:not(.hidden) > div,
+  #eaTeamMenu[style*="flex"] > #eaTeamBox {
+    animation: pg1ModalFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* Only exit the inner card, keeping the dark backdrop opaque so the 3D world never flashes */
+  #startScreenModal.pg1-modal-exit {
+    pointer-events: none !important;
+  }
+  #startScreenModal.pg1-modal-exit > div {
+    animation: pg1StartCardExit 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+  }
+  #starterModal {
+    background-color: rgba(2, 6, 23, 0.98) !important;
+  }
+  #startScreenModal > div,
+  #starterModal > div {
+    will-change: transform, opacity;
+  }
+  #starterModal.pg1-starter-box-entering > div,
+  #starterModal:not(.hidden) > div {
+    animation: pg1StarterBoxBounce 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* One-shot entrance ONLY when #characterGrid has .pg1-char-entering (never replays on click) */
+  #characterGrid.pg1-char-entering > *:nth-child(odd) {
+    animation: pg1SlideLeft 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #characterGrid.pg1-char-entering > *:nth-child(even) {
+    animation: pg1SlideRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  }
+
+  .pg1-char-card {
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pg1-char-card:active {
+    transform: scale(0.93) translateY(2px) !important;
+  }
+  .pg1-char-card.pg1-char-pressed {
+    animation: pg1CharPress 0.25s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+
+  /* Tactile press animation on #btnStartAdventure ("Comenzar Aventura") */
+  #btnStartAdventure {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease !important;
+    box-shadow: 0 6px 18px rgba(251, 191, 36, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #btnStartAdventure:active,
+  #btnStartAdventure.pg1-pressing {
+    transform: scale(0.92) translateY(2px) !important;
+    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.25), 0 0 0 4px rgba(253, 224, 71, 0.55) !important;
+    filter: brightness(1.08);
+  }
+  @keyframes pg1BtnBurst {
+    0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 0.85; }
+    100% { transform: translate(-50%, -50%) scale(3.8); opacity: 0; }
+  }
+  .pg1-btn-ripple {
+    position: absolute; left: 50%; top: 50%; width: 90px; height: 90px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(253,224,71,0.55) 45%, rgba(253,224,71,0) 75%);
+    pointer-events: none;
+    animation: pg1BtnBurst 0.42s ease-out both;
+  }
+
+  /* Slot states: hidden -> pop up empty -> reveal inner Pokemon when Pokeball opens */
+  .pg1-slot-wait {
+    opacity: 0 !important;
+    transform: scale(0) !important;
+    pointer-events: none !important;
+  }
+  .pg1-slot-pop {
+    animation: pg1SlotPopBounce 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .pg1-slot-inner-wait > * {
+    opacity: 0 !important;
+    transform: scale(0.42) !important;
+  }
+  .pg1-slot-inner-show > * {
+    animation: pg1InnerRevealBounce 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* v272: Fixed overlay strictly aligned to centered frames 4..9 of pokeball_relevo_strip.png (center = 70,70 in 128x128) */
+  #pg1PbRainLayer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden;
+  }
+  .pg1-pb-actor {
+    position: fixed;
+    width: 112px;
+    height: 112px;
+    /* Offset so sprite center (70/128*112 = 61.25px) sits dead-center on target card */
+    margin-left: -61.25px;
+    margin-top: -61.25px;
+    transform-origin: 61.25px 61.25px;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .pg1-pb-glow {
+    position: absolute;
+    left: 61.25px; top: 61.25px;
+    width: 116px; height: 116px;
+    margin-left: -58px; margin-top: -58px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(254, 240, 138, 0.85) 0%, rgba(250, 204, 21, 0.38) 42%, rgba(250, 204, 21, 0) 72%);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .pg1-pb-layer {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    background-size: 1120px 112px;
+    image-rendering: auto;
+    pointer-events: none;
+    will-change: opacity, background-position;
+  }
+  .pg1-pb-layer.is-crisp {
+    image-rendering: pixelated;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #startScreenModal:not(.hidden) > div,
+    #starterModal:not(.hidden) > div,
+    #startScreenModal.pg1-modal-exit > div,
+    #characterGrid.pg1-char-entering > *,
+    .pg1-char-card.pg1-char-pressed,
+    .pg1-slot-pop,
+    .pg1-slot-inner-show > * { animation: none !important; }
+    .pg1-slot-wait,
+    .pg1-slot-inner-wait > * { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+    #pg1PbRainLayer, #pg1ModalCurtain { display: none !important; }
+  }
+</style>
+<script id="pg1TransitionsScriptV272">
+(function () {
+  if (typeof window === "undefined" || window.__PG1_V272_INIT__) return;
+  window.__PG1_V272_INIT__ = true;
+
+  var STRIP_URI = "data:image/png;base64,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";
+  var STRIP_LOCAL = "./assets/vfx/pokeball_relevo_strip.png";
+  var _stripSrc = (typeof location !== "undefined" && /(?:^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/i.test(location.hostname || "")) ? STRIP_LOCAL : STRIP_URI;
+
+  var _stripImg = new Image();
+  _stripImg.src = _stripSrc;
+
+  var _seqTimers = [];
+  var _seqRunId = 0;
+  var _activeRafs = [];
+
+  function ensureCurtain() {
+    var c = document.getElementById("pg1ModalCurtain");
+    if (!c) {
+      c = document.createElement("div");
+      c.id = "pg1ModalCurtain";
+      document.body.appendChild(c);
+    }
+    return c;
+  }
+  window.__PG1_SET_MODAL_CURTAIN__ = function (on) {
+    var c = ensureCurtain();
+    if (on) c.classList.add("pg1-curtain-on");
+    else c.classList.remove("pg1-curtain-on");
+  };
+
+  function ensureRainLayer() {
+    var layer = document.getElementById("pg1PbRainLayer");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "pg1PbRainLayer";
+      document.body.appendChild(layer);
+    }
+    return layer;
+  }
+
+  function clearActiveSequence() {
+    _seqRunId += 1;
+    for (var i = 0; i < _seqTimers.length; i++) clearTimeout(_seqTimers[i]);
+    _seqTimers.length = 0;
+    for (var j = 0; j < _activeRafs.length; j++) {
+      try { cancelAnimationFrame(_activeRafs[j]); } catch (_) {}
+    }
+    _activeRafs.length = 0;
+    var layer = document.getElementById("pg1PbRainLayer");
+    if (layer) layer.innerHTML = "";
+  }
+
+  function hideNpcDialogIfBlocked() {
+    var npc = document.getElementById("pg1NpcDialog");
+    if (!npc) return;
+    var s1 = document.getElementById("startScreenModal");
+    var s2 = document.getElementById("starterModal");
+    var ea = document.getElementById("eaTeamMenu");
+    if ((s1 && !s1.classList.contains("hidden")) || (s2 && !s2.classList.contains("hidden")) || (ea && ea.style.display && ea.style.display !== "none")) {
+      npc.style.display = "none";
+    }
+  }
+
+  function resetCardsToHidden(nodes) {
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].classList.remove("pg1-slot-pop", "pg1-slot-inner-show");
+      nodes[i].classList.add("pg1-slot-wait", "pg1-slot-inner-wait");
+    }
+  }
+
+  function revealAllInstant(nodes) {
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].classList.remove("pg1-slot-wait", "pg1-slot-pop", "pg1-slot-inner-wait", "pg1-slot-inner-show");
+    }
+  }
+
+  // Drops a CLOSED Pokeball (centered frame 4) inside the card -> compresses on floor -> small bounce -> opens (frames 5..9)
+  function dropClosedPokeballOnCard(el, runId, layer) {
+    if (runId !== _seqRunId || !document.body.contains(el)) return;
+    var rect = el.getBoundingClientRect();
+    if (rect.width < 8 || rect.height < 8) {
+      el.classList.remove("pg1-slot-inner-wait");
+      return;
+    }
+    var tx = rect.left + rect.width * 0.5;
+    var ty = rect.top + rect.height * 0.5;
+    var startOffsetY = -Math.max(58, Math.min(92, rect.height * 0.72));
+
+    var actor = document.createElement("div");
+    actor.className = "pg1-pb-actor";
+    actor.style.left = tx + "px";
+    actor.style.top = ty + "px";
+    actor.style.transform = "translate3d(0, " + startOffsetY.toFixed(1) + "px, 0) scale(1)";
+
+    var glow = document.createElement("div");
+    glow.className = "pg1-pb-glow";
+    var fa = document.createElement("div");
+    fa.className = "pg1-pb-layer is-crisp";
+    fa.style.backgroundImage = 'url("' + _stripSrc + '")';
+    fa.style.backgroundPosition = (-4 * 112) + "px 0px"; // Frame 4 = CLOSED Pokeball centered at (70,70)
+    fa.style.opacity = "1";
+    var fb = document.createElement("div");
+    fb.className = "pg1-pb-layer";
+    fb.style.backgroundImage = 'url("' + _stripSrc + '")';
+    fb.style.backgroundPosition = (-5 * 112) + "px 0px";
+    fb.style.opacity = "0";
+
+    actor.appendChild(glow);
+    actor.appendChild(fa);
+    actor.appendChild(fb);
+    layer.appendChild(actor);
+
+    // Phase timing (ms): fall closed -> compress -> small bounce -> open & reveal
+    var fallMs = 340;
+    var squashMs = 110;
+    var bounceMs = 240;
+    var openMs = 540;
+    var tSquashEnd = fallMs + squashMs;
+    var tBounceEnd = tSquashEnd + bounceMs;
+    var totalMs = tBounceEnd + openMs;
+    var revealed = false;
+    var t0 = performance.now();
+
+    function setCrossFade(fPos) {
+      var clamped = Math.max(4, Math.min(9, fPos));
+      var i0 = Math.floor(clamped);
+      var i1 = Math.min(9, i0 + 1);
+      var frac = clamped - i0;
+      fa.classList.toggle("is-crisp", i0 <= 4);
+      fb.classList.toggle("is-crisp", i1 <= 4);
+      fa.style.backgroundPosition = (-i0 * 112) + "px 0px";
+      fb.style.backgroundPosition = (-i1 * 112) + "px 0px";
+      fa.style.opacity = (1 - frac).toFixed(3);
+      fb.style.opacity = frac.toFixed(3);
+    }
+
+    function tick(now) {
+      if (runId !== _seqRunId) {
+        if (actor && actor.parentNode) actor.parentNode.removeChild(actor);
+        return;
+      }
+      var t = now - t0;
+      if (t <= fallMs) {
+        // 1) CLOSED Pokeball falling straight down with gravity
+        var dp = Math.min(1, t / fallMs);
+        var ease = dp * dp;
+        var y = startOffsetY * (1 - ease);
+        var sx = 0.94 + 0.06 * (1 - dp);
+        var sy = 1.08 - 0.08 * (1 - dp);
+        actor.style.transform = "translate3d(0, " + y.toFixed(1) + "px, 0) scale(" + sx.toFixed(3) + ", " + sy.toFixed(3) + ")";
+        actor.style.opacity = Math.min(1, dp / 0.16).toFixed(3);
+        setCrossFade(4);
+        glow.style.opacity = "0";
+      } else if (t <= tSquashEnd) {
+        // 2) Hit the floor & compress (squash)
+        var sp = (t - fallMs) / squashMs;
+        var sq = Math.sin(sp * Math.PI); // 0 -> 1 -> 0
+        var sx2 = 1 + 0.28 * sq;
+        var sy2 = 1 - 0.28 * sq;
+        var y2 = 6 * sq;
+        actor.style.transform = "translate3d(0, " + y2.toFixed(1) + "px, 0) scale(" + sx2.toFixed(3) + ", " + sy2.toFixed(3) + ")";
+        actor.style.opacity = "1";
+        setCrossFade(4);
+        glow.style.opacity = "0";
+      } else if (t <= tBounceEnd) {
+        // 3) Small playful bounce up and back down before opening
+        var bp = (t - tSquashEnd) / bounceMs;
+        var hop = Math.sin(bp * Math.PI); // smooth arc 0 -> 1 -> 0
+        var y3 = -22 * hop;
+        var sx3 = bp < 0.85 ? (1 - 0.05 * hop) : (1 + 0.10 * (bp - 0.85) / 0.15);
+        var sy3 = bp < 0.85 ? (1 + 0.06 * hop) : (1 - 0.10 * (bp - 0.85) / 0.15);
+        actor.style.transform = "translate3d(0, " + y3.toFixed(1) + "px, 0) scale(" + sx3.toFixed(3) + ", " + sy3.toFixed(3) + ")";
+        actor.style.opacity = "1";
+        setCrossFade(4);
+        glow.style.opacity = "0";
+      } else {
+        // 4) OPEN: yellow flash (5) -> yellow ring (6) -> expanding white double rings fading out (7..9)
+        var op = Math.min(1, (t - tBounceEnd) / openMs);
+        var ringGrow = 1 + Math.max(0, (op - 0.24) / 0.76) * 0.44;
+        actor.style.transform = "translate3d(0, 0, 0) scale(" + ringGrow.toFixed(3) + ")";
+        setCrossFade(4.3 + op * 4.7);
+
+        if (op < 0.50) {
+          var gp = op / 0.50;
+          glow.style.opacity = (Math.sin(gp * Math.PI) * 0.88).toFixed(3);
+          glow.style.transform = "scale(" + (0.68 + gp * 0.88).toFixed(3) + ")";
+        } else {
+          glow.style.opacity = "0";
+        }
+
+        var fade = op > 0.52 ? Math.pow(Math.max(0, 1 - (op - 0.52) / 0.48), 1.45) : 1;
+        actor.style.opacity = fade.toFixed(3);
+
+        if (!revealed && op >= 0.08) {
+          revealed = true;
+          el.classList.remove("pg1-slot-inner-wait");
+          void el.offsetWidth;
+          el.classList.add("pg1-slot-inner-show");
+        }
+      }
+
+      if (t < totalMs) {
+        _activeRafs.push(requestAnimationFrame(tick));
+      } else {
+        if (actor && actor.parentNode) actor.parentNode.removeChild(actor);
+        if (!revealed) el.classList.remove("pg1-slot-inner-wait");
+        setTimeout(function () { el.classList.remove("pg1-slot-inner-show"); }, 400);
+      }
+    }
+    _activeRafs.push(requestAnimationFrame(tick));
+  }
+
+  // Full choreographed sequence: modal box bounce -> short pause -> slot boxes pop up -> closed Pokeballs drop inside
+  function runStarterChoreography(pauseAfterModalMs) {
+    clearActiveSequence();
+    var nodes = Array.prototype.slice.call(document.querySelectorAll("#starterGrid > *"));
+    if (!nodes.length) return;
+    var reduced = false;
+    try { reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) {}
+    if (reduced) { revealAllInstant(nodes); return; }
+
+    var runId = _seqRunId;
+    var layer = ensureRainLayer();
+    resetCardsToHidden(nodes);
+
+    var baseWait = typeof pauseAfterModalMs === "number" ? pauseAfterModalMs : 560;
+    var t0 = setTimeout(function () {
+      if (runId !== _seqRunId) return;
+      nodes.forEach(function (el, idx) {
+        var popDelay = Math.min(idx, 12) * 58;
+        var tp = setTimeout(function () {
+          if (runId !== _seqRunId || !document.body.contains(el)) return;
+          el.classList.remove("pg1-slot-wait");
+          void el.offsetWidth;
+          el.classList.add("pg1-slot-pop");
+          // Shortly after the empty slot pops up, drop the closed Pokeball inside it
+          var tb = setTimeout(function () {
+            dropClosedPokeballOnCard(el, runId, layer);
+          }, 120);
+          _seqTimers.push(tb);
+        }, popDelay);
+        _seqTimers.push(tp);
+      });
+    }, baseWait);
+    _seqTimers.push(t0);
+  }
+  window.__PG1_SCHEDULE_POKEBALL_REVEAL__ = runStarterChoreography;
+  window.__PG1_PLAY_POKEBALL_REVEAL__ = function () { runStarterChoreography(120); };
+
+  function wireStartButtonPress() {
+    var btn = document.getElementById("btnStartAdventure");
+    if (!btn || btn._pg1PressWired) return;
+    btn._pg1PressWired = true;
+    var triggerFx = function () {
+      btn.classList.remove("pg1-pressing");
+      void btn.offsetWidth;
+      btn.classList.add("pg1-pressing");
+      var rp = document.createElement("span");
+      rp.className = "pg1-btn-ripple";
+      btn.appendChild(rp);
+      setTimeout(function () {
+        btn.classList.remove("pg1-pressing");
+        if (rp && rp.parentNode) rp.parentNode.removeChild(rp);
+      }, 420);
+    };
+    btn.addEventListener("pointerdown", triggerFx, { passive: true });
+    btn.addEventListener("click", triggerFx);
+  }
+
+  function wireRerollButton() {
+    var rb = document.getElementById("btnRerollStarters");
+    if (!rb || rb._pg1RerollWired) return;
+    rb._pg1RerollWired = true;
+    rb.addEventListener("click", function () {
+      setTimeout(function () {
+        var sm = document.getElementById("starterModal");
+        if (sm && !sm.classList.contains("hidden")) runStarterChoreography(140);
+      }, 25);
+    });
+  }
+
+  function watchStarterModal() {
+    ensureCurtain();
+    wireStartButtonPress();
+    wireRerollButton();
+    var starterModal = document.getElementById("starterModal");
+    var startModal = document.getElementById("startScreenModal");
+    if (starterModal && typeof MutationObserver === "function") {
+      var wasHidden = starterModal.classList.contains("hidden");
+      new MutationObserver(function () {
+        var nowHidden = starterModal.classList.contains("hidden");
+        if (!nowHidden) {
+          hideNpcDialogIfBlocked();
+          ensureCurtain().classList.add("pg1-curtain-on");
+          if (wasHidden) {
+            starterModal.classList.remove("pg1-starter-box-entering");
+            void starterModal.offsetWidth;
+            starterModal.classList.add("pg1-starter-box-entering");
+            // Let the modal box bounce in (480ms) + short pause (180ms) = 660ms before slots pop & Pokeballs fall
+            runStarterChoreography(660);
+            _seqTimers.push(setTimeout(function () { starterModal.classList.remove("pg1-starter-box-entering"); }, 520));
+          }
+        } else {
+          clearActiveSequence();
+          ensureCurtain().classList.remove("pg1-curtain-on");
+        }
+        wasHidden = nowHidden;
+      }).observe(starterModal, { attributes: true, attributeFilter: ["class"] });
+    }
+    if (startModal && typeof MutationObserver === "function") {
+      new MutationObserver(function () {
+        if (!startModal.classList.contains("hidden")) {
+          hideNpcDialogIfBlocked();
+          wireStartButtonPress();
+          ensureCurtain().classList.add("pg1-curtain-on");
+        } else if (!starterModal || starterModal.classList.contains("hidden")) {
+          ensureCurtain().classList.remove("pg1-curtain-on");
+        }
+      }).observe(startModal, { attributes: true, attributeFilter: ["class"] });
+    }
+    hideNpcDialogIfBlocked();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", watchStarterModal);
+  } else {
+    watchStarterModal();
+  }
+})();
+</script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE = "pg1-studio-v265";
+const CACHE = "pg1-studio-v344";
 const PRECACHE = [
   "./",
   "./index.html",
