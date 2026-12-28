@@ -322,7 +322,7 @@
       const wrap = document.createElement("div");
       wrap.style.cssText =
         "position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;" +
-        "background:rgba(2,6,23,0.72);backdrop-filter:blur(6px);padding:16px;";
+        "background:rgba(2,6,23,0.88);backdrop-filter:none;padding:16px;";
       wrap.innerHTML = `
         <div style="width:100%;max-width:390px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:20px;color:#f8fafc;font-family:system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.5)">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
