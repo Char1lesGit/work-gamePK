@@ -1,29 +1,30 @@
-const CACHE = "pg1-studio-v344";
+const CACHE = "pg1-studio-v365";
 const PRECACHE = [
   "./",
   "./index.html",
-  "./engine/sfx_engine.js?v=v228",
-  "./engine/CriesArena2d.js?v=v228",
-  "./engine/world_25d_engine.js?v=v228",
-  "./engine/pg1_idle_patch.js?v=v228",
-  "./engine/dawn_8dir_patch.js?v=v228",
-  "./engine/lucas_8dir_patch.js?v=v228",
-  "./engine/building_perspectives.js?v=v228",
-  "./engine/collision_pipeline.js?v=v228",
-  "./engine/essentials_renderer.js?v=v228",
-  "./engine/pmdcollab_loader.js?v=v228",
-  "./engine/multi_sprite_gba.js?v=v228",
-  "./engine/nano_banana_anim.js?v=v228",
-  "./engine/Cloud_Save_Supabase.js?v=v228",
-  "./data/farm_assets_25d.js?v=v228",
-  "./data/farm_shadows_25d.js?v=v228",
-  "./data/forest_asuris_assets.js?v=v228",
-  "./data/pk_world_props_data.js?v=v228",
-  "./data/gen1_overworld_sprites.js?v=v228",
-  "./data/essentials_anims.js?v=v228",
-  "./data/essentials_sprites.js?v=v228"
+  "./engine/sfx_engine.js?v=v365",
+  "./engine/CriesArena2d.js?v=v365",
+  "./engine/world_25d_engine.js?v=v365",
+  "./engine/pg1_idle_patch.js?v=v365",
+  "./engine/dawn_8dir_patch.js?v=v365",
+  "./engine/lucas_8dir_patch.js?v=v365",
+  "./engine/building_perspectives.js?v=v365",
+  "./engine/collision_pipeline.js?v=v365",
+  "./engine/essentials_renderer.js?v=v365",
+  "./data/pmd_tracker_catalog.js?v=v365",
+  "./engine/pmdcollab_loader.js?v=v365",
+  "./engine/multi_sprite_gba.js?v=v365",
+  "./engine/nano_banana_anim.js?v=v365",
+  "./engine/Cloud_Save_Supabase.js?v=v365",
+  "./data/farm_assets_25d.js?v=v365",
+  "./data/farm_shadows_25d.js?v=v365",
+  "./data/forest_asuris_assets.js?v=v365",
+  "./data/pk_world_props_data.js?v=v365",
+  "./data/gen1_overworld_sprites.js?v=v365",
+  "./data/essentials_anims.js?v=v365",
+  "./data/essentials_sprites.js?v=v365"
 ];
-const MAX_RUNTIME_ENTRIES = 120;
+const MAX_RUNTIME_ENTRIES = 400;
 async function _trimCache(c) {
   try {
     const keys = await c.keys();
@@ -54,7 +55,22 @@ self.addEventListener("activate", (e) => {
   );
 });
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
+  if (e.request.method !== "GET") return;
+  const _isSpriteCollabCdn = e.request.url.startsWith("https://cdn.jsdelivr.net/gh/PMDCollab/SpriteCollab@master/sprite/");
+  if (_isSpriteCollabCdn) {
+    // Cache-first for SpriteCollab CDN sheets & AnimData.xml (pg1-studio-v365)
+    e.respondWith(
+      caches.open(CACHE).then((c) => c.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+        if (res && res.status === 200) {
+          c.put(e.request, res.clone());
+          _trimCache(c);
+        }
+        return res;
+      }).catch(() => hit)))
+    );
+    return;
+  }
+  if (!e.request.url.startsWith(self.location.origin)) return;
   let _url;
   try { _url = new URL(e.request.url); } catch (_) { return; }
   const _reqPath = _url.pathname;
