@@ -4337,7 +4337,6 @@
       let canvas = origCanvas;
       let ctx = null;
       try { ctx = canvas.getContext("2d"); } catch (_) {}
-      // If a failed WebGL attempt tainted this <canvas>, replace it with a clean 2D <canvas>
       if (!ctx && canvas && canvas.parentNode) {
         const fresh = document.createElement("canvas");
         fresh.id = canvas.id || "viewport3d";
@@ -4351,16 +4350,30 @@
       }
       window.__PG1_RENDER_MODE__ = "canvas2d";
       const _vPos = new THREE.Vector3();
-      const _vTmp = new THREE.Vector3();
+      const _vCam = new THREE.Vector3();
+      const _vNdc = new THREE.Vector3();
       const _vScale = new THREE.Vector3();
       const _quat = new THREE.Quaternion();
       const _cColor = new THREE.Color();
+      const _m4 = new THREE.Matrix4();
       let _pixelRatio = 1;
       let _currentTarget = null;
       let _drawList = [];
-      let _lastZone = "";
       let _lastMainScene = null;
       let _lastMainCam = null;
+      let _frameCount = 0;
+      let _lastErr = "";
+
+      function _ensureBadge() {
+        let b = document.getElementById("pg1Canvas2DBadge");
+        if (!b && document.body) {
+          b = document.createElement("div");
+          b.id = "pg1Canvas2DBadge";
+          b.style.cssText = "position:fixed;bottom:86px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(10,15,28,0.86);color:#fde047;border:1px solid #fde047;border-radius:999px;padding:4px 12px;font:bold 11px ui-monospace,Menlo,monospace;pointer-events:none;white-space:nowrap;";
+          document.body.appendChild(b);
+        }
+        return b;
+      }
 
       function _hexFromMat(mat) {
         if (!mat || !mat.color) return null;
@@ -4388,7 +4401,7 @@
         return null;
       }
 
-      const api = {
+      return {
         isCanvas2DFallback: true,
         domElement: canvas,
         outputColorSpace: "",
@@ -4412,8 +4425,6 @@
         },
         render(sc, cam) {
           if (!ctx || !sc || !cam) return;
-          // If world_25d_engine renders through pixel3DMode (to an off-screen RT then a post quad),
-          // remember the real world scene/camera during the RT pass and draw THAT during the screen pass.
           const isPostQuad = !!(cam.isOrthographicCamera && sc.children && sc.children.length <= 2);
           if (_currentTarget !== null) {
             if (cam.isPerspectiveCamera) { _lastMainScene = sc; _lastMainCam = cam; }
@@ -4426,172 +4437,158 @@
             _lastMainScene = sc;
             _lastMainCam = cam;
           }
+          _frameCount++;
           const W = canvas.width || 640;
           const H = canvas.height || 460;
-          try { sc.updateMatrixWorld(true); } catch (_) {}
-          try { cam.updateMatrixWorld(true); } catch (_) {}
-          try { cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); } catch (_) {}
+          let traversed = 0;
+          let drawn = 0;
+          _lastErr = "";
 
-          // Sky / ground background
-          let bgHex = "#6baed6";
-          if (sc.background && sc.background.isColor) {
-            try { bgHex = "#" + sc.background.getHexString(); } catch (_) {}
-          }
-          const grad = ctx.createLinearGradient(0, 0, 0, H);
-          grad.addColorStop(0, bgHex);
-          grad.addColorStop(0.55, "#4c8a4b");
-          grad.addColorStop(1, "#2f5f32");
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, W, H);
-
-          const fovRad = ((cam.fov || 44) * Math.PI) / 180;
-          const fScale = (H * 0.5) / Math.max(0.15, Math.tan(fovRad * 0.5));
-          _drawList.length = 0;
-
-          sc.traverse((obj) => {
-            if (!obj || !obj.visible) return;
-            // Skip invisible groups/lights/cameras
-            if (obj.isInstancedMesh && obj.count > 0) {
-              const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
-              if (!mat || mat.visible === false) return;
-              const img = _extractImg(mat);
-              const col = _hexFromMat(mat) || "#4d9452";
-              const alpha = mat.opacity !== undefined ? Math.max(0, Math.min(1, mat.opacity)) : 1;
-              const step = Math.max(1, Math.ceil(obj.count / 120));
-              const m4 = new THREE.Matrix4();
-              for (let k = 0; k < obj.count; k += step) {
-                obj.getMatrixAt(k, m4);
-                m4.premultiply(obj.matrixWorld);
-                m4.decompose(_vPos, _quat, _vScale);
-                _vTmp.copy(_vPos).applyMatrix4(cam.matrixWorldInverse);
-                const depth = -_vTmp.z;
-                if (depth < 0.25 || depth > 140) continue;
-                const ndcX = (_vTmp.x / depth) * (fScale / (W * 0.5));
-                const ndcY = (_vTmp.y / depth) * (fScale / (H * 0.5));
-                if (Math.abs(ndcX) > 1.3 || Math.abs(ndcY) > 1.3) continue;
-                const sx = (ndcX * 0.5 + 0.5) * W;
-                const sy = (-ndcY * 0.5 + 0.5) * H;
-                const pxW = Math.max(4, Math.min(W * 0.6, (Math.max(0.8, Math.abs(_vScale.x)) / depth) * fScale));
-                const pxH = Math.max(4, Math.min(H * 0.6, (Math.max(0.8, Math.abs(_vScale.y)) / depth) * fScale));
-                _drawList.push({
-                  depth, sx, sy, pxW, pxH, img, col, alpha,
-                  isSprite: false, isGround: false,
-                  uvRepeatX: 1, uvRepeatY: 1, uvOffsetX: 0, uvOffsetY: 0,
-                });
-              }
-              return;
-            }
-            if (!obj.isMesh && !obj.isSprite && !obj.isPoints) return;
-            // Ensure all ancestors are visible
-            let p = obj.parent;
-            while (p) { if (!p.visible) return; p = p.parent; }
-            const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
-            if (!mat || mat.visible === false) return;
-            if (mat.opacity !== undefined && mat.opacity <= 0.02) return;
-
-            obj.matrixWorld.decompose(_vPos, _quat, _vScale);
-            // Distance in camera space (z < 0 means in front)
-            _vTmp.copy(_vPos).applyMatrix4(cam.matrixWorldInverse);
-            const depth = -_vTmp.z;
-            if (depth < 0.25 || depth > 180) return;
-
-            const ndcX = (_vTmp.x / depth) * (fScale / (W * 0.5));
-            const ndcY = (_vTmp.y / depth) * (fScale / (H * 0.5));
-            if (Math.abs(ndcX) > 1.45 || Math.abs(ndcY) > 1.45) return;
-
-            const sx = (ndcX * 0.5 + 0.5) * W;
-            const sy = (-ndcY * 0.5 + 0.5) * H;
-            const img = _extractImg(mat);
-            const col = _hexFromMat(mat) || "#88aa88";
-
-            // Compute approximate screen size
-            let estW = Math.max(0.5, Math.abs(_vScale.x));
-            let estH = Math.max(0.5, Math.abs(_vScale.y));
-            if (obj.geometry && obj.geometry.parameters) {
-              const gp = obj.geometry.parameters;
-              if (gp.width) estW *= gp.width;
-              if (gp.height) estH *= gp.height;
-              else if (gp.radius) { estW *= gp.radius * 2; estH *= gp.radius * 2; }
-              else if (gp.radiusTop) { estW *= gp.radiusTop * 2; estH *= (gp.height || 1); }
-            } else if (obj.geometry && obj.geometry.boundingSphere && obj.geometry.boundingSphere.radius > 0) {
-              const d = obj.geometry.boundingSphere.radius * 2;
-              estW *= Math.min(20, d);
-              estH *= Math.min(20, d);
-            }
-            const pxW = Math.max(2, Math.min(W * 1.4, (estW / depth) * fScale));
-            const pxH = Math.max(2, Math.min(H * 1.4, (estH / depth) * fScale));
-            if (pxW < 2 && pxH < 2) return;
-
-            _drawList.push({
-              depth, sx, sy, pxW, pxH, img, col,
-              alpha: mat.opacity !== undefined ? Math.max(0, Math.min(1, mat.opacity)) : 1,
-              isSprite: !!obj.isSprite,
-              isGround: !!obj.isMesh && _vScale.y <= 0.35 && estW > 4,
-              uvRepeatX: (mat.map && mat.map.repeat) ? mat.map.repeat.x : 1,
-              uvRepeatY: (mat.map && mat.map.repeat) ? mat.map.repeat.y : 1,
-              uvOffsetX: (mat.map && mat.map.offset) ? mat.map.offset.x : 0,
-              uvOffsetY: (mat.map && mat.map.offset) ? mat.map.offset.y : 0,
-            });
-          });
-
-          // Painter's sort: far to near, ground planes pushed slightly behind
-          _drawList.sort((a, b) => {
-            if (a.isGround !== b.isGround) return a.isGround ? -1 : 1;
-            return b.depth - a.depth;
-          });
-          if (_drawList.length > 900) _drawList.splice(0, _drawList.length - 900);
-
-          ctx.imageSmoothingEnabled = false;
-          for (let i = 0; i < _drawList.length; i++) {
-            const it = _drawList[i];
-            ctx.globalAlpha = it.alpha;
-            const dx = it.sx - it.pxW * 0.5;
-            const dy = it.sy - it.pxH * 0.5;
-            if (it.img) {
-              try {
-                const iw = it.img.naturalWidth || it.img.width;
-                const ih = it.img.naturalHeight || it.img.height;
-                const sw = Math.max(1, Math.min(iw, iw * Math.abs(it.uvRepeatX || 1)));
-                const sh = Math.max(1, Math.min(ih, ih * Math.abs(it.uvRepeatY || 1)));
-                const ox = ((it.uvOffsetX % 1) + 1) % 1;
-                const oy = ((it.uvOffsetY % 1) + 1) % 1;
-                const sX = Math.max(0, Math.min(iw - sw, ox * iw));
-                const sY = Math.max(0, Math.min(ih - sh, oy * ih));
-                ctx.drawImage(it.img, sX, sY, sw, sh, dx, dy, it.pxW, it.pxH);
-                continue;
-              } catch (_) {}
-            }
-            ctx.fillStyle = it.col;
-            if (it.isSprite) {
-              ctx.beginPath();
-              ctx.arc(it.sx, it.sy, Math.max(3, Math.min(28, it.pxW * 0.35)), 0, Math.PI * 2);
-              ctx.fill();
-            } else {
-              ctx.fillRect(dx, dy, it.pxW, it.pxH);
-            }
-          }
-          ctx.globalAlpha = 1;
-
-          // Subtle status badge so remote browsers know fallback is active
           try {
-            const z = (typeof state !== "undefined" && state.currentZone) ? state.currentZone : "mundo";
-            const px = (typeof state !== "undefined" && state.player) ? Math.round(state.player.x || 0) : 0;
-            const pz = (typeof state !== "undefined" && state.player) ? Math.round(state.player.z || 0) : 0;
-            _lastZone = `${z} (${px},${pz})`;
-          } catch (_) {}
-          const _bt = `2D FALLBACK · ${_lastZone} · ${_drawList.length} objs`;
-          ctx.font = "bold 11px ui-monospace, Menlo, monospace";
-          const _bw = Math.min(W - 16, Math.max(220, ctx.measureText(_bt).width + 18));
-          const _bx = Math.round((W - _bw) * 0.5);
-          ctx.fillStyle = "rgba(10,15,28,0.78)";
-          ctx.fillRect(_bx, 8, _bw, 24);
-          ctx.fillStyle = "#fde047";
-          ctx.fillText(_bt, _bx + 9, 24);
+            sc.updateMatrixWorld(true);
+            cam.updateMatrixWorld(true);
+            cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+            if (typeof cam.updateProjectionMatrix === "function" && !cam.projectionMatrix) {
+              cam.updateProjectionMatrix();
+            }
+
+            let bgHex = "#6baed6";
+            if (sc.background && sc.background.isColor) {
+              try { bgHex = "#" + sc.background.getHexString(); } catch (_) {}
+            }
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, bgHex);
+            grad.addColorStop(0.55, "#4c8a4b");
+            grad.addColorStop(1, "#2f5f32");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            const fovRad = ((cam.fov || 44) * Math.PI) / 180;
+            const fScale = (H * 0.5) / Math.max(0.15, Math.tan(fovRad * 0.5));
+            _drawList.length = 0;
+
+            const pushObj = (pos, scale, mat, isSprite, estBaseW, estBaseH) => {
+              _vCam.copy(pos).applyMatrix4(cam.matrixWorldInverse);
+              const depth = -_vCam.z;
+              if (depth < 0.25 || depth > 180 || !isFinite(depth)) return;
+              _vNdc.copy(pos).project(cam);
+              if (!isFinite(_vNdc.x) || !isFinite(_vNdc.y) || Math.abs(_vNdc.x) > 1.5 || Math.abs(_vNdc.y) > 1.5) return;
+              const sx = (_vNdc.x * 0.5 + 0.5) * W;
+              const sy = (-_vNdc.y * 0.5 + 0.5) * H;
+              const pxW = Math.max(3, Math.min(W * 1.4, (estBaseW * Math.max(0.4, Math.abs(scale.x)) / depth) * fScale));
+              const pxH = Math.max(3, Math.min(H * 1.4, (estBaseH * Math.max(0.4, Math.abs(scale.y)) / depth) * fScale));
+              _drawList.push({
+                depth, sx, sy, pxW, pxH,
+                img: _extractImg(mat),
+                col: _hexFromMat(mat) || "#6da565",
+                alpha: (mat && mat.opacity !== undefined) ? Math.max(0, Math.min(1, mat.opacity)) : 1,
+                isSprite: !!isSprite,
+                isGround: !isSprite && scale.y <= 0.35 && (estBaseW * Math.abs(scale.x)) > 4,
+                uvRepeatX: (mat && mat.map && mat.map.repeat) ? mat.map.repeat.x : 1,
+                uvRepeatY: (mat && mat.map && mat.map.repeat) ? mat.map.repeat.y : 1,
+                uvOffsetX: (mat && mat.map && mat.map.offset) ? mat.map.offset.x : 0,
+                uvOffsetY: (mat && mat.map && mat.map.offset) ? mat.map.offset.y : 0,
+              });
+            };
+
+            sc.traverse((obj) => {
+              if (!obj || !obj.visible) return;
+              traversed++;
+              try {
+                if (obj.isInstancedMesh && obj.count > 0 && typeof obj.getMatrixAt === "function") {
+                  const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+                  if (!mat || mat.visible === false) return;
+                  const step = Math.max(1, Math.ceil(obj.count / 90));
+                  for (let k = 0; k < obj.count; k += step) {
+                    obj.getMatrixAt(k, _m4);
+                    _m4.premultiply(obj.matrixWorld);
+                    _m4.decompose(_vPos, _quat, _vScale);
+                    pushObj(_vPos, _vScale, mat, false, 1.0, 1.0);
+                  }
+                  return;
+                }
+                if (!obj.isMesh && !obj.isSprite && !obj.isPoints) return;
+                let p = obj.parent;
+                while (p) { if (!p.visible) return; p = p.parent; }
+                const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+                if (!mat || mat.visible === false) return;
+                if (mat.opacity !== undefined && mat.opacity <= 0.02) return;
+                obj.matrixWorld.decompose(_vPos, _quat, _vScale);
+                let bw = 1.0, bh = 1.0;
+                if (obj.geometry && obj.geometry.parameters) {
+                  const gp = obj.geometry.parameters;
+                  if (gp.width) bw = gp.width;
+                  if (gp.height) bh = gp.height;
+                  else if (gp.radius) { bw = gp.radius * 2; bh = gp.radius * 2; }
+                  else if (gp.radiusTop) { bw = gp.radiusTop * 2; bh = gp.height || 1; }
+                } else if (obj.geometry && obj.geometry.boundingSphere && obj.geometry.boundingSphere.radius > 0) {
+                  const d = Math.min(20, obj.geometry.boundingSphere.radius * 2);
+                  bw = d; bh = d;
+                }
+                pushObj(_vPos, _vScale, mat, !!obj.isSprite, bw, bh);
+              } catch (_) {}
+            });
+
+            _drawList.sort((a, b) => {
+              if (a.isGround !== b.isGround) return a.isGround ? -1 : 1;
+              return b.depth - a.depth;
+            });
+            if (_drawList.length > 900) _drawList.splice(0, _drawList.length - 900);
+
+            ctx.imageSmoothingEnabled = false;
+            for (let i = 0; i < _drawList.length; i++) {
+              const it = _drawList[i];
+              ctx.globalAlpha = it.alpha;
+              const dx = it.sx - it.pxW * 0.5;
+              const dy = it.sy - it.pxH * 0.5;
+              if (it.img) {
+                try {
+                  const iw = it.img.naturalWidth || it.img.width;
+                  const ih = it.img.naturalHeight || it.img.height;
+                  if (iw > 0 && ih > 0) {
+                    const sw = Math.max(1, Math.min(iw, iw * Math.abs(it.uvRepeatX || 1)));
+                    const sh = Math.max(1, Math.min(ih, ih * Math.abs(it.uvRepeatY || 1)));
+                    const ox = ((it.uvOffsetX % 1) + 1) % 1;
+                    const oy = ((it.uvOffsetY % 1) + 1) % 1;
+                    const sX = Math.max(0, Math.min(iw - sw, ox * iw));
+                    const sY = Math.max(0, Math.min(ih - sh, oy * ih));
+                    ctx.drawImage(it.img, sX, sY, sw, sh, dx, dy, it.pxW, it.pxH);
+                    drawn++;
+                    continue;
+                  }
+                } catch (_) {}
+              }
+              ctx.fillStyle = it.col;
+              if (it.isSprite) {
+                ctx.beginPath();
+                ctx.arc(it.sx, it.sy, Math.max(3, Math.min(32, it.pxW * 0.38)), 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                ctx.fillRect(dx, dy, it.pxW, it.pxH);
+              }
+              drawn++;
+            }
+            ctx.globalAlpha = 1;
+          } catch (err) {
+            _lastErr = (err && err.message) ? err.message : String(err);
+          }
+
+          if (_frameCount === 1 || _frameCount % 6 === 0) {
+            const b = _ensureBadge();
+            if (b) {
+              let z = "mundo", px = 0, pz = 0;
+              try {
+                if (typeof state !== "undefined") {
+                  z = state.currentZone || "mundo";
+                  if (state.player) { px = Math.round(state.player.x || 0); pz = Math.round(state.player.z || 0); }
+                }
+              } catch (_) {}
+              b.textContent = `2D FALLBACK v2 · ${z} (${px},${pz}) · nodes:${traversed} · drawn:${drawn}` + (_lastErr ? ` · err:${_lastErr}` : "");
+            }
+          }
         },
       };
-      return api;
     }
-
     function initThree() {
       let canvas = document.getElementById("viewport3d");
       scene = new THREE.Scene();
